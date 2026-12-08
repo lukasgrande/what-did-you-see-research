@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>네 번의 건배</title>
+<style>
+/* ============================================================
+   Cultural Translation — research app v1
+   Separate from the Pitch 1 opener (own repo, own Google Sheet).
+   Participant:  index.html               Korean (default)
+                 index.html?lang=en       English
+   Interview:    index.html?p=P1          tags the data with the participant code
+   Test:         index.html?test=1        saved as "test", can be repeated
+   Results:      index.html?view=results  (&src=all to include tests)
+   Test A:       index.html?mode=trace    constructed traces, tap / ← → to step, R = replay
+   ============================================================ */
+:root{
+  --bg:#f8f7f3; --ink:#1a1a1a; --mute:#8a8780; --line:#d9d6ce; --or:#9C454B;
+  --font:"DIN Next","D-DIN","DIN Alternate","Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+html[lang="ko"] body{word-break:keep-all}
+svg text{font-family:var(--font)}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.q{font-size:26px;line-height:1.15;margin-top:6px;font-weight:500}
+.hint{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.2em}
+button.b{font:inherit;font-size:15px;padding:12px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);flex:1;border-radius:0;cursor:pointer}
+button.b.primary{background:var(--ink);color:var(--bg)}
+button.b:disabled{opacity:.3}
+
+/* ---------- participant ---------- */
+#vote{height:100%;display:flex;flex-direction:column;padding:20px 18px 0}
+#fieldWrap{flex:1 1 auto;min-height:0}
+#field{width:100%;height:100%;display:block}
+#scene{transition:opacity .7s ease}
+#scene.blur{opacity:.1}
+.word.on text{fill:var(--bg)} .word.on rect{fill:var(--ink)}
+#bar{flex:0 0 auto;padding:12px 0 18px;border-top:1px solid var(--line);visibility:hidden}
+#bar.on{visibility:visible}
+#collected{font-size:15px;margin-bottom:10px;min-height:1.3em}
+.btns{display:flex;gap:10px}
+.screen{display:none;position:fixed;inset:0;background:var(--bg);padding:28px;flex-direction:column;justify-content:center;gap:20px;z-index:5;overflow:auto}
+.screen .q{font-size:27px;line-height:1.22}
+.screen button{flex:0 0 auto;align-self:flex-start;padding:14px 26px}
+.screen .body{font-size:15px;line-height:1.55;color:var(--ink)}
+.screen .body p{margin-bottom:.8em}
+.screen .body .mute{color:var(--mute)}
+#note textarea,#note input{font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);font-size:13px;background:var(--ink);color:var(--bg);padding:8px 12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:9}
+#toast.on{opacity:1}
+.nudge{animation:nudge 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes nudge{0%,58%,100%{transform:rotate(0)}64%{transform:rotate(-6deg)}72%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}88%{transform:rotate(1.5deg)}94%{transform:rotate(0)}}
+.ring{animation:ring 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes ring{0%,50%{transform:scale(.7);opacity:0}58%{opacity:.4}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nudge{animation:none}.ring{animation:none;opacity:.25}}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fade .5s ease forwards}
+@keyframes fade{to{opacity:1}}
+
+/* ---------- results (for me) ---------- */
+#results{display:none;padding:5vh 5vw 8vh;max-width:1500px;margin:0 auto}
+#results .rq{font-size:clamp(28px,3vw,46px);line-height:1.08;font-weight:500;margin-top:10px}
+#results .rsub{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.5}
+#results .rsub a{color:var(--ink)}
+#results h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin:48px 0 14px}
+.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+@media (max-width:900px){.panels{grid-template-columns:repeat(2,1fr)}}
+.panel svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
+.panel .t{font-size:17px;font-weight:500;margin-top:10px}
+.panel .s{font-size:13px;color:var(--mute);line-height:1.6;margin-top:4px}
+.panel .s b{color:var(--ink);font-weight:500}
+#slope{width:100%;height:auto;display:block}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.notes div{font-size:15px;line-height:1.45}
+.notes .or{color:var(--or)} .notes .who{font-size:12px;color:var(--mute);margin-top:4px}
+
+/* ---------- test A (trace mode) ---------- */
+#trace{display:none;position:fixed;inset:0;background:var(--bg)}
+#tfield{width:100%;height:100%;display:block}
+#tLab{position:fixed;left:14px;bottom:10px;font-size:11px;color:#c9c6bf;letter-spacing:.05em}
+</style>
+</head>
+<body>
+
+<!-- ================= PARTICIPANT ================= -->
+<main id="vote">
+  <header>
+    <div class="kicker" id="vKicker"></div>
+    <div class="q" id="vQ"></div>
+    <div class="hint" id="vHint"></div>
+  </header>
+  <div id="fieldWrap"><svg id="field" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div id="bar">
+    <div id="collected"></div>
+    <div class="btns"><button class="b" id="redo"></button><button class="b primary" id="next" disabled></button></div>
+  </div>
+</main>
+<div class="screen" id="consent">
+  <div class="kicker" id="cKicker"></div>
+  <div class="q" id="cQ"></div>
+  <div class="body" id="cText"></div>
+  <button class="b primary" id="cGo"></button>
+</div>
+<div class="screen" id="intro">
+  <div class="kicker" id="iKicker"></div>
+  <div class="q" id="iText"></div>
+  <button class="b primary" id="iGo"></button>
+</div>
+<div class="screen" id="note">
+  <div class="kicker" id="nKicker"></div>
+  <div class="q" id="nQ"></div>
+  <textarea id="nText" rows="3" maxlength="300"></textarea>
+  <input id="nWho" maxlength="40">
+  <button class="b primary" id="nSend"></button>
+</div>
+<div class="screen" id="done">
+  <div class="kicker" id="dKicker"></div>
+  <div class="q" id="dQ"></div>
+  <div class="hint" style="font-size:16px" id="dHint"></div>
+</div>
+<div id="toast"></div>
+
+<!-- ================= RESULTS ================= -->
+<main id="results"></main>
+
+<!-- ================= TEST A ================= -->
+<div id="trace"><svg id="tfield" viewBox="0 20 300 340" preserveAspectRatio="xMidYMid meet"></svg><div id="tLab"></div></div>
+
+<script>
+/* ============================================================
+   CONFIG — everything you need to edit is here
+   ============================================================ */
+const CONFIG = {
+  // Google Apps Script web-app URL of the RESEARCH sheet (not the pitch sheet). Empty = demo mode (this browser only).
+  SCRIPT_URL: "",
+  // optional e-mail shown on the consent screen
+  CONTACT: "",
+
+  // the four people across the table — same gesture, only the relationship changes
+  // CHECK the Korean texts with your girlfriend or teacher
+  SCENARIOS: [
+    {id:"father",
+      ko:{text:"여자친구 또는 남자친구의 부모님 댁에서 처음으로 함께하는 저녁 식사입니다.<br><br>아버님께서 방금 당신의 잔을 채워 주셨습니다.", glass:"아버님 잔", short:"아버님"},
+      en:{text:"Your first dinner at your girlfriend's or boyfriend's parents' home.<br><br>Their father has just filled your glass.", glass:"father's glass", short:"Partner's father"}},
+    {id:"boss",
+      ko:{text:"회식 자리입니다. 팀장님께서 당신의 자리로 오셨습니다.<br><br>팀장님께서 방금 당신의 잔을 채워 주셨고, 동료들이 지켜보고 있습니다.", glass:"팀장님 잔", short:"팀장님"},
+      en:{text:"A team dinner (회식). Your team leader comes over to your table.<br><br>They have just filled your glass. Your colleagues are watching.", glass:"team leader's glass", short:"Team leader (회식)"}},
+    {id:"friend",
+      ko:{text:"금요일 밤, 대학 시절 동갑 친구와 한잔하는 자리입니다.<br><br>친구가 방금 당신의 잔을 채워 주었습니다.", glass:"친구 잔", short:"동갑 친구"},
+      en:{text:"Friday night with a friend from university, the same age as you.<br><br>Your friend has just filled your glass.", glass:"friend's glass", short:"Friend, same age"}},
+    {id:"sunbae",
+      ko:{text:"대학이나 회사에서 알게 된 서너 살 위의 선배입니다. 오래 알고 지낸 사이이고, 선배는 \"우리 사이에 편하게 해\"라고 말했습니다.<br><br>선배가 방금 당신의 잔을 채워 주었습니다.", glass:"선배 잔", short:"선배"},
+      en:{text:"A 선배 (sunbae): someone from your university or work, three or four years older. You've known each other for years, and they've told you: \"We're close, relax.\"<br><br>They have just filled your glass.", glass:"sunbae's glass", short:"선배 (close, older)"}}
+  ],
+  // order of the scenarios in the results (most formal → most casual)
+  RESULT_ORDER: ["father","boss","sunbae","friend"],
+
+  TEXT: {
+    ko: {
+      TITLE:"네 번의 건배",
+      C_KICKER:"졸업 연구 · HSLU",
+      C_TITLE:"네 번의 건배",
+      C_TEXT:"<p>스위스 루체른 응용과학예술대학교(HSLU) 학사 졸업 논문을 위한 연구입니다. 한국의 술자리 예절이 어떤 의미를 담고 있는지 알아보고 있습니다.</p><p>네 명의 다른 사람과 건배하고, 각 건배에 어울리는 단어를 골라 주세요. 약 3분 정도 걸립니다.</p><p><b>저장되는 내용:</b> 잔을 움직인 방식, 고른 단어, 그리고 원하시는 경우에만 나이, 직업, 한 문장. 이름이나 연락처는 저장하지 않습니다.</p><p>답변은 졸업 논문과 그 발표에만 사용됩니다. 언제든지 그만두실 수 있으며, 각 건배는 '다음'을 누를 때 저장됩니다.</p><p class=\"mute\">루카스 안드레아 그란데 · HSLU 디자인 & 아트</p>",
+      C_GO:"동의하고 시작하기",
+      ROUND:(i,n)=>`건배 ${i} / ${n}`,
+      I_GO:"잔 들기",
+      ACT_Q:"건배해 보세요.",
+      ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.",
+      MINE:"내 잔",
+      T_GRAB:"내 잔을 누른 채로 끌어 주세요",
+      T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
+      NAME_Q:"이 건배는 어떤 의미인가요?",
+      NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
+      T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
+      COLLECTED:"고른 단어:", NONE:"아직 고른 단어가 없어요", REDO:"다시 고르기", NEXT:"다음",
+      NOTE_K:"마지막 질문",
+      NOTE_Q:"네 사람과의 건배가 서로 달랐나요? 왜 그런가요?",
+      NOTE_PH:"한국어나 영어로 자유롭게 적어 주세요 (선택)",
+      WHO_Q:"어떤 분이신가요? (예: 회사원, 42세) · 선택",
+      SEND:"보내기",
+      DONE_K:"감사합니다", DONE_Q:"소중한 답변 감사합니다.", DONE_HINT:"네 번의 건배가 모두 저장되었습니다.",
+      T_CONN:"연결에 실패했어요. 다시 시도해 주세요"
+    },
+    en: {
+      TITLE:"Four toasts",
+      C_KICKER:"Bachelor research · HSLU",
+      C_TITLE:"Four toasts",
+      C_TEXT:"<p>This is part of my bachelor thesis at HSLU (Lucerne, Switzerland). I'm looking at what Korean drinking etiquette means.</p><p>You'll toast four different people and pick words for each toast. It takes about 3 minutes.</p><p><b>What is saved:</b> how you move your glass, the words you pick, and only if you want to, your age, occupation and one sentence. No names, no contact details.</p><p>The answers are used only for my thesis and its presentation. You can stop at any time. Each toast is saved when you tap Next.</p><p class=\"mute\">Lukas Andrea Grande · HSLU Design & Art</p>",
+      C_GO:"I agree, start",
+      ROUND:(i,n)=>`Toast ${i} of ${n}`,
+      I_GO:"Pick up your glass",
+      ACT_Q:"Toast.",
+      ACT_HINT:"Drag your glass to theirs.",
+      MINE:"your glass",
+      T_GRAB:"Hold your glass and drag it",
+      T_REACH:"Bring it all the way to their glass",
+      NAME_Q:"How do you read this toast?",
+      NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
+      T_MAX:"Up to 3 words. Tap one to remove it",
+      COLLECTED:"Collected:", NONE:"Nothing collected yet", REDO:"Redo words", NEXT:"Next",
+      NOTE_K:"Last question",
+      NOTE_Q:"Was your toast different with the four people? Why?",
+      NOTE_PH:"Optional",
+      WHO_Q:"Who are you? (e.g. office worker, 42) · optional",
+      SEND:"Send",
+      DONE_K:"Thank you", DONE_Q:"Thank you for your answers.", DONE_HINT:"All four toasts are saved.",
+      T_CONN:"No connection. Try again"
+    }
+  },
+
+  // same 18 words as the pitch opener (same ids, so the data stays comparable).
+  // Here the positions are SHUFFLED once per participant (against position bias); "nothing fits" stays put.
+  WORDS: [
+    {id:"duty",x:66,y:52},{id:"gratitude",x:60,y:112},{id:"humble",x:56,y:172},{id:"polite",x:58,y:232},
+    {id:"hierarchy",x:62,y:292},{id:"respect",x:60,y:352},{id:"habit",x:156,y:62},{id:"cheers",x:242,y:48},
+    {id:"status",x:150,y:124},{id:"friendly",x:240,y:110},{id:"careful",x:156,y:186},{id:"warm",x:246,y:172},
+    {id:"formal",x:150,y:246},{id:"equal",x:242,y:234},{id:"toast",x:156,y:306},{id:"playful",x:240,y:294},
+    {id:"awkward",x:150,y:360},{id:"nothing fits",x:238,y:356,open:true}
+  ],
+  KO_LABELS: {respect:"존중", hierarchy:"서열", humble:"겸손", duty:"도리", gratitude:"감사", status:"지위",
+    habit:"습관", cheers:"건배", polite:"예의", friendly:"친근함", careful:"조심스러움", warm:"따뜻함",
+    formal:"격식", equal:"대등함", toast:"축배", playful:"장난스러움", awkward:"어색함", "nothing fits":"맞는 단어 없음"},
+  MAX_WORDS: 3,
+
+  // ---------- glasses ----------
+  HIM:   {x:150, y:140},   // the other glass, raised for the toast
+  REST_DY: 50,             // the other glass starts this much lower (on the table) and rises
+  RAISE_AFTER: 2000,       // ms: the other glass rises by itself after this, or as soon as you pick up yours
+  START: {x:212, y:318},   // where your glass starts
+  GLASS: {w:24, b:18, h:34},
+  LEVEL_TOL: 6,            // ± this counts as "same height"
+
+  // ---------- test A: constructed traces (NOT data) ----------
+  // contact: + = lower than the other glass, − = higher · hands: 1 or 2 · waits: starts only after the other glass is up
+  TRACES: [
+    {id:"A1", contact:0,   hands:1, waits:false},
+    {id:"A2", contact:22,  hands:1, waits:false},
+    {id:"A3", contact:0,   hands:2, waits:false},
+    {id:"A4", contact:0,   hands:1, waits:true},
+    {id:"A5", contact:22,  hands:2, waits:true},
+    {id:"A6", contact:-22, hands:1, waits:false}
+  ]
+};
+
+/* ============================================================
+   helpers
+   ============================================================ */
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search);
+const TEST=P.get("test")==="1";
+const CODE=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12);
+const LANG=P.get("lang")==="en"?"en":"ko";
+const SRC=TEST?"test":(CODE?"interview":"online");
+const TX=CONFIG.TEXT[LANG];
+const H=CONFIG.HIM, G=CONFIG.GLASS, S=CONFIG.START;
+const TOUCH=G.w*2;
+
+function el(tag,a,p){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n;}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1700);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function smoothD(p){
+  if(p.length<3) return p.map((q,i)=>(i?"L":"M")+q[0]+" "+q[1]).join(" ");
+  let d="M"+p[0][0]+" "+p[0][1];
+  for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;d+=` Q${p[i][0]} ${p[i][1]} ${mx.toFixed(1)} ${my.toFixed(1)}`;}
+  const l=p[p.length-1];return d+` L${l[0]} ${l[1]}`;
+}
+function offset(p,o){return p.map((q,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[q[0]-dy/L*o,q[1]+dx/L*o];});}
+function heightClass(c){return c<-CONFIG.LEVEL_TOL?"higher":c>CONFIG.LEVEL_TOL?"lower":"level";}
+function glassShape(parent,attrs={}){
+  const g=el("g",attrs,parent), st=attrs.stroke||"#1a1a1a", sw=attrs["stroke-width"]||1.6;
+  el("path",{d:`M${-G.w} ${-G.h} L${-G.b} ${G.h} L${G.b} ${G.h} L${G.w} ${-G.h}`,fill:"none",stroke:st,"stroke-width":sw,"stroke-linejoin":"round"},g);
+  el("line",{x1:-G.b-2,y1:G.h*0.3,x2:G.b+2,y2:G.h*0.3,stroke:st,"stroke-width":sw*0.5},g);
+  return g;
+}
+function seg(a,b,i){
+  const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, k=(i%2?1:-1)*L*0.14;
+  return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${(mx-dy/L*k).toFixed(1)} ${(my+dx/L*k).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+}
+function textW(t,fs){let n=0;for(const c of t)n+=/[ᄀ-ᇿ㄰-㆏가-힯]/.test(c)?0.95:(c===" "?0.3:0.52);return n*fs;}
+function wordLab(id){return LANG==="ko"?(CONFIG.KO_LABELS[id]||id):id;}
+function place(g,x,y){g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function post(row){
+  if(CONFIG.SCRIPT_URL){
+    await fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)});
+  }else{
+    const all=JSON.parse(store("ctr_demo")||"[]"); all.push({...row,time:new Date().toISOString()}); store("ctr_demo",JSON.stringify(all));
+  }
+}
+function show(id){["consent","intro","note","done"].forEach(s=>$(s).style.display=s===id?"flex":"none");}
+
+/* ============================================================
+   PARTICIPANT: consent → 4 toasts (random order) → last question
+   ============================================================ */
+function initStudy(){
+  document.documentElement.lang=LANG; document.title=TX.TITLE;
+  $("dKicker").textContent=TX.DONE_K; $("dQ").textContent=TX.DONE_Q; $("dHint").textContent=TX.DONE_HINT;
+  if(!TEST&&!P.has("again")&&store("ctr_done")==="1"){show("done");return;}
+  ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
+  const uid=Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const order=shuffle(CONFIG.SCENARIOS.map(s=>s.id));
+  const fixed=CONFIG.WORDS.filter(w=>!w.open), ids=shuffle(fixed.map(w=>w.id));
+  const words=fixed.map((w,i)=>({id:ids[i],x:w.x,y:w.y})).concat(CONFIG.WORDS.filter(w=>w.open).map(w=>({...w})));
+  const base={uid,code:CODE,src:SRC,lang:LANG,order:order.join("-"),layout:ids.join(","),device:TEST?"test":"phone"};
+  let round=0;
+
+  $("cKicker").textContent=TX.C_KICKER; $("cQ").textContent=TX.C_TITLE;
+  $("cText").innerHTML=TX.C_TEXT+(CONFIG.CONTACT?`<p class="mute">${esc(CONFIG.CONTACT)}</p>`:"");
+  $("cGo").textContent=TX.C_GO; $("cGo").onclick=nextRound;
+  $("redo").textContent=TX.REDO; $("next").textContent=TX.NEXT;
+  show("consent");
+
+  function nextRound(){
+    if(round>=order.length){ lastQuestion(); return; }
+    const sc=CONFIG.SCENARIOS.find(s=>s.id===order[round]);
+    $("iKicker").textContent=TX.ROUND(round+1,order.length); $("iText").innerHTML=sc[LANG].text; $("iGo").textContent=TX.I_GO;
+    show("intro");
+    $("iGo").onclick=()=>{ show(null); runRound(sc,round,words,async data=>{
+      await post({...base,kind:"round",round:round+1,scenario:sc.id,...data});
+      round++; nextRound();
+    }); };
+  }
+  function lastQuestion(){
+    $("nKicker").textContent=TX.NOTE_K; $("nQ").textContent=TX.NOTE_Q; $("nText").placeholder=TX.NOTE_PH; $("nWho").placeholder=TX.WHO_Q; $("nSend").textContent=TX.SEND;
+    ["nText","nWho"].forEach(id=>$(id).addEventListener("touchstart",e=>e.stopPropagation(),{passive:true}));
+    show("note");
+    $("nSend").onclick=async()=>{
+      $("nSend").disabled=true;
+      try{
+        await post({...base,kind:"final",note:$("nText").value.trim(),who:$("nWho").value.trim()});
+        if(!TEST) store("ctr_done","1");
+        show("done");
+        if(TEST) setTimeout(()=>location.reload(),1500);
+      }catch(e){ $("nSend").disabled=false; toast(TX.T_CONN); }
+    };
+  }
+}
+
+// one toast: drag your glass to theirs, then pick up to 3 words
+function runRound(sc,idx,words,onNext){
+  const svg=$("field"); svg.innerHTML="";
+  $("vKicker").textContent=TX.ROUND(idx+1,4); $("vQ").textContent=TX.ACT_Q; $("vHint").textContent=TX.ACT_HINT;
+  $("bar").classList.remove("on");
+  const scene=el("g",{id:"scene"},svg);
+  const trail=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-opacity":.6,"stroke-linecap":"round"},scene);
+  const trail2=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-opacity":.6,"stroke-linecap":"round"},scene);
+  // the other glass: starts on the table, rises after RAISE_AFTER ms (or as soon as you pick up yours)
+  const his=glassShape(scene); let hisY=H.y+CONFIG.REST_DY; place(his,H.x,hisY);
+  const hisLab=el("text",{x:H.x,y:hisY+G.h+16,"text-anchor":"middle","font-size":10,fill:"#8a8780"},scene); hisLab.textContent=sc[LANG].glass;
+  const clink=el("g",{opacity:0},scene);
+  const mineWrap=el("g",{},scene);
+  let ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},mineWrap);
+  const mine=glassShape(mineWrap,{class:"nudge"});
+  const stopHint=()=>{ if(ring){ring.remove();ring=null;} mine.classList.remove("nudge"); };
+  const myLab=el("text",{"text-anchor":"middle","font-size":10,fill:"#8a8780"},scene); myLab.textContent=TX.MINE;
+  const wordsG=el("g",{},svg), wlines=el("g",{},svg); svg.insertBefore(wlines,wordsG);
+  const anchor=el("circle",{r:3.5,fill:"#1a1a1a",opacity:0},svg);
+
+  let pos={x:S.x,y:S.y}, phase="act", dragging=false, grab={dx:0,dy:0}, snapped=false, pts=[], contact=null;
+  let lead=null, fingers=new Set(), hands=1, picked=[];
+  const t0=performance.now(); let raisedAt=null, firstTouch=null;
+  function raise(){
+    if(raisedAt!==null) return; raisedAt=performance.now();
+    const from=hisY, t1=performance.now();
+    (function step(){const k=Math.min(1,(performance.now()-t1)/550), e=1-Math.pow(1-k,3);
+      hisY=from+(H.y-from)*e; place(his,H.x,hisY); hisLab.setAttribute("y",hisY+G.h+16); if(k<1) requestAnimationFrame(step);})();
+  }
+  const raiseTimer=setTimeout(raise,CONFIG.RAISE_AFTER);
+
+  function drawTrail(){ if(hands===2&&pts.length>1){trail.setAttribute("d",smoothD(offset(pts,-2.2)));trail2.setAttribute("d",smoothD(offset(pts,2.2)));} else {trail.setAttribute("d",smoothD(pts));trail2.setAttribute("d","");} }
+  function drawMine(){place(mineWrap,pos.x,pos.y); myLab.setAttribute("x",pos.x); myLab.setAttribute("y",pos.y+G.h+16); myLab.style.opacity=(pos.x===S.x&&pos.y===S.y)?1:0; hisLab.style.opacity=snapped?0:1;}
+  drawMine();
+  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};}
+  function onGlass(p){return Math.abs(p.x-pos.x)<=G.w+14 && Math.abs(p.y-pos.y)<=G.h+14;}
+  function showClink(on){
+    clink.innerHTML="";
+    if(!on){clink.setAttribute("opacity",0);return;}
+    const cx=(pos.x+H.x)/2, cy=Math.min(pos.y,H.y)-G.h-6;
+    [[-8,-10],[0,-13],[8,-10]].forEach(([dx,dy])=>el("line",{x1:cx+dx*.4,y1:cy+dy*.3,x2:cx+dx,y2:cy+dy,stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},clink));
+    clink.setAttribute("opacity",1);
+  }
+  const down=e=>{
+    const p=pt(e);
+    if(phase==="act"){
+      fingers.add(e.pointerId);
+      if(dragging){ if(Math.hypot(p.x-pos.x,p.y-pos.y)<90){hands=2;drawTrail();} return; }
+      if(!onGlass(p)){toast(TX.T_GRAB);return;}
+      if(firstTouch===null){ firstTouch=performance.now(); if(raisedAt===null){ clearTimeout(raiseTimer); raise(); } }
+      stopHint(); dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y}; svg.setPointerCapture(e.pointerId);
+      if(fingers.size>1) hands=2;
+      if(!pts.length) pts=[[Math.round(pos.x),Math.round(pos.y)]];
+    } else if(phase==="name") tapWord(p);
+  };
+  const move=e=>{
+    if(!(dragging&&e.pointerId===lead)) return;
+    const p=pt(e);
+    let x=p.x+grab.dx, y=p.y+grab.dy;
+    x=Math.max(G.w,Math.min(300-G.w,x)); y=Math.max(G.h+4,Math.min(400-G.h-20,y));
+    const dx=x-H.x, dy=y-H.y;
+    if(Math.abs(dx)<TOUCH+16 && Math.abs(dy)<G.h*1.6){
+      const side=dx>=0?1:-1; x=H.x+side*TOUCH; y=Math.max(H.y-G.h*1.5,Math.min(H.y+G.h*1.5,y));
+      if(!snapped && navigator.vibrate) navigator.vibrate(15);
+      snapped=true;
+    } else snapped=false;
+    pos={x,y}; drawMine(); showClink(snapped);
+    const l=pts[pts.length-1];
+    if(Math.hypot(x-l[0],y-l[1])>3 && pts.length<200){pts.push([Math.round(x),Math.round(y)]);drawTrail();}
+  };
+  const up=e=>{
+    fingers.delete(e.pointerId);
+    if(dragging&&e.pointerId===lead){
+      dragging=false;
+      if(snapped){
+        contact=Math.round(pos.y-H.y);
+        if(navigator.vibrate) navigator.vibrate([20,40,20]);
+        pts.push([Math.round(pos.x),Math.round(pos.y)]);
+        phase="wait"; setTimeout(toNaming,650);
+      } else toast(TX.T_REACH);
+    }
+  };
+  svg.onpointerdown=down; svg.onpointermove=move; svg.onpointerup=up; svg.onpointercancel=up;
+
+  function toNaming(){
+    phase="name"; scene.classList.add("blur"); $("vQ").textContent=TX.NAME_Q; $("vHint").textContent=TX.NAME_HINT;
+    words.forEach((w,i)=>{
+      const g=el("g",{class:"word fade","data-id":w.id,style:`animation-delay:${i*35}ms`},wordsG);
+      const fs=w.open?12:16, tw=textW(wordLab(w.id),fs)+16;
+      w._r={x:w.x-tw/2,y:w.y-fs*0.9,w:tw,h:fs*1.6};
+      el("rect",{x:w._r.x,y:w._r.y,width:w._r.w,height:w._r.h,rx:w._r.h/2,fill:"#f8f7f3",stroke:w.open?"#8a8780":"none","stroke-dasharray":w.open?"2 3":""},g);
+      const t=el("text",{x:w.x,y:w.y+fs*0.32,"text-anchor":"middle","font-size":fs,fill:w.open?"#8a8780":"#1a1a1a"},g); t.textContent=wordLab(w.id);
+    });
+    $("bar").classList.add("on"); updateBar();
+    anchor.setAttribute("cx",pos.x); anchor.setAttribute("cy",pos.y-G.h); anchor.setAttribute("opacity",1);
+  }
+  function tapWord(p){
+    const w=words.find(w=>{const r=w._r;return r&&p.x>=r.x-6&&p.x<=r.x+r.w+6&&p.y>=r.y-6&&p.y<=r.y+r.h+6;});
+    if(!w) return;
+    if(picked.includes(w.id)){ picked=picked.filter(x=>x!==w.id); redrawLines(false); }
+    else{ if(picked.length>=CONFIG.MAX_WORDS){toast(TX.T_MAX);return;} picked.push(w.id); if(navigator.vibrate) navigator.vibrate(10); redrawLines(true); }
+    wordsG.querySelectorAll(".word").forEach(n=>n.classList.toggle("on",picked.includes(n.dataset.id)));
+    updateBar();
+  }
+  function redrawLines(animateLast){
+    wlines.innerHTML="";
+    const stops=[[pos.x,pos.y-G.h],...picked.map(id=>{const w=words.find(x=>x.id===id);return [w.x,w.y+(w.open?8:10)];})];
+    for(let i=1;i<stops.length;i++){
+      const pa=el("path",{d:seg(stops[i-1],stops[i],i),fill:"none",stroke:"#1a1a1a","stroke-width":1.6,"stroke-linecap":"round"},wlines);
+      if(animateLast&&i===stops.length-1){pa.style.setProperty("--len",pa.getTotalLength());pa.setAttribute("class","draw");pa.style.animationDuration=".6s";}
+    }
+  }
+  function updateBar(){
+    $("collected").innerHTML=picked.length?TX.COLLECTED+" <b>"+picked.map(wordLab).join(" · ")+"</b>":"<span style='color:#8a8780'>"+TX.NONE+"</span>";
+    $("next").disabled=!picked.length;
+  }
+  $("redo").onclick=()=>{picked=[];redrawLines(false);wordsG.querySelectorAll(".word").forEach(n=>n.classList.remove("on"));updateBar();};
+  $("next").onclick=async()=>{
+    $("next").disabled=true;
+    // who moved first: "you" = you picked up your glass before theirs rose by itself, "other" = you waited
+    const first=firstTouch!==null&&raisedAt!==null&&firstTouch<=raisedAt+1?"you":"other";
+    const lead_ms=Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER));
+    try{ await onNext({contact,hands,first,lead_ms,words:picked,path:pts}); }
+    catch(e){ $("next").disabled=false; toast(TX.T_CONN); }
+  };
+}
+
+/* ============================================================
+   RESULTS (for me): ?view=results   (&src=all / interview / online / test)
+   ============================================================ */
+async function initResults(){
+  document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
+  document.documentElement.lang="en"; document.title="Four toasts · results";
+  $("vote").style.display="none"; const R=$("results"); R.style.display="block";
+  const want=P.get("src")||"interview,online";
+  let rows=[], demo=!CONFIG.SCRIPT_URL;
+  try{
+    if(demo) rows=JSON.parse(store("ctr_demo")||"[]");
+    else rows=(await (await fetch(CONFIG.SCRIPT_URL+"?_="+Date.now())).json()).rows||[];
+  }catch(e){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">Can't reach the sheet.</div><div class="rsub">Check SCRIPT_URL.</div>`; return; }
+  if(want!=="all") rows=rows.filter(r=>want.split(",").includes(r.src));
+  const rounds=rows.filter(r=>r.kind==="round"), finals=rows.filter(r=>r.kind==="final");
+  const people=[...new Set(rounds.map(r=>r.uid))];
+  const bySrc=s=>new Set(rounds.filter(r=>r.src===s).map(r=>r.uid)).size;
+  const link=(s,l)=>`<a href="?view=results&src=${s}"${want===s?' style="text-decoration:none;color:var(--mute)"':""}>${l}</a>`;
+  const scOf=id=>CONFIG.SCENARIOS.find(s=>s.id===id);
+  const wl=id=>id+(CONFIG.KO_LABELS[id]?" "+CONFIG.KO_LABELS[id]:"");
+
+  let html=`<div class="kicker">Research · results${demo?" · demo mode (this browser only)":""}</div>
+    <div class="rq">Four toasts</div>
+    <div class="rsub">${people.length} people · ${rounds.length} toasts · interview ${bySrc("interview")} · online ${bySrc("online")}${want.includes("test")||want==="all"?" · test "+bySrc("test"):""}<br>
+    Show: ${link("interview,online","interview + online")} · ${link("interview","interview")} · ${link("online","online")} · ${link("all","all incl. tests")} · press R to reload</div>
+    <h2>Each relationship · every line is one glass</h2><div class="panels">`;
+  CONFIG.RESULT_ORDER.forEach(id=>{
+    const rs=rounds.filter(r=>r.scenario===id), n=rs.length;
+    const hc={lower:0,level:0,higher:0}; rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
+    const two=rs.filter(r=>+r.hands===2).length, first=rs.filter(r=>r.first==="you").length;
+    const wc={}; rs.forEach(r=>(r.words||[]).forEach(w=>wc[w]=(wc[w]||0)+1));
+    const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([w,c])=>`${wl(w)} ${c}`).join(" · ")||"–";
+    html+=`<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg>
+      <div class="t">${esc(scOf(id).en.short)}</div>
+      <div class="s">n = <b>${n}</b><br>lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands <b>${two}</b>/${n} · picked up first <b>${first}</b>/${n}<br>${top}</div></div>`;
+  });
+  html+=`</div><h2>Each person across the four · down = lower glass</h2><svg id="slope" viewBox="0 0 900 330"></svg>`;
+  html+=`<h2>Last question · “Was your toast different with the four people? Why?”</h2><div class="notes">`+
+    (finals.filter(f=>f.note).map(f=>`<div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""}${f.code?" · "+esc(f.code):""} · ${esc(f.src)}</div></div>`).join("")||`<div class="who">No answers yet.</div>`)+`</div>`;
+  R.innerHTML=html;
+
+  // traces per relationship
+  R.querySelectorAll("svg[data-sc]").forEach(svg=>{
+    const rs=rounds.filter(r=>r.scenario===svg.dataset.sc);
+    el("line",{x1:40,y1:H.y-G.h,x2:270,y2:H.y-G.h,stroke:"#d9d6ce","stroke-width":.8,"stroke-dasharray":"3 4"},svg);
+    rs.forEach(r=>{
+      if(!(r.path&&r.path.length>1)) return;
+      const ps=+r.hands===2?[offset(r.path,-1.8),offset(r.path,1.8)]:[r.path];
+      ps.forEach(q=>el("path",{d:smoothD(q),fill:"none",stroke:"#1a1a1a","stroke-width":.8,"stroke-opacity":.45,"stroke-linecap":"round"},svg));
+      const e=r.path[r.path.length-1]; place(glassShape(svg,{"stroke-width":.7,stroke:"#8a8780"}),e[0],H.y+(+r.contact||0));
+    });
+    place(glassShape(svg,{"stroke-width":2}),H.x,H.y);
+  });
+
+  // slope: one line per person, x = relationship, y = glass height at contact
+  const sv=$("slope"), xs=CONFIG.RESULT_ORDER.map((_,i)=>120+i*220), y0=170, k=2.4;
+  el("line",{x1:60,y1:y0,x2:840,y2:y0,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"4 5"},sv);
+  const z=el("text",{x:840,y:y0-6,"font-size":11,fill:"#8a8780","text-anchor":"end"},sv); z.textContent="same height as theirs";
+  CONFIG.RESULT_ORDER.forEach((id,i)=>{const t=el("text",{x:xs[i],y:22,"text-anchor":"middle","font-size":14,fill:"#1a1a1a"},sv);t.textContent=scOf(id).en.short;
+    el("line",{x1:xs[i],y1:34,x2:xs[i],y2:320,stroke:"#ece9e2","stroke-width":1},sv);});
+  people.forEach(u=>{
+    const pts=CONFIG.RESULT_ORDER.map((id,i)=>{const r=rounds.find(r=>r.uid===u&&r.scenario===id);return r?{x:xs[i],y:y0+Math.max(-60,Math.min(60,+r.contact||0))*k,two:+r.hands===2}:null;}).filter(Boolean);
+    if(pts.length>1) el("path",{d:pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:"#1a1a1a","stroke-width":1,"stroke-opacity":.45},sv);
+    pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:4,fill:p.two?"#1a1a1a":"#f8f7f3",stroke:"#1a1a1a","stroke-width":1},sv));
+  });
+  const lg=el("text",{x:840,y:318,"text-anchor":"end","font-size":11,fill:"#8a8780"},sv); lg.textContent="● two hands   ○ one hand";
+  document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R") location.reload();});
+}
+
+/* ============================================================
+   TEST A: ?mode=trace — constructed traces (not data), one per screen
+   tap / → = next · ← = back · R = replay
+   ============================================================ */
+function initTrace(){
+  document.documentElement.lang="en"; document.title="Test A";
+  $("vote").style.display="none"; $("trace").style.display="block";
+  const svg=$("tfield"); let i=0, raf=null;
+  const REST=H.y+CONFIG.REST_DY, START=[S.x,S.y];
+  function pathFor(c){ // a calm, hand-like curve from the start to the contact point
+    const end=[H.x+TOUCH,H.y+c.contact], pts=[];
+    for(let t=0;t<=1.0001;t+=1/40){
+      const x=START[0]+(end[0]-START[0])*t+Math.sin(t*Math.PI)*22, y=START[1]+(end[1]-START[1])*(1-Math.pow(1-t,1.6));
+      pts.push([+x.toFixed(1),+y.toFixed(1)]);
+    }
+    pts[pts.length-1]=end; return pts;
+  }
+  function play(){
+    cancelAnimationFrame(raf); svg.innerHTML="";
+    const c=CONFIG.TRACES[i]; $("tLab").textContent=c.id+" · constructed";
+    const other=glassShape(svg,{"stroke-width":1.6}); place(other,H.x,REST);
+    const lines=[el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg)];
+    if(c.hands===2) lines.push(el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg));
+    const me=glassShape(svg,{"stroke-width":1.6}); place(me,START[0],START[1]);
+    const full=pathFor(c), t0=performance.now(), rise=[0,550], go=c.waits?[1500,3300]:[0,1800];
+    (function frame(){
+      const t=performance.now()-t0;
+      const kr=Math.min(1,Math.max(0,(t-rise[0])/(rise[1]-rise[0]))), er=1-Math.pow(1-kr,3);
+      place(other,H.x,REST+(H.y-REST)*er);
+      const km=Math.min(1,Math.max(0,(t-go[0])/(go[1]-go[0]))), em=km<.5?2*km*km:1-Math.pow(-2*km+2,2)/2;
+      const n=Math.max(1,Math.round(em*(full.length-1))), part=full.slice(0,n+1);
+      if(c.hands===2&&part.length>1){lines[0].setAttribute("d",smoothD(offset(part,-2.2)));lines[1].setAttribute("d",smoothD(offset(part,2.2)));}
+      else lines[0].setAttribute("d",smoothD(part));
+      const p=part[part.length-1]; place(me,p[0],p[1]);
+      if(t<Math.max(rise[1],go[1])+50) raf=requestAnimationFrame(frame);
+    })();
+  }
+  const next=()=>{i=(i+1)%CONFIG.TRACES.length;play();}, prev=()=>{i=(i-1+CONFIG.TRACES.length)%CONFIG.TRACES.length;play();};
+  $("trace").addEventListener("click",next);
+  document.addEventListener("keydown",e=>{
+    if(["ArrowRight"," ","Enter","PageDown"].includes(e.key)){e.preventDefault();next();}
+    if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev();}
+    if(e.key==="r"||e.key==="R") play();
+  });
+  play();
+}
+
+if(P.get("view")==="results") initResults();
+else if(P.get("mode")==="trace") initTrace();
+else initStudy();
+</script>
+</body>
+</html>
