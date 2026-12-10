@@ -17,7 +17,9 @@
    Results, all:       index.html?view=results    (&src=all incl. tests)
    Results, one:       index.html?view=results&p=P1
    QR to take part:    index.html?view=share
-   Photos for test B:  upload photos/b1.jpg … photos/b6.jpg to the repo; the app picks them up
+   Try it myself:      index.html?test=1          (online version, saved as a test)
+   Photos for test B:  upload b1.jpg … b6.jpg into the folder photos/; the app picks them up
+                       (the interview start screen and the results page say how many it found)
    ============================================================ */
 :root{
   --bg:#f8f7f3; --ink:#1a1a1a; --mute:#8a8780; --line:#d9d6ce; --soft:#efede7; --or:#9C454B;
@@ -183,9 +185,10 @@ const CONFIG = {
   RESULT_ORDER: ["father","boss","sunbae","friend","hubae"],
   COLORS: {father:"#9C454B", boss:"#1a1a1a", sunbae:"#5d7a92", friend:"#6e8b5e", hubae:"#b9853a"},
 
-  // test B: photos from my first week (hands only). Upload them to the repo as photos/b1.jpg … b6.jpg.
-  // With fewer than 3 photos, test B is skipped automatically.
-  B_PHOTOS: ["photos/b1.jpg","photos/b2.jpg","photos/b3.jpg","photos/b4.jpg","photos/b5.jpg","photos/b6.jpg"],
+  // test B: photos from my first week (hands only). Upload them into the repo folder photos/ as b1 … b6
+  // (.jpg, .jpeg, .png or .webp). With fewer than 3 photos, test B is skipped automatically.
+  B_PHOTOS: ["b1","b2","b3","b4","b5","b6"],
+  PHOTO_EXT: ["jpg","jpeg","png","webp","JPG","JPEG","PNG"],
 
   // test A: constructed traces (NOT data). A = the glass that moves, B = the other glass.
   // contact: + = A lower than B, − = A higher · hands: 1 or 2 · waits: A starts only after B is up
@@ -466,9 +469,11 @@ async function initStudy(){
   if(!state){
     state=newState(); save();
     if(MODE==="interview"){
-      await screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
-        note:`For me: about 15 min · traces → drawings → photos → five toasts → table map. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.`,
+      const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
+        note:`For me: about 15 min · traces → drawings → photos → five toasts → table map. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
         buttons:[{label:TX.GO,primary:true}]});
+      loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
+      await sp;
     }else{
       await screen({kicker:TX.C_KICKER, title:TX.C_TITLE, body:TX.C_TEXT, buttons:[{label:TX.C_GO,primary:true}]});
     }
@@ -632,10 +637,15 @@ function drawC(kind,i){
 /* ============================================================
    B · photos (only the ones that exist in the repo)
    ============================================================ */
-async function loadPhotos(){
-  const ok=[];
-  await Promise.all(CONFIG.B_PHOTOS.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>{ok.push(src);r();};im.onerror=()=>r();im.src=src;})));
-  return CONFIG.B_PHOTOS.filter(s=>ok.includes(s));
+async function loadPhotos(){ // tries b1 … b6 with each file ending; returns the paths that load
+  const one=n=>new Promise(r=>{let i=0;const next=()=>{if(i>=CONFIG.PHOTO_EXT.length) return r(null);
+    const src=`photos/${n}.${CONFIG.PHOTO_EXT[i++]}`, im=new Image(); im.onload=()=>r(src); im.onerror=next; im.src=src;}; next();});
+  return (await Promise.all(CONFIG.B_PHOTOS.map(one))).filter(Boolean);
+}
+function photoStatus(ph){ // for me: is test B ready?
+  const names=ph.map(s=>s.split("/").pop()).join(", ");
+  return ph.length>=3?`Test B: ${ph.length} photos online (${names}), so B runs.`
+    :`Test B: ${ph.length?ph.length+" photo"+(ph.length>1?"s":"")+" online ("+names+"), it needs 3":"no photos online yet"}, so B is skipped.`;
 }
 
 /* ============================================================
@@ -887,10 +897,11 @@ async function initResults(){
     <div class="legend">${CONFIG.RESULT_ORDER.map(id=>`<i style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}`).join("")}<br>small dots = one person · big dot = average</div></div>`;
   h+=`<h2>Test A · who is older? (A = the moving glass)</h2>`+tableA(As);
   h+=`<h2>Test C · which drawing feels closest?</h2>`+tableC(Cs);
-  h+=`<h2>Test B · photos in order</h2>`+tableB(Bs);
+  h+=`<h2>Test B · photos in order</h2><div class="rsub" id="phst">Checking the photos…</div>`+tableB(Bs);
   h+=`<h2>Last question (online) · “Was your toast different with the five people? Why?”</h2><div class="notes">`+
     (finals.filter(f=>f.note).map(f=>`<div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""} · ${esc(f.src)}</div></div>`).join("")||`<div class="who">No answers yet.</div>`)+`</div>`;
   R.innerHTML=h;
+  loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc)));
   drawSlope($("slope"),rounds);
   drawMaps($("mapAll"),maps,true);
