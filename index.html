@@ -80,9 +80,6 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .screen .sbtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .screen .sbtns .b{flex:0 0 auto;padding:14px 26px}
 .screen .sbtns.stack{align-items:stretch}
-.key{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.key div{display:flex;align-items:center;gap:12px;font-size:14px}
-.key svg{width:70px;height:26px;flex:0 0 auto}
 #more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #more.on{opacity:.9}
 .screen textarea,.screen input{font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;width:100%;-webkit-user-select:text;user-select:text}
@@ -251,14 +248,11 @@ const CONFIG = {
   ],
 
   // test A: constructed traces (NOT data). A = the glass that moves, B = the other glass.
-  // contact: + = A lower than B, − = A higher · hands: 1 or 2 · waits: A starts only after B is up
+  // only the height changes: same, lower, higher (two hands is asked in the toasts instead)
   TRACES: [
-    {id:"A1", contact:0,   hands:1, waits:false, desc:"Same height, one hand, together"},
-    {id:"A2", contact:22,  hands:1, waits:false, desc:"A lower"},
-    {id:"A3", contact:0,   hands:2, waits:false, desc:"A with two hands"},
-    {id:"A4", contact:0,   hands:1, waits:true,  desc:"A waits for B"},
-    {id:"A5", contact:22,  hands:2, waits:true,  desc:"A lower + two hands + waits"},
-    {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher"}
+    {id:"A1", contact:0,   hands:1, waits:false, desc:"Same height"},
+    {id:"A2", contact:22,  hands:1, waits:false, desc:"A lower, under B's rim"},
+    {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher, above B's rim"}
   ],
   // test C: the same moment drawn three ways. The glasses always touch.
   C_KINDS: {height:"Lower glass, one hand", double:"Two hands, same height", both:"Lower glass and two hands"},
@@ -294,8 +288,7 @@ const CONFIG = {
       GO:"시작하기", NEXT:"다음",
       RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
       DONE_T:"이미 완료되었습니다", DONE_B:c=>`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기",
-      A_T:"선 하나하나는 건배할 때 잔이 움직인 길입니다.", A_B:"<p>짧은 장면 여섯 개를 보여 드릴게요. 장면이 끝나면 누가 더 나이가 많은지 골라 주세요.</p>",
-      KEY_ONE:"한 손으로 든 잔", KEY_TWO:"두 손으로 든 잔", KEY_S1:"한 손", KEY_S2:"두 손",
+      A_T:"선 하나하나는 건배할 때 잔이 움직인 길입니다.", A_B:"<p>짧은 장면 세 개를 보여 드릴게요. 장면이 끝나면 누가 더 나이가 많은지 골라 주세요.</p>",
       A_Q:"누가 더 나이가 많을까요?", A_HINT:"장면이 끝나면 골라 주세요.",
       A_OPTS:[["A","A"],["B","B"],["same","동갑이에요"],["unsure","모르겠어요"]], REPLAY:"다시 보기",
       C_T:"같은 순간을 세 가지로 그렸습니다.", C_B:"<p>여자친구 또는 남자친구의 아버님과 건배하는 순간입니다.</p><p>실제 자리에서 느껴지는 것과 가장 가까운 그림을 골라 주세요.</p>",
@@ -327,8 +320,7 @@ const CONFIG = {
       GO:"Start", NEXT:"Next",
       RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
       DONE_T:"Already completed", DONE_B:c=>`<p>${c} is already complete on this device.</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session",
-      A_T:"Each line is the path of a glass during a toast.", A_B:"<p>You'll see six short scenes. When a scene has finished, pick who is older.</p>",
-      KEY_ONE:"held with one hand", KEY_TWO:"held with two hands", KEY_S1:"one hand", KEY_S2:"two hands",
+      A_T:"Each line is the path of a glass during a toast.", A_B:"<p>You'll see three short scenes. When a scene has finished, pick who is older.</p>",
       A_Q:"Who is older?", A_HINT:"Choose when the scene has finished.",
       A_OPTS:[["A","A"],["B","B"],["same","Same age"],["unsure","Can't tell"]], REPLAY:"Replay",
       C_T:"The same moment, drawn three ways.", C_B:"<p>You toast your girlfriend's or boyfriend's father.</p><p>Pick the drawing that feels closest to how it feels at the table.</p>",
@@ -390,12 +382,6 @@ function glassShape(parent,attrs={}){
   const g=el("g",attrs,parent), st=attrs.stroke||"#1a1a1a", sw=attrs["stroke-width"]||1.6;
   el("path",{d:glassPath(),fill:"none",stroke:st,"stroke-width":sw,"stroke-linejoin":"round"},g);
   el("line",{x1:-G.b-2,y1:G.h*0.3,x2:G.b+2,y2:G.h*0.3,stroke:st,"stroke-width":sw*0.5},g);
-  return g;
-}
-function glassDouble(parent,attrs={}){ // two hands: drawn as a double outline, like the double line of the path
-  const g=el("g",attrs,parent);
-  el("path",{d:glassPath(),fill:"none",stroke:"#1a1a1a","stroke-width":4.4,"stroke-linejoin":"round"},g);
-  el("path",{d:glassPath(),fill:"none",stroke:"#f8f7f3","stroke-width":1.5,"stroke-linejoin":"round"},g);
   return g;
 }
 function seg(a,b,i){
@@ -558,12 +544,12 @@ async function initStudy(){
 const PARTS={
   /* ---------- A · who's older? (constructed traces) ---------- */
   a: async()=>{
-    await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B+lineKey(), buttons:[{label:TX.GO,primary:true}]});
-    const answers={}, replays={};
-    for(let i=0;i<state.aOrder.length;i++){
-      const tr=CONFIG.TRACES.find(t=>t.id===state.aOrder[i]);
+    await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B, buttons:[{label:TX.GO,primary:true}]});
+    const answers={}, replays={}, ord=state.aOrder.filter(id=>CONFIG.TRACES.some(t=>t.id===id));
+    for(let i=0;i<ord.length;i++){
+      const tr=CONFIG.TRACES.find(t=>t.id===ord[i]);
       const r=await new Promise(resolve=>{
-        setHead(`${TX.PARTS.a} · ${i+1}/${state.aOrder.length}`, TX.A_Q, TX.A_HINT, "a");
+        setHead(`${TX.PARTS.a} · ${i+1}/${ord.length}`, TX.A_Q, TX.A_HINT, "a");
         const svg=resetStage("svg","0 30 300 330");
         $("below").innerHTML=`<div class="opts">${TX.A_OPTS.map(([k,l])=>`<button class="opt" data-k="${k}" disabled>${esc(l)}</button>`).join("")}</div>`;
         const opts=[...$("below").querySelectorAll(".opt")]; let choice=null, rep=0;
@@ -574,7 +560,7 @@ const PARTS={
       });
       answers[tr.id]=r.choice; replays[tr.id]=r.rep;
     }
-    post({kind:"a", data:{order:state.aOrder, answers, replays}});
+    post({kind:"a", data:{order:ord, answers, replays}});
   },
 
   /* ---------- C · which drawing feels right? ---------- */
@@ -664,12 +650,6 @@ async function ending(resultsLink){
   await p;
 }
 
-/* the drawing code of test A, explained before the first scene (it explains the lines, not their meaning) */
-function lineKey(){
-  const p=[[6,22],[30,18],[54,11],[66,6]], st='fill="none" stroke="#1a1a1a" stroke-width="1.4" stroke-linecap="round"';
-  const one=`<path d="${smoothD(p)}" ${st}/>`, two=`<path d="${smoothD(offset(p,-2.4))}" ${st}/><path d="${smoothD(offset(p,2.4))}" ${st}/>`;
-  return `<div class="key"><div><svg viewBox="0 0 72 28">${one}</svg><span>${esc(TX.KEY_ONE)}</span></div><div><svg viewBox="0 0 72 28">${two}</svg><span>${esc(TX.KEY_TWO)}</span></div></div>`;
-}
 
 /* ============================================================
    A · animated constructed trace (A = moving glass, B = the other)
@@ -682,10 +662,6 @@ function animateTrace(svg,c,onDone){
     full.push([+x.toFixed(1),+y.toFixed(1)]);
   }
   full[full.length-1]=end;
-  // a small key in every scene: single line = one hand, double line = two hands
-  const ky=350, kst={fill:"none",stroke:"#8a8780","stroke-width":1.1,"stroke-linecap":"round"};
-  el("path",Object.assign({d:`M10 ${ky} L34 ${ky}`},kst),svg); txt(svg,40,ky+3.5,TX.KEY_S1,{size:10});
-  el("path",Object.assign({d:`M100 ${ky-2.2} L124 ${ky-2.2}`},kst),svg); el("path",Object.assign({d:`M100 ${ky+2.2} L124 ${ky+2.2}`},kst),svg); txt(svg,130,ky+3.5,TX.KEY_S2,{size:10});
   const lines=[el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg)];
   if(c.hands===2) lines.push(el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg));
   const other=glassShape(svg,{"stroke-width":1.6}), me=glassShape(svg,{"stroke-width":1.6});
@@ -707,12 +683,12 @@ function animateTrace(svg,c,onDone){
 /* ============================================================
    C · the same moment in three visual languages
    ============================================================ */
-function drawC(kind,i,lab){ // kinds: height (lower, one hand) · double (two hands, same height) · both (lower and two hands)
+function drawC(kind,i,lab){ // kinds: height (lower, one hand) · double (two hands, same height) · both (lower and two hands); two hands = double path, the glass stays one line
   lab=lab||{him:TX.C_HIM,me:TX.C_ME};
   const fx=118, fy=70, low=kind!=="double", two=kind!=="height", you=[166,low?92:70], g=glassPath();
   const glass=(x,y,sw)=>`<g transform="translate(${x} ${y})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="${sw}" stroke-linejoin="round"/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="#1a1a1a" stroke-width="${sw*.5}"/></g>`;
-  const tail=(x,y)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2.2))}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/><path d="${smoothD(offset(p,2.2))}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`;};
-  const me=two?`<g transform="translate(${you[0]} ${you[1]})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="4.6" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="#f8f7f3" stroke-width="1.6" stroke-linejoin="round"/></g>`:glass(you[0],you[1],1.8);
+  const tail=(x,y)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2.6))}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/><path d="${smoothD(offset(p,2.6))}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`;};
+  const me=glass(you[0],you[1],1.8);
   return `<svg viewBox="62 14 168 140" xmlns="${NS}"><text x="66" y="28" font-size="12" fill="#8a8780">${["①","②","③"][i]||""}</text>`+
     glass(fx,fy,1.8)+tail(you[0],you[1])+me+
     `<text x="${fx}" y="${fy-G.h-8}" font-size="11" fill="#8a8780" text-anchor="middle">${esc(lab.him)}</text>`+
@@ -764,7 +740,7 @@ function runRound(sc,idx,words,hands){ return new Promise(resolve=>{ // hands: 1
   const hisLab=txt(scene,H.x,hisY+G.h+16,sc[LANG].glass,{anchor:"middle"});
   const clink=el("g",{opacity:0},scene), mineWrap=el("g",{},scene);
   let ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},mineWrap);
-  const mine=hands===2?glassDouble(mineWrap,{class:"nudge"}):glassShape(mineWrap,{class:"nudge"});
+  const mine=glassShape(mineWrap,{class:"nudge"});
   const stopHint=()=>{ if(ring){ring.remove();ring=null;} mine.classList.remove("nudge"); };
   const myLab=txt(scene,0,0,TX.MINE,{anchor:"middle"});
   const wordsG=el("g",{},svg), wlines=el("g",{},svg); svg.insertBefore(wlines,wordsG);
