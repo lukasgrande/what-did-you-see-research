@@ -7,19 +7,16 @@
 <title>다섯 번의 건배</title>
 <style>
 /* ============================================================
-   Cultural Translation — research app v2
+   Cultural Translation — research app v3
    Separate from the Pitch 1 opener (own repo, own Google Sheet).
 
-   Online, Korean:     index.html
-   Online, English:    index.html?lang=en
-   Interview:          index.html?p=P1            (traces → drawings → photos → five toasts → table map)
-   Swiss test:         index.html?p=P0&lang=en&test=1
-   Results, all:       index.html?view=results    (&src=all incl. tests)
-   Results, one:       index.html?view=results&p=P1
-   QR to take part:    index.html?view=share
-   Try it myself:      index.html?test=1          (online version, saved as a test)
-   Photos for test B:  upload b1.jpg … b6.jpg into the folder photos/; the app picks them up
-                       (the interview start screen and the results page say how many it found)
+   Start page:         index.html                 (type a code, start a test run, open the results)
+   Interview:          index.html?p=P1            (traces → drawings → photos → five toasts → table map → last question)
+   Test run:           index.html?p=P0&lang=en&test=1   (saved as a test; every run counts on its own)
+   Results:            index.html?view=results    (Korean participants)  ·  &src=test (tests)
+   One person:         index.html?view=results&p=P1
+   Photos for test B:  upload b1.jpg … b6.jpg into the folder photos/; until there are 3, placeholders are shown
+                       (the interview start screen and the results page say how many photos it found)
    ============================================================ */
 :root{
   --bg:#f8f7f3; --ink:#1a1a1a; --mute:#8a8780; --line:#d9d6ce; --soft:#efede7; --or:#9C454B;
@@ -44,7 +41,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 #app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:14px 18px 0}
 #prog{display:flex;gap:5px;margin-bottom:12px;min-height:2px}
 #prog i{flex:1;height:2px;background:var(--line)} #prog i.on{background:var(--ink)}
-#stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
 #field{width:100%;flex:1 1 auto;min-height:0;display:block}
 #below{flex:0 0 auto;min-height:0}
 #stage.html #field{display:none}
@@ -61,12 +58,14 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .opt{font-size:16px;padding:12px 10px;border:1px solid var(--line);background:transparent;border-radius:0;min-height:50px;cursor:pointer;color:var(--ink)}
 .opt.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .opt:disabled{opacity:.3;cursor:default}
-.cpanels{display:flex;flex-direction:column;gap:8px;padding:6px 0 10px}
-.cpanel{border:1px solid var(--line);background:transparent;padding:0;display:block;width:100%;cursor:pointer;border-radius:0}
+/* test C and B fill the space between the question and the button, so nothing hides below the fold */
+.cpanels{display:flex;flex-direction:column;gap:8px;padding-top:4px;height:calc(100% - 46px);min-height:290px}
+.cpanel{flex:1 1 0;min-height:88px;border:1px solid var(--line);background:transparent;padding:4px;display:flex;cursor:pointer;border-radius:0}
 .cpanel.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.cpanel svg{display:block;width:100%;height:auto}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 10px}
-.ph{position:relative;border:1px solid var(--line);padding:0;background:var(--soft);aspect-ratio:4/3;overflow:hidden;cursor:pointer;border-radius:0}
+.cpanel svg{display:block;width:100%;height:100%}
+.photos{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(86px,1fr);gap:8px;padding-top:4px;height:100%;min-height:280px}
+.photos.withlink{height:calc(100% - 46px)}
+.ph{position:relative;border:1px solid var(--line);padding:0;background:var(--soft);overflow:hidden;cursor:pointer;border-radius:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ph .n{position:absolute;left:6px;top:6px;min-width:28px;height:28px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 7px}
 .ph.too{box-shadow:inset 0 0 0 4px var(--or)}
@@ -80,6 +79,12 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .screen .note a{color:var(--ink)}
 .screen .sbtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .screen .sbtns .b{flex:0 0 auto;padding:14px 26px}
+.screen .sbtns.stack{align-items:stretch}
+.key{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.key div{display:flex;align-items:center;gap:12px;font-size:14px}
+.key svg{width:70px;height:26px;flex:0 0 auto}
+#more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#more.on{opacity:.9}
 .screen textarea,.screen input{font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;width:100%;-webkit-user-select:text;user-select:text}
 .screen label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);font-size:13px;background:var(--ink);color:var(--bg);padding:8px 12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:9;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
@@ -96,36 +101,81 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .fade{opacity:0;animation:fade .5s ease forwards}
 @keyframes fade{to{opacity:1}}
 
-/* ---------- results + share (for me) ---------- */
-#results,#share{display:none;padding:5vh 5vw 8vh;max-width:1500px;margin:0 auto}
-#results .rq,#share .rq{font-size:clamp(28px,3vw,46px);line-height:1.08;font-weight:500;margin-top:10px}
-#results .rsub{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.6}
-#results .rsub a,#results .people a{color:var(--ink)}
-#results h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin:48px 0 14px}
-#results .people{font-size:15px;line-height:2}
-#results .people a{margin-right:14px}
-.panels{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+/* ---------- results + start page (for me) ---------- */
+#results,#launch{display:none;padding:34px 5vw 90px;max-width:1280px;margin:0 auto}
+.rtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rtop .kicker{flex:1 1 auto}
+.rtabs{display:flex;border:1px solid var(--ink)}
+.rtabs a{font-size:14px;padding:8px 16px;color:var(--ink);text-decoration:none}
+.rtabs a.on{background:var(--ink);color:var(--bg)}
+.rrel{font-size:14px;padding:8px 14px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.rtitle{font-size:clamp(30px,3.4vw,48px);font-weight:500;line-height:1.05;margin-top:34px}
+.rsum{font-size:16px;color:var(--mute);margin-top:10px;line-height:1.5}
+.rsum a{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.chips a{font-size:14px;padding:6px 13px;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:16px;background:#fff}
+.chips a:hover{border-color:var(--ink)}
+.chips span{font-size:13px;color:var(--mute);margin-right:2px}
+section.rs{margin-top:66px}
+.rsh{display:flex;align-items:baseline;gap:12px}
+.rn{font-size:14px;color:var(--mute);min-width:16px}
+.rsh h2{font-size:22px;font-weight:500;line-height:1.2}
+.how{font-size:14px;color:var(--mute);margin:6px 0 20px 28px;max-width:760px;line-height:1.5}
+.how b{color:var(--ink);font-weight:500}
+.wide{width:100%;height:auto;display:block}
+.slopewrap{overflow-x:auto;-webkit-overflow-scrolling:touch} .slopewrap svg{min-width:760px}
+.panels{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
 @media (max-width:1100px){.panels{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:700px){.panels{grid-template-columns:repeat(2,1fr)}}
 .panel svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
-.panel .t{font-size:16px;font-weight:500;margin-top:10px}
-.panel .s{font-size:13px;color:var(--mute);line-height:1.6;margin-top:4px}
+.panel .t{font-size:16px;font-weight:500;margin-top:12px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.panel .s{font-size:13px;color:var(--mute);line-height:1.7;margin-top:6px}
 .panel .s b{color:var(--ink);font-weight:500}
-.wide{width:100%;height:auto;display:block}
-.mapwrap{max-width:560px}
-table.rt{border-collapse:collapse;font-size:14px;width:100%;max-width:900px}
-table.rt th,table.rt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-table.rt th{font-weight:400;color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
-.notes div{font-size:15px;line-height:1.45}
-.or{color:var(--or)} .who{font-size:12px;color:var(--mute);margin-top:4px}
-.legend{font-size:13px;color:var(--mute);margin-top:8px}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:5px;margin:0 5px 0 14px;vertical-align:0}
-#share{text-align:center;max-width:560px}
-#share .qr{width:min(78vw,420px);height:auto;margin:28px auto 14px;display:block;background:#fff;padding:14px}
-#share .u{font-size:14px;color:var(--mute);word-break:break-all}
-#share .tabs{margin-top:20px;font-size:14px}
-#share .tabs a{color:var(--ink);margin:0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tags span{font-size:12px;padding:3px 9px;background:var(--soft);border-radius:10px}
+.tags span b{font-weight:500}
+.mapwrap{max-width:640px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:7px}
+.num{width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.akey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-bottom:10px}
+.akey i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.ta{border-collapse:collapse;width:100%;max-width:1000px}
+.ta td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+.ta td.th{width:96px} .ta td.th svg{width:84px;height:auto;display:block}
+.ta td.lab{width:34%} .ta .d{color:var(--mute);font-size:13px;margin-top:2px}
+.bar{display:flex;height:26px;min-width:200px;border:1px solid var(--line);background:#fff}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden}
+.k1{background:#1a1a1a;color:#fff} .k2{background:#8a8780;color:#fff} .k3{background:#d9d6ce} .k4{background:repeating-linear-gradient(45deg,#fff 0 4px,#e9e5dc 4px 8px)}
+.ans{font-size:14px} .ans b{font-weight:500}
+.cres{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:22px}
+.cr .cthumb{border:1px solid var(--line);background:#fff;padding:6px}
+.cr.on .cthumb{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cr svg{display:block;width:100%;height:auto}
+.cr .t{font-size:14px;margin-top:8px} .cr .cnt{font-size:24px;margin-top:2px} .cr .cnt span{font-size:13px;color:var(--mute)}
+.bgroup+.bgroup{margin-top:26px}
+.bh{font-size:14px;margin-bottom:10px}
+.bres{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;max-width:1100px}
+@media (max-width:900px){.bres{grid-template-columns:repeat(3,1fr)}}
+.br{position:relative}
+.br img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid var(--line);background:var(--soft)}
+.br .rk{position:absolute;left:6px;top:6px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+.br.too img{outline:3px solid var(--or);outline-offset:-3px}
+.br div.s{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5} .br b{color:var(--ink);font-weight:500}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ncard{background:#fff;border:1px solid var(--line);padding:16px 18px}
+.ncard .q2{font-size:16px;line-height:1.45}
+.ncard .en{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.45}
+.ncard .who{font-size:12px;color:var(--mute);margin-top:10px}
+#launch{max-width:540px}
+.lrow{display:flex;gap:10px;margin-top:30px}
+.lrow input::placeholder{text-transform:none}
+.lrow input{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:#fff;border-radius:0;-webkit-user-select:text;user-select:text;text-transform:uppercase}
+.lrow .b{flex:0 0 auto;padding:13px 26px}
+.lnote{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.5}
+.lbtns{display:flex;gap:10px;margin-top:30px}
+.lbtns .b{text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -141,6 +191,7 @@ table.rt th{font-weight:400;color:var(--mute);font-size:12px;letter-spacing:.06e
   <div id="stage">
     <svg id="field" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="below"></div>
+    <div id="more"></div>
   </div>
   <div id="bar"><div id="barTop"></div><div class="btns" id="btns"></div></div>
   <div id="cue"></div>
@@ -149,9 +200,9 @@ table.rt th{font-weight:400;color:var(--mute);font-size:12px;letter-spacing:.06e
 <div id="toast"></div>
 <div id="net"></div>
 
-<!-- ================= RESULTS / SHARE ================= -->
+<!-- ================= RESULTS / START PAGE (for me) ================= -->
 <main id="results"></main>
-<main id="share"></main>
+<main id="launch"></main>
 
 <script>
 /* ============================================================
@@ -167,7 +218,7 @@ const CONFIG = {
   SCENARIOS: [
     {id:"father",
       ko:{text:"여자친구 또는 남자친구의 부모님 댁에서 처음으로 함께하는 저녁 식사입니다.<br><br>아버님께서 방금 당신의 잔을 채워 주셨습니다.", glass:"아버님 잔", short:"애인 아버님", chip:"애인 아버님"},
-      en:{text:"Your first dinner at your girlfriend's or boyfriend's parents' home.<br><br>Their father has just filled your glass.", glass:"father's glass", short:"Partner's father", chip:"Father"}},
+      en:{text:"Your first dinner at your girlfriend's or boyfriend's parents' home.<br><br>Their father has just filled your glass.", glass:"father's glass", short:"Partner's father", chip:"Partner's father"}},
     {id:"boss",
       ko:{text:"회식 자리입니다. 팀장님께서 당신의 자리로 오셨습니다.<br><br>팀장님께서 방금 당신의 잔을 채워 주셨고, 동료들이 지켜보고 있습니다.", glass:"팀장님 잔", short:"팀장님", chip:"팀장님"},
       en:{text:"A team dinner (회식). Your team leader comes over to your table.<br><br>They have just filled your glass. Your colleagues are watching.", glass:"team leader's glass", short:"Team leader", chip:"Team leader"}},
@@ -186,9 +237,18 @@ const CONFIG = {
   COLORS: {father:"#9C454B", boss:"#1a1a1a", sunbae:"#5d7a92", friend:"#6e8b5e", hubae:"#b9853a"},
 
   // test B: photos from my first week (hands only). Upload them into the repo folder photos/ as b1 … b6
-  // (.jpg, .jpeg, .png or .webp). With fewer than 3 photos, test B is skipped automatically.
+  // (.jpg, .jpeg, .png or .webp). Until 3 photos are online, the placeholders below are shown instead
+  // (saved with placeholder:true, so they never mix with the real photos in the results).
   B_PHOTOS: ["b1","b2","b3","b4","b5","b6"],
   PHOTO_EXT: ["jpg","jpeg","png","webp","JPG","JPEG","PNG"],
+  B_PLACEHOLDERS: [
+    {id:"b1", en:["One hand"], ko:["한 손으로"]},
+    {id:"b2", en:["Fingertips","under the glass"], ko:["다른 손 손끝으로","잔 받치기"]},
+    {id:"b3", en:["Other hand","under the wrist"], ko:["다른 손으로","손목 받치기"]},
+    {id:"b4", en:["Other hand","on the forearm"], ko:["다른 손을","팔에 대기"]},
+    {id:"b5", en:["Other hand","on the chest"], ko:["다른 손을","가슴에 대기"]},
+    {id:"b6", en:["Turning away","to drink"], ko:["고개를 돌려","마시기"]}
+  ],
 
   // test A: constructed traces (NOT data). A = the glass that moves, B = the other glass.
   // contact: + = A lower than B, − = A higher · hands: 1 or 2 · waits: A starts only after B is up
@@ -200,8 +260,8 @@ const CONFIG = {
     {id:"A5", contact:22,  hands:2, waits:true,  desc:"A lower + two hands + waits"},
     {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher"}
   ],
-  // test C: the same moment drawn three ways
-  C_KINDS: {height:"Height (my glass lower)", distance:"Distance (my glass keeps a gap)", double:"Double line (two hands)"},
+  // test C: the same moment drawn three ways. The glasses always touch.
+  C_KINDS: {height:"Lower glass, one hand", double:"Two hands, same height", both:"Lower glass and two hands"},
 
   // same 18 words as the pitch opener (same ids, so the data stays comparable).
   // Positions are shuffled once per participant (against position bias); "nothing fits" stays put.
@@ -229,23 +289,22 @@ const CONFIG = {
     ko: {
       TITLE:"다섯 번의 건배",
       PARTS:{a:"잔의 흔적", c:"그림 고르기", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", final:"마지막 질문"},
-      C_KICKER:"졸업 연구 · HSLU", C_TITLE:"다섯 번의 건배",
-      C_TEXT:"<p>스위스 루체른 응용과학예술대학교(HSLU) 학사 졸업 논문을 위한 연구입니다. 한국의 술자리 예절이 어떤 의미를 담고 있는지 알아보고 있습니다.</p><p>다섯 명의 다른 사람과 건배하고 각 건배에 어울리는 단어를 고른 뒤, 그 다섯 사람을 내 주변에 놓아 주세요. 약 4분 정도 걸립니다.</p><p><b>저장되는 내용:</b> 잔을 움직인 방식, 고른 단어, 사람들을 놓은 위치, 그리고 원하시는 경우에만 나이, 직업, 한 문장. 이름이나 연락처는 저장하지 않습니다.</p><p>답변은 졸업 논문과 그 발표에만 사용됩니다. 언제든지 그만두실 수 있으며, 각 단계는 '다음'을 누를 때 저장됩니다.</p><p class=\"mute\">루카스 안드레아 그란데 · HSLU 디자인 & 아트</p>",
-      C_GO:"동의하고 시작하기",
       I_KICKER:c=>`인터뷰 · ${c}`, I_TITLE:"몇 가지 짧은 과제",
       I_TEXT:"<p>이제 화면으로 짧은 과제 몇 가지를 해 보겠습니다. 약 15분 정도 걸립니다.</p><p>정답은 없습니다. 하시면서 떠오르는 생각을 편하게 말씀해 주세요.</p>",
       GO:"시작하기", NEXT:"다음",
       RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
-      DONE_T:"이미 완료되었습니다", DONE_B:c=>c?`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`:`<p>이 기기에서 이미 참여하셨습니다. 감사합니다!</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기", NEW_PERSON:"다른 분이 참여하기",
+      DONE_T:"이미 완료되었습니다", DONE_B:c=>`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기",
       A_T:"선 하나하나는 건배할 때 잔이 움직인 길입니다.", A_B:"<p>짧은 장면 여섯 개를 보여 드릴게요. 장면이 끝나면 누가 더 나이가 많은지 골라 주세요.</p>",
+      KEY_ONE:"한 손으로 든 잔", KEY_TWO:"두 손으로 든 잔", KEY_S1:"한 손", KEY_S2:"두 손",
       A_Q:"누가 더 나이가 많을까요?", A_HINT:"장면이 끝나면 골라 주세요.",
       A_OPTS:[["A","A"],["B","B"],["same","동갑이에요"],["unsure","모르겠어요"]], REPLAY:"다시 보기",
       C_T:"같은 순간을 세 가지로 그렸습니다.", C_B:"<p>여자친구 또는 남자친구의 아버님과 건배하는 순간입니다.</p><p>실제 자리에서 느껴지는 것과 가장 가까운 그림을 골라 주세요.</p>",
       C_Q:"어떤 그림이 가장 가까운가요?", C_HINT:"하나를 눌러 주세요.", C_NONE:"맞는 그림이 없어요", C_ME:"나", C_HIM:"아버님",
       B_T:"사진의 순서를 정해 주세요.", B_B:"<p>술자리에서 찍은 손 사진입니다.</p><p>가장 공손해 보이는 사진부터 차례대로 눌러 주세요.</p>",
+      B_PH:"지금은 사진 대신 짧은 설명이 적힌 예시 그림이 나옵니다.", B_PH_CAP:"사진 대신 예시",
       B_Q1:"가장 공손한 것부터 차례대로 눌러 주세요.", B_HINT1:"다시 누르면 취소돼요.",
       B_Q2:"어디서부터 '너무 과하다'고 느껴지나요?", B_HINT2:"너무 과하다고 느껴지는 첫 사진을 눌러 주세요.", B_NONE:"과한 사진이 없어요",
-      ROUND:(i,n)=>`건배 ${i} / ${n}`, PICK_UP:"잔 들기",
+      ROUND:(i,n)=>`건배 ${i} / ${n}`, HOW_Q:"이 자리에서 잔을 어떻게 드시겠어요?", PICK_ONE:"한 손으로 잔 들기", PICK_TWO:"두 손으로 잔 들기",
       ACT_Q:"건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
       T_GRAB:"내 잔을 누른 채로 끌어 주세요", T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
       NAME_Q:"이 건배는 어떤 의미인가요?", NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
@@ -256,31 +315,29 @@ const CONFIG = {
       MAP_DRAG:"이름을 끌어서 위에 놓아 주세요", MAP_ALL:"다섯 사람을 모두 놓아 주세요",
       NOTE_K:"마지막 질문", NOTE_Q:"다섯 사람과의 건배가 서로 달랐나요? 왜 그런가요?", NOTE_PH:"한국어나 영어로 자유롭게 적어 주세요 (선택)",
       WHO_L:"어떤 분이신가요? (선택)", WHO_PH:"예: 회사원, 42세", SEND:"보내기",
-      DONE_K:"감사합니다", DONE_Q:"소중한 답변 감사합니다.", DONE_HINT:"모든 답변이 저장되었습니다.",
       END_T:"감사합니다!", END_B:"<p>모든 과제가 끝났습니다.</p><p>화면을 루카스에게 돌려주세요.</p>",
       NET_SAVING:"저장 중…", NET_OFF:n=>`인터넷 연결 없음 · 답변 ${n}개가 이 기기에 저장되어 있고, 연결되면 자동으로 전송됩니다`,
-      WAIT_UP:"답변을 보내는 중입니다. 잠시만 이 화면을 열어 두세요."
+      WAIT_UP:"답변을 보내는 중입니다. 잠시만 이 화면을 열어 두세요.", MORE:"아래에 더 있어요 ↓"
     },
     en: {
       TITLE:"Five toasts",
       PARTS:{a:"Traces", c:"Drawings", b:"Photos", toasts:"Five toasts", map:"Your table", final:"Last question"},
-      C_KICKER:"Bachelor research · HSLU", C_TITLE:"Five toasts",
-      C_TEXT:"<p>This is part of my bachelor thesis at HSLU (Lucerne, Switzerland). I'm looking at what Korean drinking etiquette means.</p><p>You'll toast five different people, pick words for each toast, and then place the five people around you. It takes about 4 minutes.</p><p><b>What is saved:</b> how you move your glass, the words you pick, where you place the people, and only if you want to, your age, occupation and one sentence. No names, no contact details.</p><p>The answers are used only for my thesis and its presentation. You can stop at any time. Each step is saved when you tap Next.</p><p class=\"mute\">Lukas Andrea Grande · HSLU Design & Art</p>",
-      C_GO:"I agree, start",
       I_KICKER:c=>`Interview · ${c}`, I_TITLE:"A few short tasks",
       I_TEXT:"<p>Now a few short tasks on the screen. It takes about 15 minutes.</p><p>There are no right answers. Please say whatever comes to mind while you do them.</p>",
       GO:"Start", NEXT:"Next",
       RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
-      DONE_T:"Already completed", DONE_B:c=>c?`<p>${c} is already complete on this device.</p>`:`<p>You've already taken part on this device. Thank you!</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session", NEW_PERSON:"Someone else wants to take part",
+      DONE_T:"Already completed", DONE_B:c=>`<p>${c} is already complete on this device.</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session",
       A_T:"Each line is the path of a glass during a toast.", A_B:"<p>You'll see six short scenes. When a scene has finished, pick who is older.</p>",
+      KEY_ONE:"held with one hand", KEY_TWO:"held with two hands", KEY_S1:"one hand", KEY_S2:"two hands",
       A_Q:"Who is older?", A_HINT:"Choose when the scene has finished.",
       A_OPTS:[["A","A"],["B","B"],["same","Same age"],["unsure","Can't tell"]], REPLAY:"Replay",
       C_T:"The same moment, drawn three ways.", C_B:"<p>You toast your girlfriend's or boyfriend's father.</p><p>Pick the drawing that feels closest to how it feels at the table.</p>",
       C_Q:"Which one feels closest?", C_HINT:"Tap one.", C_NONE:"None of them", C_ME:"you", C_HIM:"father",
       B_T:"Put the photos in order.", B_B:"<p>Photos of hands at the table.</p><p>Tap them in order, starting with the one that looks most respectful.</p>",
+      B_PH:"For now you'll see placeholders with a short description instead of photos.", B_PH_CAP:"placeholder for a photo",
       B_Q1:"Tap from most to least respectful.", B_HINT1:"Tap again to undo.",
       B_Q2:"Where does it become too much?", B_HINT2:"Tap the first photo that feels too much.", B_NONE:"None is too much",
-      ROUND:(i,n)=>`Toast ${i} of ${n}`, PICK_UP:"Pick up your glass",
+      ROUND:(i,n)=>`Toast ${i} of ${n}`, HOW_Q:"How do you pick up your glass here?", PICK_ONE:"Pick up with one hand", PICK_TWO:"Pick up with two hands",
       ACT_Q:"Toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
       T_GRAB:"Hold your glass and drag it", T_REACH:"Bring it all the way to their glass",
       NAME_Q:"How do you read this toast?", NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
@@ -291,14 +348,12 @@ const CONFIG = {
       MAP_DRAG:"Drag each name up onto the field", MAP_ALL:"Place all five people first",
       NOTE_K:"Last question", NOTE_Q:"Was your toast different with the five people? Why?", NOTE_PH:"Optional",
       WHO_L:"Who are you? (optional)", WHO_PH:"e.g. office worker, 42", SEND:"Send",
-      DONE_K:"Thank you", DONE_Q:"Thank you for your answers.", DONE_HINT:"All your answers are saved.",
       END_T:"Thank you!", END_B:"<p>That's everything.</p><p>Please hand the screen back to Lukas.</p>",
       NET_SAVING:"Saving…", NET_OFF:n=>`Offline · ${n} answers saved on this device, sent automatically when back online`,
-      WAIT_UP:"Sending your answers. Please keep this page open for a moment."
+      WAIT_UP:"Sending your answers. Please keep this page open for a moment.", MORE:"More below ↓"
     }
   }
 };
-const QR = {"ko":{"n":33,"m":"111111101010101011100110001111111100000100011011011001010101000001101110101001001001100100101011101101110100101001111101110001011101101110100010001110100110001011101100000101110111010001110101000001111111101010101010101010101111111000000000001101000100011000000000101000110001100110011001000100101100101011110001110111011101001011011000110001011100111101000001101010010010001101000111010010111010000111101001011010001011001100011100010001110101010011001111001011010001111011011011010011000111101101010011101010110001000111100000001101110010111010011000101101010100110000100110111010101101001001110001100101100111110101010101101000100011011110110001011010011000100100111111100000111000101100010000100010111000001011011001101101110110101000100101110111000010101001100000011011000010010100011000110110100110000110011001111111010000000001100010101111000100010001111111101000001110011010101011101100000100001010100101001100011011101110100111111111110001111110001101110100001001010011101010111011101110101110110011010000100111111100000100010111110101001111111000111111101101001010011000100111001"},"en":{"n":37,"m":"1111111001100111100001000000101111111100000100001011010001111100100100000110111010101110000010011100111010111011011101010100111111010110110001011101101110101101100011111101000010101110110000010101001000100110010010010000011111111010101010101010101010101111111000000001010100011100110101000000000010111110000111101000010101110011111000000100000101001011011101100100100010011000111010100110010000011111010001101011100011111010001110010001011000010100001001110001110100001110111011111011001001100101010111001010011010000010110010110000111010001011111011110110110000110000100100000000000111110010111100110010011000111110111111101010111101100111010111000000000000101000101001111001110110000010111011111110011011100010100110010100101000011100100100011111000100000100001101100110111001010000001010110111111010000100001010111101110010011111001100011110111101101111000000110010111111010100001100111110101101001100100001011101011110110110111001011110101101010101000010010010101010001001011011010010110001000111001010001100001000111110011010100001100111100111101111011011110011111010100000000101101101011100101001000110001111111001010001101010100010101010101100000101001100110011001001010001101110111010111011000011111011111111101111011101010110111100000010100011011001101110101010011000001010011100000111110000010001110001010011000011010100011111111011010110011000001110010011111"}};
 
 /* ============================================================
    helpers
@@ -309,8 +364,8 @@ const P=new URLSearchParams(location.search);
 const TEST=P.get("test")==="1";
 const CODE=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12);
 const LANG=P.get("lang")==="en"?"en":"ko";
-const MODE=CODE?"interview":"online";
-const SRC=TEST?"test":(CODE?"interview":"online");
+const MODE=CODE?"interview":"start";   // without a code the link opens my start page
+const SRC=TEST?"test":"interview";
 const TX=CONFIG.TEXT[LANG];
 const H=CONFIG.HIM, G=CONFIG.GLASS, S=CONFIG.START;
 const TOUCH=G.w*2;
@@ -335,6 +390,12 @@ function glassShape(parent,attrs={}){
   const g=el("g",attrs,parent), st=attrs.stroke||"#1a1a1a", sw=attrs["stroke-width"]||1.6;
   el("path",{d:glassPath(),fill:"none",stroke:st,"stroke-width":sw,"stroke-linejoin":"round"},g);
   el("line",{x1:-G.b-2,y1:G.h*0.3,x2:G.b+2,y2:G.h*0.3,stroke:st,"stroke-width":sw*0.5},g);
+  return g;
+}
+function glassDouble(parent,attrs={}){ // two hands: drawn as a double outline, like the double line of the path
+  const g=el("g",attrs,parent);
+  el("path",{d:glassPath(),fill:"none",stroke:"#1a1a1a","stroke-width":4.4,"stroke-linejoin":"round"},g);
+  el("path",{d:glassPath(),fill:"none",stroke:"#f8f7f3","stroke-width":1.5,"stroke-linejoin":"round"},g);
   return g;
 }
 function seg(a,b,i){
@@ -390,20 +451,21 @@ function newState(){
   return {v:2, uid:Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join(""),
     order:shuffle(CONFIG.SCENARIOS.map(s=>s.id)), layout:shuffle(CONFIG.WORDS.filter(w=>!w.open).map(w=>w.id)),
     aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), cOrder:shuffle(Object.keys(CONFIG.C_KINDS)),
+    handsOrder:shuffle([1,2]),   // which button comes first (one hand / two hands), fixed per person
     done:[], round:0, finished:false, started:new Date().toISOString()};
 }
 function save(){ lsSet(SKEY,state); }
-function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":(MODE==="interview"?"interview":"phone")}; }
-const PLAN = MODE==="interview" ? ["a","c","b","toasts","map"] : ["toasts","map","final"];
+function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":"interview"}; }
+const PLAN = ["a","c","b","toasts","map","final"];
 
 /* ============================================================
    building blocks: full-screen text pages, the stage, the bottom bar
    ============================================================ */
-function screen(o){ // o: {kicker,title,body,note,html,buttons:[{label,primary,confirm,onClick}]}
+function screen(o){ // o: {kicker,title,body,note,html,stack,buttons:[{label,primary,confirm,onClick}]}
   return new Promise(resolve=>{
     const box=$("screenIn");
     box.innerHTML=(o.kicker?`<div class="kicker">${esc(o.kicker)}</div>`:"")+(o.title?`<div class="q">${o.title}</div>`:"")+
-      (o.body?`<div class="body">${o.body}</div>`:"")+(o.html||"")+`<div class="sbtns"></div>`+(o.note?`<div class="note">${o.note}</div>`:"");
+      (o.body?`<div class="body">${o.body}</div>`:"")+(o.html||"")+`<div class="sbtns${o.stack?" stack":""}"></div>`+(o.note?`<div class="note">${o.note}</div>`:"");
     const bw=box.querySelector(".sbtns");
     (o.buttons||[]).forEach((b,i)=>{
       const n=document.createElement("button"); n.className="b"+(b.primary?" primary":""); n.textContent=b.label; bw.appendChild(n);
@@ -430,9 +492,16 @@ function resetStage(mode,viewBox){
   $("stage").className=mode==="html"?"html":"";
   const svg=$("field"); svg.innerHTML=""; svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;
   svg.setAttribute("viewBox",viewBox||"0 0 300 400");
-  $("below").innerHTML=""; $("below").scrollTop=0;
+  const b=$("below"); b.innerHTML=""; b.scrollTop=0; b.onscroll=moreCheck; $("more").classList.remove("on");
   return svg;
 }
+// a small "more below" cue whenever the step is taller than the screen
+function moreCheck(){
+  const b=$("below"), m=$("more"); if(!b||!m) return;
+  m.textContent=TX.MORE;
+  m.classList.toggle("on", $("stage").classList.contains("html") && b.scrollHeight-b.clientHeight-b.scrollTop>10);
+}
+window.addEventListener("resize",()=>moreCheck());
 function setBar(o){ // o: {top:html, link:{label,onClick}, buttons:[{label,primary,disabled,onClick}]}
   const top=$("barTop"); top.innerHTML=o.top||"";
   if(o.link){ const a=document.createElement("button"); a.className="link"; a.textContent=o.link.label; a.onclick=o.link.onClick; top.appendChild(a); }
@@ -447,37 +516,35 @@ function setBar(o){ // o: {top:html, link:{label,onClick}, buttons:[{label,prima
    FLOW
    ============================================================ */
 async function initStudy(){
+  if(MODE==="start") return initLauncher();
   document.documentElement.lang=LANG; document.title=TX.TITLE;
   ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   setBar({}); net(); flush();
   state=lsGet(SKEY,null);
-  const resultsLink=CONFIG.BASE+"?view=results&"+(CODE?"p="+CODE:"uid=")+(TEST?"&src=all":"");
+  const resultsLink=()=>CONFIG.BASE+"?view=results&"+(TEST?"uid="+state.uid:"p="+encodeURIComponent(CODE));
 
-  if(state&&state.v===2&&state.finished&&!TEST){
-    const r=await screen({kicker:MODE==="interview"?TX.I_KICKER(CODE):TX.C_KICKER, title:TX.DONE_T, body:TX.DONE_B(CODE),
-      buttons:[...(MODE==="interview"?[{label:TX.OPEN_RES,primary:true,onClick:()=>{location.href=resultsLink;return false;}}]:[]),
-               {label:MODE==="interview"?TX.NEW_RUN:TX.NEW_PERSON,confirm:TX.SURE,onClick:()=>"new"}]});
+  if(state&&state.v>=2&&state.finished&&!TEST){
+    const r=await screen({kicker:TX.I_KICKER(CODE), title:TX.DONE_T, body:TX.DONE_B(CODE),
+      buttons:[{label:TX.OPEN_RES,primary:true,onClick:()=>{location.href=resultsLink();return false;}},
+               {label:TX.NEW_RUN,confirm:TX.SURE,onClick:()=>"new"}]});
     if(r==="new") state=null; else return;
   }
-  if(state&&state.v===2&&!state.finished&&(state.done.length||state.round)){
+  if(state&&state.v>=2&&!state.finished&&(state.done.length||state.round)){
     const at=PLAN.find(p=>!state.done.includes(p));
-    const r=await screen({kicker:MODE==="interview"?TX.I_KICKER(CODE)+(TEST?" · TEST":""):TX.TITLE, title:TX.RES_T, body:TX.RES_B(TX.PARTS[at]||""),
+    const r=await screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.RES_T, body:TX.RES_B(TX.PARTS[at]||""),
       buttons:[{label:TX.RES_GO,primary:true,onClick:()=>"go"},{label:TX.RES_NEW,confirm:TX.SURE,onClick:()=>"new"}]});
     if(r==="new") state=null;
   } else state=null;
 
   if(!state){
     state=newState(); save();
-    if(MODE==="interview"){
-      const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
-        note:`For me: about 15 min · traces → drawings → photos → five toasts → table map. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
-        buttons:[{label:TX.GO,primary:true}]});
-      loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
-      await sp;
-    }else{
-      await screen({kicker:TX.C_KICKER, title:TX.C_TITLE, body:TX.C_TEXT, buttons:[{label:TX.C_GO,primary:true}]});
-    }
+    const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
+      note:`For me: about 15 min · traces → drawings → photos → five toasts → table map → last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
+      buttons:[{label:TX.GO,primary:true}]});
+    loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
+    await sp;
   }
+  if(!state.handsOrder) state.handsOrder=[1,2];
   for(const part of PLAN){
     if(state.done.includes(part)) continue;
     setProg(part);
@@ -485,13 +552,13 @@ async function initStudy(){
     state.done.push(part); save();
   }
   state.finished=true; save(); setProg(null);
-  await ending(resultsLink);
+  await ending(resultsLink());
 }
 
 const PARTS={
   /* ---------- A · who's older? (constructed traces) ---------- */
   a: async()=>{
-    await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B, buttons:[{label:TX.GO,primary:true}]});
+    await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B+lineKey(), buttons:[{label:TX.GO,primary:true}]});
     const answers={}, replays={};
     for(let i=0;i<state.aOrder.length;i++){
       const tr=CONFIG.TRACES.find(t=>t.id===state.aOrder[i]);
@@ -513,52 +580,61 @@ const PARTS={
   /* ---------- C · which drawing feels right? ---------- */
   c: async()=>{
     await screen({kicker:TX.PARTS.c, title:TX.C_T, body:TX.C_B, buttons:[{label:TX.GO,primary:true}]});
+    const order=state.cOrder.filter(k=>CONFIG.C_KINDS[k]);   // a session started on an older version may still list "distance"
+    if(order.length<3) order.splice(0,order.length,...shuffle(Object.keys(CONFIG.C_KINDS)));
     const choice=await new Promise(resolve=>{
       setHead(TX.PARTS.c, TX.C_Q, TX.C_HINT, "c"); resetStage("html");
-      $("below").innerHTML=`<div class="cpanels">${state.cOrder.map((k,i)=>`<button class="cpanel" data-k="${k}">${drawC(k,i)}</button>`).join("")}</div>`+
+      $("below").innerHTML=`<div class="cpanels">${order.map((k,i)=>`<button class="cpanel" data-k="${k}">${drawC(k,i)}</button>`).join("")}</div>`+
         `<button class="link" id="cNone">${esc(TX.C_NONE)}</button>`;
       let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
       const panels=[...$("below").querySelectorAll(".cpanel")], none=$("cNone");
       const sel=k=>{pick=k;panels.forEach(p=>p.classList.toggle("on",p.dataset.k===k));none.style.color=k==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
       panels.forEach(p=>p.onclick=()=>sel(p.dataset.k)); none.onclick=()=>sel("none");
+      setTimeout(moreCheck,60);
     });
-    post({kind:"c", data:{order:state.cOrder, choice}});
+    post({kind:"c", data:{order, choice}});
   },
 
-  /* ---------- B · photos in order (skipped until the photos are uploaded) ---------- */
+  /* ---------- B · photos in order (placeholders until 3 photos are online) ---------- */
   b: async()=>{
-    const photos=await loadPhotos();
-    if(photos.length<3) return;
-    await screen({kicker:TX.PARTS.b, title:TX.B_T, body:TX.B_B, buttons:[{label:TX.GO,primary:true}]});
-    const shown=shuffle(photos), name=s=>s.split("/").pop().replace(/\.[a-z]+$/i,"");
+    const real=await loadPhotos(), ph=real.length<3;
+    const items=ph?CONFIG.B_PLACEHOLDERS.map(p=>({id:p.id,src:placeholderSrc(p.id,LANG)}))
+                  :real.map(s=>({id:s.split("/").pop().replace(/\.[a-z]+$/i,""),src:s}));
+    await screen({kicker:TX.PARTS.b, title:TX.B_T, body:TX.B_B+(ph?`<p class="mute">${esc(TX.B_PH)}</p>`:""), buttons:[{label:TX.GO,primary:true}]});
+    const shown=shuffle(items), byId=id=>shown.find(s=>s.id===id);
+    const tile=(s,n)=>`<button class="ph" data-id="${esc(s.id)}"><img src="${esc(s.src)}" alt=""><span class="n"${n?"":" hidden"}>${n||""}</span></button>`;
     const order=await new Promise(resolve=>{
       setHead(TX.PARTS.b, TX.B_Q1, TX.B_HINT1, "b"); resetStage("html");
-      $("below").innerHTML=`<div class="photos">${shown.map(s=>`<button class="ph" data-s="${esc(s)}"><img src="${esc(s)}" alt=""><span class="n" hidden></span></button>`).join("")}</div>`;
-      let rank=[]; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(rank.map(name))}]});
+      $("below").innerHTML=`<div class="photos">${shown.map(s=>tile(s)).join("")}</div>`;
+      let rank=[]; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(rank.slice())}]});
       const tiles=[...$("below").querySelectorAll(".ph")];
-      const draw=()=>{tiles.forEach(t=>{const i=rank.indexOf(t.dataset.s),n=t.querySelector(".n");n.hidden=i<0;n.textContent=i+1;});bar.btn[0].disabled=rank.length!==tiles.length;};
-      tiles.forEach(t=>t.onclick=()=>{const s=t.dataset.s;rank=rank.includes(s)?rank.filter(x=>x!==s):[...rank,s];draw();});
+      const draw=()=>{tiles.forEach(t=>{const i=rank.indexOf(t.dataset.id),n=t.querySelector(".n");n.hidden=i<0;n.textContent=i+1;});bar.btn[0].disabled=rank.length!==tiles.length;};
+      tiles.forEach(t=>t.onclick=()=>{const id=t.dataset.id;rank=rank.includes(id)?rank.filter(x=>x!==id):[...rank,id];draw();});
+      setTimeout(moreCheck,60);
     });
     const tooMuch=await new Promise(resolve=>{
       setHead(TX.PARTS.b, TX.B_Q2, TX.B_HINT2, "b"); resetStage("html");
-      const ordered=order.map(n=>shown.find(s=>name(s)===n));
-      $("below").innerHTML=`<div class="photos">${ordered.map((s,i)=>`<button class="ph" data-n="${esc(name(s))}"><img src="${esc(s)}" alt=""><span class="n">${i+1}</span></button>`).join("")}</div><button class="link" id="bNone">${esc(TX.B_NONE)}</button>`;
+      $("below").innerHTML=`<div class="photos withlink">${order.map((id,i)=>tile(byId(id),i+1)).join("")}</div><button class="link" id="bNone">${esc(TX.B_NONE)}</button>`;
       let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
       const tiles=[...$("below").querySelectorAll(".ph")], none=$("bNone");
-      const sel=n=>{pick=n;tiles.forEach(t=>t.classList.toggle("too",t.dataset.n===n));none.style.color=n==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
-      tiles.forEach(t=>t.onclick=()=>sel(t.dataset.n)); none.onclick=()=>sel("none");
+      const sel=id=>{pick=id;tiles.forEach(t=>t.classList.toggle("too",t.dataset.id===id));none.style.color=id==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
+      tiles.forEach(t=>t.onclick=()=>sel(t.dataset.id)); none.onclick=()=>sel("none");
+      setTimeout(moreCheck,60);
     });
-    post({kind:"b", data:{shown:shown.map(name), order, too_much:tooMuch}});
+    post({kind:"b", data:{shown:shown.map(s=>s.id), order, too_much:tooMuch, placeholder:ph}});
   },
 
-  /* ---------- the five toasts ---------- */
+  /* ---------- the five toasts: one hand or two is chosen when picking up the glass ---------- */
   toasts: async()=>{
-    const words=wordLayout();
+    const words=wordLayout(), ho=state.handsOrder||[1,2];
     for(let k=state.round;k<state.order.length;k++){
-      const sc=SC(state.order[k]);
-      await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, buttons:[{label:TX.PICK_UP,primary:true}]});
-      let redos=0, r=await runRound(sc,k,words);
-      while(r.again){ redos++; r=await runRound(sc,k,words); }
+      const sc=SC(state.order[k]); let redos=-1, r;
+      do{
+        redos++;
+        const hands=await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, body:`<p class="mute">${esc(TX.HOW_Q)}</p>`, stack:true,
+          buttons:ho.map(n=>({label:n===2?TX.PICK_TWO:TX.PICK_ONE, onClick:()=>n}))});
+        r=await runRound(sc,k,words,hands);
+      }while(r.again);
       post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, hands:r.hands, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos}});
       state.round=k+1; save();
     }
@@ -570,7 +646,7 @@ const PARTS={
     post({kind:"map", data:placed});
   },
 
-  /* ---------- online: one last optional question ---------- */
+  /* ---------- one last question, for everyone ---------- */
   final: async()=>{
     await screen({kicker:TX.NOTE_K, title:TX.NOTE_Q,
       html:`<textarea id="nText" rows="3" maxlength="300" placeholder="${esc(TX.NOTE_PH)}"></textarea><div><label for="nWho">${esc(TX.WHO_L)}</label><input id="nWho" maxlength="40" placeholder="${esc(TX.WHO_PH)}"></div>`,
@@ -580,14 +656,19 @@ const PARTS={
 
 async function ending(resultsLink){
   flush();
-  const isI=MODE==="interview";
-  const note=(isI?`For me: saved under <b>${esc(CODE)}</b>${TEST?" as a test":""} · <a href="${resultsLink}">see ${esc(CODE)}'s results</a>`:"")+
-    `<span id="upl"></span>`;
-  const p=screen({kicker:isI?TX.I_KICKER(CODE):TX.DONE_K, title:isI?TX.END_T:TX.DONE_Q, body:isI?TX.END_B:`<p>${TX.DONE_HINT}</p>`, note,
+  const note=`For me: saved under <b>${esc(CODE)}</b>${TEST?" as a test":""} · <a href="${resultsLink}">see the results</a><span id="upl"></span>`;
+  const p=screen({kicker:TX.I_KICKER(CODE), title:TX.END_T, body:TX.END_B, note,
     buttons:TEST?[{label:"Run the test again",onClick:()=>{localStorage.removeItem(SKEY);location.reload();return false;}}]:[]});
   for(let i=0;i<40&&queue.length;i++){ const u=$("upl"); if(u) u.innerHTML=`<br>${esc(i<6?TX.WAIT_UP:TX.NET_OFF(queue.length))}`; await wait(500); flush(); }
   const u=$("upl"); if(u&&!queue.length) u.innerHTML="";
   await p;
+}
+
+/* the drawing code of test A, explained before the first scene (it explains the lines, not their meaning) */
+function lineKey(){
+  const p=[[6,22],[30,18],[54,11],[66,6]], st='fill="none" stroke="#1a1a1a" stroke-width="1.4" stroke-linecap="round"';
+  const one=`<path d="${smoothD(p)}" ${st}/>`, two=`<path d="${smoothD(offset(p,-2.4))}" ${st}/><path d="${smoothD(offset(p,2.4))}" ${st}/>`;
+  return `<div class="key"><div><svg viewBox="0 0 72 28">${one}</svg><span>${esc(TX.KEY_ONE)}</span></div><div><svg viewBox="0 0 72 28">${two}</svg><span>${esc(TX.KEY_TWO)}</span></div></div>`;
 }
 
 /* ============================================================
@@ -601,6 +682,10 @@ function animateTrace(svg,c,onDone){
     full.push([+x.toFixed(1),+y.toFixed(1)]);
   }
   full[full.length-1]=end;
+  // a small key in every scene: single line = one hand, double line = two hands
+  const ky=350, kst={fill:"none",stroke:"#8a8780","stroke-width":1.1,"stroke-linecap":"round"};
+  el("path",Object.assign({d:`M10 ${ky} L34 ${ky}`},kst),svg); txt(svg,40,ky+3.5,TX.KEY_S1,{size:10});
+  el("path",Object.assign({d:`M100 ${ky-2.2} L124 ${ky-2.2}`},kst),svg); el("path",Object.assign({d:`M100 ${ky+2.2} L124 ${ky+2.2}`},kst),svg); txt(svg,130,ky+3.5,TX.KEY_S2,{size:10});
   const lines=[el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg)];
   if(c.hands===2) lines.push(el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg));
   const other=glassShape(svg,{"stroke-width":1.6}), me=glassShape(svg,{"stroke-width":1.6});
@@ -622,16 +707,16 @@ function animateTrace(svg,c,onDone){
 /* ============================================================
    C · the same moment in three visual languages
    ============================================================ */
-function drawC(kind,i){
-  const fx=118, fy=70, you={height:[166,92], distance:[180,70], double:[166,70]}[kind], g=glassPath();
+function drawC(kind,i,lab){ // kinds: height (lower, one hand) · double (two hands, same height) · both (lower and two hands)
+  lab=lab||{him:TX.C_HIM,me:TX.C_ME};
+  const fx=118, fy=70, low=kind!=="double", two=kind!=="height", you=[166,low?92:70], g=glassPath();
   const glass=(x,y,sw)=>`<g transform="translate(${x} ${y})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="${sw}" stroke-linejoin="round"/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="#1a1a1a" stroke-width="${sw*.5}"/></g>`;
-  const tail=(x,y,two)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2))}" fill="none" stroke="#1a1a1a" stroke-width="1"/><path d="${smoothD(offset(p,2))}" fill="none" stroke="#1a1a1a" stroke-width="1"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1"/>`;};
-  let me=glass(you[0],you[1],1.6);
-  if(kind==="double") me=`<g transform="translate(${you[0]} ${you[1]})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="4.4" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="#f8f7f3" stroke-width="1.6" stroke-linejoin="round"/></g>`;
-  return `<svg viewBox="40 14 220 140" xmlns="${NS}"><text x="48" y="28" font-size="11" fill="#8a8780">${["①","②","③"][i]}</text>`+
-    glass(fx,fy,1.6)+tail(you[0],you[1],kind==="double")+me+
-    `<text x="${fx}" y="${fy-G.h-8}" font-size="10" fill="#8a8780" text-anchor="middle">${esc(TX.C_HIM)}</text>`+
-    `<text x="${you[0]}" y="${you[1]-G.h-8}" font-size="10" fill="#8a8780" text-anchor="middle">${esc(TX.C_ME)}</text></svg>`;
+  const tail=(x,y)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2.2))}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/><path d="${smoothD(offset(p,2.2))}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`;};
+  const me=two?`<g transform="translate(${you[0]} ${you[1]})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="4.6" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="#f8f7f3" stroke-width="1.6" stroke-linejoin="round"/></g>`:glass(you[0],you[1],1.8);
+  return `<svg viewBox="62 14 168 140" xmlns="${NS}"><text x="66" y="28" font-size="12" fill="#8a8780">${["①","②","③"][i]||""}</text>`+
+    glass(fx,fy,1.8)+tail(you[0],you[1])+me+
+    `<text x="${fx}" y="${fy-G.h-8}" font-size="11" fill="#8a8780" text-anchor="middle">${esc(lab.him)}</text>`+
+    `<text x="${you[0]}" y="${you[1]-G.h-8}" font-size="11" fill="#8a8780" text-anchor="middle">${esc(lab.me)}</text></svg>`;
 }
 
 /* ============================================================
@@ -644,8 +729,20 @@ async function loadPhotos(){ // tries b1 … b6 with each file ending; returns t
 }
 function photoStatus(ph){ // for me: is test B ready?
   const names=ph.map(s=>s.split("/").pop()).join(", ");
-  return ph.length>=3?`Test B: ${ph.length} photos online (${names}), so B runs.`
-    :`Test B: ${ph.length?ph.length+" photo"+(ph.length>1?"s":"")+" online ("+names+"), it needs 3":"no photos online yet"}, so B is skipped.`;
+  return ph.length>=3?`Test B: ${ph.length} photos online (${names}), so B shows the photos.`
+    :`Test B: ${ph.length?ph.length+" photo"+(ph.length>1?"s":"")+" online ("+names+"), it needs 3":"no photos online yet"}, so B shows placeholders.`;
+}
+// a stand-in tile for a photo: grey card with what the photo will show
+function placeholderSrc(id,lang){
+  const p=CONFIG.B_PLACEHOLDERS.find(x=>x.id===id); if(!p) return "";
+  const ls=p[lang==="en"?"en":"ko"], f="Helvetica Neue, Arial, Apple SD Gothic Neo, Noto Sans KR, sans-serif";
+  const t=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const y0=ls.length>1?142:160;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#efede7"/>`+
+    `<rect x="12" y="12" width="376" height="276" fill="none" stroke="#c9c4b9" stroke-width="2" stroke-dasharray="8 8"/>`+
+    ls.map((l,i)=>`<text x="200" y="${y0+i*40}" font-family="${f}" font-size="31" fill="#1a1a1a" text-anchor="middle">${t(l)}</text>`).join("")+
+    `<text x="200" y="258" font-family="${f}" font-size="17" fill="#8a8780" text-anchor="middle">${t(CONFIG.TEXT[lang==="en"?"en":"ko"].B_PH_CAP)}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 
 /* ============================================================
@@ -655,7 +752,7 @@ function wordLayout(){
   const fixed=CONFIG.WORDS.filter(w=>!w.open);
   return fixed.map((w,i)=>({id:state.layout[i],x:w.x,y:w.y})).concat(CONFIG.WORDS.filter(w=>w.open).map(w=>({...w})));
 }
-function runRound(sc,idx,words){ return new Promise(resolve=>{
+function runRound(sc,idx,words,hands){ return new Promise(resolve=>{ // hands: 1 or 2, chosen when picking up the glass
   words.forEach(w=>delete w._r);
   setHead(TX.ROUND(idx+1,state.order.length), TX.ACT_Q, TX.ACT_HINT, "toast");
   const svg=resetStage("svg","0 0 300 400");
@@ -667,13 +764,13 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{
   const hisLab=txt(scene,H.x,hisY+G.h+16,sc[LANG].glass,{anchor:"middle"});
   const clink=el("g",{opacity:0},scene), mineWrap=el("g",{},scene);
   let ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},mineWrap);
-  const mine=glassShape(mineWrap,{class:"nudge"});
+  const mine=hands===2?glassDouble(mineWrap,{class:"nudge"}):glassShape(mineWrap,{class:"nudge"});
   const stopHint=()=>{ if(ring){ring.remove();ring=null;} mine.classList.remove("nudge"); };
   const myLab=txt(scene,0,0,TX.MINE,{anchor:"middle"});
   const wordsG=el("g",{},svg), wlines=el("g",{},svg); svg.insertBefore(wlines,wordsG);
   const anchor=el("circle",{r:3.5,fill:"#1a1a1a",opacity:0},svg);
   let pos={x:S.x,y:S.y}, phase="act", dragging=false, grab={dx:0,dy:0}, snapped=false, pts=[], contact=null;
-  let lead=null, fingers=new Set(), hands=1, picked=[];
+  let lead=null, picked=[];
   const t0=performance.now(); let raisedAt=null, firstTouch=null;
   function raise(){
     if(raisedAt!==null) return; raisedAt=performance.now();
@@ -697,13 +794,11 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{
   svg.onpointerdown=e=>{
     const p=pt(e);
     if(phase==="act"){
-      fingers.add(e.pointerId);
-      if(dragging){ if(Math.hypot(p.x-pos.x,p.y-pos.y)<90){hands=2;drawTrail();} return; }
+      if(dragging) return;
       if(!onGlass(p)){toast(TX.T_GRAB);return;}
       if(firstTouch===null){ firstTouch=performance.now(); if(raisedAt===null){ clearTimeout(raiseTimer); raise(); } }
       stopHint(); dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y};
       try{svg.setPointerCapture(e.pointerId);}catch(err){}
-      if(fingers.size>1) hands=2;
       if(!pts.length) pts=[[Math.round(pos.x),Math.round(pos.y)]];
     } else if(phase==="name") tapWord(p);
   };
@@ -723,7 +818,6 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{
     if(Math.hypot(x-l[0],y-l[1])>3 && pts.length<200){pts.push([Math.round(x),Math.round(y)]);drawTrail();}
   };
   svg.onpointerup=svg.onpointercancel=e=>{
-    fingers.delete(e.pointerId);
     if(dragging&&e.pointerId===lead){
       dragging=false;
       if(snapped){
@@ -846,165 +940,236 @@ function runMap(){ return new Promise(resolve=>{
 });}
 
 /* ============================================================
-   RESULTS (for me): ?view=results  ·  &src=all / interview / online / test  ·  &p=P1 or &uid=… for one person
+   START PAGE (for me): the plain link without a code
+   ============================================================ */
+function initLauncher(){
+  document.documentElement.lang="en"; document.title="Five toasts · research app";
+  document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
+  $("app").style.display="none"; const L=$("launch"); L.style.display="block";
+  L.innerHTML=`<div class="kicker">Research app · HSLU</div><div class="rtitle">Five toasts</div>
+    <form id="lf" class="lrow"><input id="lc" placeholder="Participant code, e.g. P1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b primary" type="submit">Start</button></form>
+    <div class="lnote">Starts the interview in Korean, saved under this code. Each participant's own link is also at the top of their page in Notion (02 Interviews).</div>
+    <div class="lbtns"><a class="b" href="?p=P0&lang=en&test=1">Test run in English</a><a class="b" href="?view=results">Results</a></div>`;
+  $("lf").onsubmit=e=>{e.preventDefault(); const c=$("lc").value.toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12); if(!c){$("lc").focus();return;} location.href="?p="+encodeURIComponent(c);};
+}
+
+/* ============================================================
+   RESULTS (for me): ?view=results = Korean participants · &src=test = tests · &p=P1 or &uid=… = one person
    ============================================================ */
 function parseRow(r){ if(r.data&&typeof r.data==="string"){try{r.data=JSON.parse(r.data);}catch(e){r.data=null;}} r.time=r.t||r.ts||r.time||""; return r; }
 function tms(r){ const t=Date.parse(r.time); return isNaN(t)?0:t; }
+const fmtTime=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const shortName=id=>({father:"Partner's father",boss:"Team leader",sunbae:"선배",friend:"Friend",hubae:"후배"}[id]||id);
+function sessions(rows){ // one entry per run of the app (uid)
+  const m={}; rows.forEach(r=>{ const s=m[r.uid]=m[r.uid]||{uid:r.uid,code:r.code,src:r.src,t:0,rows:[]}; s.rows.push(r); s.t=Math.max(s.t,tms(r)); if(!s.code&&r.code) s.code=r.code; });
+  return Object.values(m);
+}
+function rhead(active){
+  return `<div class="rtop"><div class="kicker">Research app · Five toasts</div>
+    <div class="rtabs"><a href="?view=results" class="${active==="ko"?"on":""}">Korean participants</a><a href="?view=results&src=test" class="${active==="test"?"on":""}">Tests</a></div>
+    <button class="rrel" onclick="location.reload()">↻ Reload</button></div>`;
+}
+const sec=(n,title,how,body)=>`<section class="rs"><div class="rsh"><span class="rn">${n}</span><h2>${title}</h2></div><p class="how">${how}</p>${body}</section>`;
+const nothing=t=>`<p class="how" style="margin-left:0">${t||"No answers yet."}</p>`;
+
 async function initResults(){
   document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
   document.documentElement.lang="en"; document.title="Five toasts · results";
   $("app").style.display="none"; const R=$("results"); R.style.display="block";
+  const tests=P.get("src")==="test";
+  R.innerHTML=rhead(tests?"test":"ko")+`<div class="rsum" style="margin-top:30px">Loading…</div>`;
   let rows=[], demo=!CONFIG.SCRIPT_URL;
   try{
     if(demo) rows=lsGet("ctr_demo",[]);
     else rows=(await (await fetch(CONFIG.SCRIPT_URL+"?_="+Date.now())).json()).rows||[];
-  }catch(e){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">Can't reach the sheet.</div><div class="rsub">Check the internet connection, then reload.</div>`; return; }
+  }catch(e){ R.innerHTML=rhead(tests?"test":"ko")+`<div class="rtitle">Can't reach the sheet.</div><div class="rsum">Check the internet connection, then press Reload.</div>`; return; }
   rows=rows.map(parseRow);
-  document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R") location.reload();});
   const pCode=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,""), pUid=(P.get("uid")||"").replace(/[^a-f0-9]/g,"");
-  if(pCode||pUid) return personView(R, rows.filter(r=>pCode?r.code===pCode:r.uid===pUid), pCode||("online · "+pUid), demo);
+  if(pCode||pUid) return personView(R,rows,pCode,pUid);
 
-  const want=P.get("src")||"interview,online";
-  let use=want==="all"?rows:rows.filter(r=>want.split(",").includes(r.src));
-  // one person = their latest session (a restarted interview doesn't count twice)
-  const last={}; use.forEach(r=>{ if(!r.code) return; const t=tms(r); if(!last[r.code]||t>last[r.code].t) last[r.code]={uid:r.uid,t}; });
-  use=use.filter(r=>!r.code||last[r.code].uid===r.uid);
-  const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final");
+  // Korean participants: one person = their latest session, so a restarted interview doesn't count twice.
+  // Tests: every run counts on its own, so 2–3 test people can share one link.
+  let ss=sessions(rows.filter(r=>tests?r.src==="test":r.src!=="test"));
+  if(!tests){ const last={}; ss.forEach(s=>{const k=s.code||s.uid; if(!last[k]||s.t>last[k].t) last[k]=s;}); ss=Object.values(last); }
+  ss.sort((a,b)=>tests?a.t-b.t:String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+  const label=s=>tests?`${s.code||"run"} · ${fmtTime(s.t)}`:(s.code||"no code");
+  ss.forEach(s=>s.rows.forEach(r=>r._label=label(s)));
+  const use=ss.flatMap(s=>s.rows);
+  const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final"&&(r.note||r.who));
   const As=use.filter(r=>r.kind==="a"&&r.data), Cs=use.filter(r=>r.kind==="c"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data);
-  const people=[...new Set(use.map(r=>r.uid))];
-  const codes=[...new Set(use.filter(r=>r.code).map(r=>r.code))].sort();
-  const onl=[...new Set(use.filter(r=>!r.code).map(r=>r.uid))];
-  const link=(s,l)=>`<a href="?view=results&src=${s}"${want===s?' style="text-decoration:none;color:var(--mute)"':""}>${l}</a>`;
-  const nP=n=>n+(n===1?" person":" people");
 
-  let h=`<div class="kicker">Research · results${demo?" · demo mode (this browser only)":""}</div><div class="rq">Five toasts</div>
-    <div class="rsub">${nP(people.length)} · ${rounds.length} toasts · ${maps.length} table maps<br>
-    Show: ${link("interview,online","interview + online")} · ${link("interview","interview")} · ${link("online","online")} · ${link("all","all incl. tests")} · press R to reload</div>
-    <h2>People</h2><div class="people">${codes.map(c=>`<a href="?view=results&p=${c}">${c}</a>`).join("")||"No interviews yet."}
-    ${onl.length?`<br><span style="color:var(--mute)">Online: </span>${onl.map((u,i)=>`<a href="?view=results&uid=${u}">#${i+1}</a>`).join("")}`:""}</div>
-    <h2>Each relationship · every line is one glass</h2><div class="panels">`;
-  CONFIG.RESULT_ORDER.forEach(id=>{
-    const rs=rounds.filter(r=>r.scenario===id), n=rs.length, hc={lower:0,level:0,higher:0};
-    rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
-    const two=rs.filter(r=>+r.hands===2).length, first=rs.filter(r=>r.first==="you").length;
-    const wc={}; rs.forEach(r=>(r.words||[]).forEach(w=>wc[w]=(wc[w]||0)+1));
-    const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([w,c])=>`${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")} ${c}`).join(" · ")||"–";
-    h+=`<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t">${esc(SC(id).en.short)}</div>
-      <div class="s">n = <b>${n}</b><br>lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands <b>${two}</b>/${n} · picked up first <b>${first}</b>/${n}<br>${top}</div></div>`;
-  });
-  h+=`</div><h2>Each person across the five · down = lower glass</h2><svg id="slope" class="wide" viewBox="0 0 1000 330"></svg>`;
-  h+=`<h2>Table maps · up = above me · right = more distant</h2><div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 300 330"></svg>
-    <div class="legend">${CONFIG.RESULT_ORDER.map(id=>`<i style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}`).join("")}<br>small dots = one person · big dot = average</div></div>`;
-  h+=`<h2>Test A · who is older? (A = the moving glass)</h2>`+tableA(As);
-  h+=`<h2>Test C · which drawing feels closest?</h2>`+tableC(Cs);
-  h+=`<h2>Test B · photos in order</h2><div class="rsub" id="phst">Checking the photos…</div>`+tableB(Bs);
-  h+=`<h2>Last question (online) · “Was your toast different with the five people? Why?”</h2><div class="notes">`+
-    (finals.filter(f=>f.note).map(f=>`<div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""} · ${esc(f.src)}</div></div>`).join("")||`<div class="who">No answers yet.</div>`)+`</div>`;
+  let h=rhead(tests?"test":"ko")+`<div class="rtitle">${tests?"Tests":"Korean participants"}</div>`;
+  if(!ss.length){
+    R.innerHTML=h+`<div class="rsum">${tests?"No test runs yet. They appear here as soon as the first step of a test link (…&test=1) is saved.":"No interviews yet. They appear here as soon as the first step is saved."}</div>`; return;
+  }
+  h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")} · ${rounds.length} toasts${demo?" · demo mode (this browser only)":""}</div>
+    <div class="chips"><span>${tests?"Runs:":"People:"}</span>${ss.map(s=>`<a href="?view=results&${tests?"uid="+s.uid:"p="+encodeURIComponent(s.code)}">${esc(label(s))}</a>`).join("")}</div>`;
+  h+=sec(1,"Glass height across the five","Each line is one person. Below the dashed line = their glass lower than the other person's glass. <b>Filled dot = two hands</b>, empty dot = one hand.",
+    `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`);
+  h+=sec(2,"Every toast, by relationship","Every thin line is one glass moving towards the other person's glass (bold). A double line = two hands.",
+    `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>panelAll(id,rounds.filter(r=>r.scenario===id))).join("")}</div>`);
+  h+=sec(3,"Where they place the five people","Up = above me, down = below me, right = more distant. Small dots = one person each, numbered dots = the average.",
+    `<div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`);
+  h+=sec(4,"Test A · Who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
+  h+=sec(5,"Test C · Which drawing feels closest?","The toast with the partner's father, drawn three ways. The glasses always touch.",tableC(Cs));
+  h+=sec(6,"Test B · Hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
+  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
   R.innerHTML=h;
-  loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
-  R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc)));
-  drawSlope($("slope"),rounds);
-  drawMaps($("mapAll"),maps,true);
+  drawSlope($("slope"),rounds,true);
+  R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc),CONFIG.COLORS[svg.dataset.sc],.55));
+  drawResultMap($("mapAll"),maps,true);
+  loadPhotos().then(ph=>{ const s=$("phst"); if(s) s.textContent=photoStatus(ph)+" Lower average rank = more respectful.";
+    if(Bs.length) $("bres").innerHTML=tableB(Bs,ph); });
 }
-function drawTraces(svg,rs,color){
+
+function panelAll(id,rs){
+  const n=rs.length, hc={lower:0,level:0,higher:0}; rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
+  const two=rs.filter(r=>+r.hands===2).length, first=rs.filter(r=>r.first==="you").length;
+  const wc={}; rs.forEach(r=>(r.words||[]).forEach(w=>wc[w]=(wc[w]||0)+1));
+  const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg>
+    <div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>
+    <div class="s">${n?`glass lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands <b>${two}</b> of ${n} · started first <b>${first}</b> of ${n}`:"no toasts yet"}</div>
+    <div class="tags">${top.map(([w,c])=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")} <b>${c}</b></span>`).join("")}</div></div>`;
+}
+function drawTraces(svg,rs,color,op){
   el("line",{x1:40,y1:H.y-G.h,x2:270,y2:H.y-G.h,stroke:"#d9d6ce","stroke-width":.8,"stroke-dasharray":"3 4"},svg);
   rs.forEach(r=>{
     if(!(r.path&&r.path.length>1)) return;
     const ps=+r.hands===2?[offset(r.path,-1.8),offset(r.path,1.8)]:[r.path];
-    ps.forEach(q=>el("path",{d:smoothD(q),fill:"none",stroke:color||"#1a1a1a","stroke-width":.8,"stroke-opacity":color?.9:.45,"stroke-linecap":"round"},svg));
+    ps.forEach(q=>el("path",{d:smoothD(q),fill:"none",stroke:color||"#1a1a1a","stroke-width":.9,"stroke-opacity":op||.9,"stroke-linecap":"round"},svg));
     const e=r.path[r.path.length-1]; place(glassShape(svg,{"stroke-width":.7,stroke:"#8a8780"}),e[0],H.y+(+r.contact||0));
   });
   place(glassShape(svg,{"stroke-width":2}),H.x,H.y);
 }
-function drawSlope(sv,rounds){
-  const xs=CONFIG.RESULT_ORDER.map((_,i)=>190+i*180), y0=170, k=2.4;
-  el("line",{x1:14,y1:y0,x2:990,y2:y0,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"4 5"},sv);
-  txt(sv,14,y0-6,"same height as theirs",{size:11});
-  CONFIG.RESULT_ORDER.forEach((id,i)=>{txt(sv,xs[i],22,SC(id).en.short,{size:14,fill:"#1a1a1a",anchor:"middle"});el("line",{x1:xs[i],y1:34,x2:xs[i],y2:320,stroke:"#ece9e2","stroke-width":1},sv);});
-  [...new Set(rounds.map(r=>r.uid))].forEach(u=>{
-    const pts=CONFIG.RESULT_ORDER.map((id,i)=>{const r=rounds.find(r=>r.uid===u&&r.scenario===id);return r?{x:xs[i],y:y0+Math.max(-60,Math.min(60,+r.contact||0))*k,two:+r.hands===2}:null;}).filter(Boolean);
-    if(pts.length>1) el("path",{d:pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:"#1a1a1a","stroke-width":1,"stroke-opacity":.45},sv);
-    pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:4,fill:p.two?"#1a1a1a":"#f8f7f3",stroke:"#1a1a1a","stroke-width":1},sv));
+function drawSlope(sv,rounds,labels){
+  const xs=CONFIG.RESULT_ORDER.map((_,i)=>170+i*165), y0=210, k=2.3, top=78, bot=342, clamp=v=>Math.max(-60,Math.min(60,+v||0));
+  el("line",{x1:20,y1:y0,x2:xs[4]+30,y2:y0,stroke:"#b9b4a9","stroke-width":1,"stroke-dasharray":"4 5"},sv);
+  txt(sv,20,y0-8,"same height",{size:12}); txt(sv,20,top+4,"↑ higher than theirs",{size:12}); txt(sv,20,bot,"↓ lower than theirs",{size:12});
+  CONFIG.RESULT_ORDER.forEach((id,i)=>{
+    el("line",{x1:xs[i],y1:52,x2:xs[i],y2:bot+8,stroke:"#ebe8e1","stroke-width":1},sv);
+    const nm=SC(id).en.short, w=textW(nm,14);
+    el("circle",{cx:xs[i]-w/2-11,cy:31,r:5,fill:CONFIG.COLORS[id]},sv);
+    txt(sv,xs[i]+3,36,nm,{size:14,fill:"#1a1a1a",anchor:"middle"});
   });
-  txt(sv,990,318,"● two hands   ○ one hand",{size:11,anchor:"end"});
+  const ends=[];
+  [...new Set(rounds.map(r=>r.uid))].forEach(u=>{
+    const pts=CONFIG.RESULT_ORDER.map((id,i)=>{const r=rounds.filter(r=>r.uid===u&&r.scenario===id).pop();
+      return r?{x:xs[i],y:y0+clamp(r.contact)*k,two:+r.hands===2,id,c:+r.contact||0,lab:r._label||""}:null;}).filter(Boolean);
+    if(pts.length>1) el("path",{d:pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:"#1a1a1a","stroke-width":1.3,"stroke-opacity":.3},sv);
+    pts.forEach(p=>{ const c=el("circle",{cx:p.x,cy:p.y,r:7,fill:p.two?CONFIG.COLORS[p.id]:"#f8f7f3",stroke:CONFIG.COLORS[p.id],"stroke-width":2.2},sv);
+      el("title",{},c).textContent=`${p.lab} · ${SC(p.id).en.short}: ${heightClass(p.c)} (${p.c>0?"+":""}${p.c}) · ${p.two?"two hands":"one hand"}`; });
+    if(labels&&pts.length) ends.push({y:pts[pts.length-1].y,lab:pts[0].lab});
+  });
+  ends.sort((a,b)=>a.y-b.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<15) ends[i].y=ends[i-1].y+15;
+  ends.forEach(e=>txt(sv,xs[4]+22,e.y+4,e.lab,{size:12,fill:"#1a1a1a"}));
+  el("circle",{cx:720,cy:381,r:6,fill:"#8a8780",stroke:"#8a8780","stroke-width":2},sv); txt(sv,732,385,"two hands",{size:12});
+  el("circle",{cx:830,cy:381,r:6,fill:"#f8f7f3",stroke:"#8a8780","stroke-width":2},sv); txt(sv,842,385,"one hand",{size:12});
 }
-function drawMaps(svg,maps,avg){
-  mapBackground(svg,{me:"me",up:"above me",down:"below me",close:"close",far:"distant"});
+function mapLegend(){
+  return `<div class="legend">${CONFIG.RESULT_ORDER.map((id,i)=>`<span><i class="num" style="background:${CONFIG.COLORS[id]}">${i+1}</i>${esc(SC(id).en.short)}</span>`).join("")}</div>`;
+}
+function drawResultMap(svg,maps,avg){
+  const X0=80,X1=340,Y0=40,Y1=270,MY=(Y0+Y1)/2,MX=34, at=(d,h)=>[X0+d*(X1-X0), MY-h*(MY-Y0)];
+  for(let i=0;i<=8;i++) for(let j=0;j<=8;j++) el("circle",{cx:X0+i*(X1-X0)/8,cy:Y0+j*(Y1-Y0)/8,r:1,fill:"#d6d2c9"},svg);
+  el("line",{x1:MX,y1:Y0-8,x2:MX,y2:Y1+8,stroke:"#d9d6ce","stroke-width":1},svg);
+  el("line",{x1:MX,y1:MY,x2:X1+8,y2:MY,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"3 4"},svg);
+  txt(svg,MX-6,Y0-18,"↑ above me",{size:11}); txt(svg,MX-6,Y1+28,"↓ below me",{size:11});
+  txt(svg,X0,Y1+50,"close",{size:11}); txt(svg,X1+8,Y1+50,"more distant →",{size:11,anchor:"end"});
+  el("circle",{cx:MX,cy:MY,r:8,fill:"#1a1a1a"},svg); txt(svg,MX,MY+24,"me",{size:11,fill:"#1a1a1a",anchor:"middle"});
   const sum={};
-  maps.forEach(m=>CONFIG.RESULT_ORDER.forEach(id=>{ const v=m.data[id]; if(!v) return; const [x,y]=dataToMap(v[0],v[1]);
-    el("circle",{cx:x,cy:y,r:avg?3.2:6,fill:CONFIG.COLORS[id],"fill-opacity":avg?.55:1},svg);
-    if(!avg) txt(svg,x+(x<220?10:-10),y+4,SC(id).en.short,{size:10,fill:"#1a1a1a",anchor:x<220?"start":"end"});
+  maps.forEach(m=>CONFIG.RESULT_ORDER.forEach((id,i)=>{ const v=m.data&&m.data[id]; if(!v) return; const [x,y]=at(v[0],v[1]);
+    if(avg){ const c=el("circle",{cx:x,cy:y,r:4.5,fill:CONFIG.COLORS[id],"fill-opacity":.45},svg); el("title",{},c).textContent=`${m._label||""} · ${SC(id).en.short}`; }
+    else numDot(svg,x,y,i+1,CONFIG.COLORS[id],SC(id).en.short);
     (sum[id]=sum[id]||[]).push(v); }));
-  if(avg) Object.entries(sum).forEach(([id,vs])=>{ const d=vs.reduce((a,v)=>a+v[0],0)/vs.length, hh=vs.reduce((a,v)=>a+v[1],0)/vs.length, [x,y]=dataToMap(d,hh);
-    el("circle",{cx:x,cy:y,r:7.5,fill:CONFIG.COLORS[id],stroke:"#f8f7f3","stroke-width":1.5},svg);
-    txt(svg,x+(x<220?11:-11),y+4,SC(id).en.short,{size:10,fill:"#1a1a1a",anchor:x<220?"start":"end"}); });
+  if(avg) CONFIG.RESULT_ORDER.forEach((id,i)=>{ const vs=sum[id]; if(!vs) return;
+    const d=vs.reduce((a,v)=>a+v[0],0)/vs.length, hh=vs.reduce((a,v)=>a+v[1],0)/vs.length, [x,y]=at(d,hh);
+    numDot(svg,x,y,i+1,CONFIG.COLORS[id],`${SC(id).en.short} · average of ${vs.length}`); });
 }
+function numDot(svg,x,y,n,color,title){
+  const g=el("g",{},svg); el("circle",{cx:x,cy:y,r:11,fill:color,stroke:"#f8f7f3","stroke-width":2},g);
+  txt(g,x,y+4,String(n),{size:11,fill:"#fff",anchor:"middle"}); el("title",{},g).textContent=title;
+}
+function traceThumb(t){ // the end of a constructed trace, small, for the results
+  const START=[S.x,S.y], end=[H.x+TOUCH,H.y+t.contact], full=[];
+  for(let k=0;k<=1.0001;k+=1/30){ full.push([START[0]+(end[0]-START[0])*k+Math.sin(k*Math.PI)*22, START[1]+(end[1]-START[1])*(1-Math.pow(1-k,1.6))]); }
+  full[full.length-1]=end;
+  const st='fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"';
+  const line=t.hands===2?`<path d="${smoothD(offset(full,-2.6))}" ${st}/><path d="${smoothD(offset(full,2.6))}" ${st}/>`:`<path d="${smoothD(full)}" ${st}/>`;
+  const gl=(x,y)=>`<g transform="translate(${x} ${y})"><path d="${glassPath()}" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="100 96 176 150" xmlns="${NS}">${line}${gl(H.x,H.y)}${gl(end[0],end[1])}<text x="${H.x-G.w-5}" y="${H.y+7}" font-size="20" fill="#8a8780" text-anchor="end">B</text><text x="${end[0]+G.w+5}" y="${end[1]+7}" font-size="20" fill="#8a8780">A</text></svg>`;
+}
+const A_KEYS=[["A","A older","k1"],["B","B older","k2"],["same","same age","k3"],["unsure","can't tell","k4"]];
 function tableA(As){
-  if(!As.length) return `<div class="who">No answers yet.</div>`;
+  if(!As.length) return nothing();
   const cnt=id=>{const c={A:0,B:0,same:0,unsure:0};As.forEach(a=>{const v=a.data.answers&&a.data.answers[id];if(v in c)c[v]++;});return c;};
-  return `<table class="rt"><tr><th>Trace</th><th>What changes</th><th>A older</th><th>B older</th><th>Same age</th><th>Can't tell</th></tr>`+
-    CONFIG.TRACES.map(t=>{const c=cnt(t.id);return `<tr><td>${t.id}</td><td>${esc(t.desc)}</td><td>${c.A}</td><td>${c.B}</td><td>${c.same}</td><td>${c.unsure}</td></tr>`;}).join("")+`</table>`;
+  return `<div class="akey">${A_KEYS.map(([,l,c])=>`<span><i class="${c}"></i>${l}</span>`).join("")}</div><table class="ta">`+
+    CONFIG.TRACES.map(t=>{const c=cnt(t.id), n=A_KEYS.reduce((a,[k])=>a+c[k],0);
+      return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td><div class="bar">${A_KEYS.map(([k,l,cl])=>c[k]?`<span class="${cl}" style="flex:${c[k]}" title="${l}: ${c[k]}">${c[k]}</span>`:"").join("")||`<span style="flex:1;color:var(--mute)">–</span>`}</div></td><td style="width:60px;color:var(--mute);font-size:13px">n = ${n}</td></tr>`;}).join("")+`</table>`;
 }
 function tableC(Cs){
-  if(!Cs.length) return `<div class="who">No answers yet.</div>`;
+  if(!Cs.length) return nothing();
   const c={}; Cs.forEach(x=>c[x.data.choice]=(c[x.data.choice]||0)+1);
-  return `<table class="rt"><tr><th>Drawing</th><th>Chosen</th></tr>`+Object.entries(CONFIG.C_KINDS).concat([["none","None of them"]]).map(([k,l])=>`<tr><td>${esc(l)}</td><td>${c[k]||0}</td></tr>`).join("")+`</table>`;
+  const kinds=Object.keys(CONFIG.C_KINDS), other=Object.keys(c).filter(k=>k!=="none"&&!kinds.includes(k));
+  return `<div class="cres">${kinds.map((k,i)=>`<div class="cr"><div class="cthumb">${drawC(k,i,{him:"father",me:"you"})}</div><div class="t">${esc(CONFIG.C_KINDS[k])}</div><div class="cnt">${c[k]||0} <span>of ${Cs.length}</span></div></div>`).join("")}</div>
+    <p class="how" style="margin-left:0;margin-top:14px">None of them: <b>${c.none||0}</b>${other.length?` · from an older version of the test: ${other.map(k=>`${esc(k)} <b>${c[k]}</b>`).join(", ")}`:""}</p>`;
 }
-function tableB(Bs){
-  if(!Bs.length) return `<div class="who">No answers yet. (Test B starts automatically once photos/b1.jpg … b6.jpg are in the repo.)</div>`;
-  const ids=[...new Set(Bs.flatMap(b=>b.data.order||[]))].sort();
-  const avg=id=>{const r=Bs.map(b=>(b.data.order||[]).indexOf(id)).filter(i=>i>=0);return r.length?(r.reduce((a,i)=>a+i+1,0)/r.length).toFixed(1):"–";};
-  const too=id=>Bs.filter(b=>b.data.too_much===id).length;
-  return `<table class="rt"><tr><th>Photo</th><th>Average rank (1 = most respectful)</th><th>“Too much” starts here</th></tr>`+
-    ids.map(id=>`<tr><td>${esc(id)}</td><td>${avg(id)}</td><td>${too(id)}</td></tr>`).join("")+
-    `<tr><td>none</td><td></td><td>${Bs.filter(b=>b.data.too_much==="none").length}</td></tr></table>`;
+function tableB(Bs,realPhotos){
+  const real={}; (realPhotos||[]).forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
+  const groups=[["With the real photos",Bs.filter(b=>!b.data.placeholder),false],["With placeholders",Bs.filter(b=>b.data.placeholder),true]].filter(g=>g[1].length);
+  return groups.map(([name,bs,ph])=>{
+    const ids=[...new Set(bs.flatMap(b=>b.data.order||[]))];
+    const avg=id=>{const r=bs.map(b=>(b.data.order||[]).indexOf(id)).filter(i=>i>=0);return r.length?r.reduce((a,i)=>a+i+1,0)/r.length:99;};
+    const too=id=>bs.filter(b=>b.data.too_much===id).length;
+    ids.sort((a,b)=>avg(a)-avg(b));
+    return `<div class="bgroup"><div class="bh">${name} · ${bs.length} ${bs.length===1?"answer":"answers"}</div><div class="bres">`+
+      ids.map((id,i)=>`<div class="br"><img src="${esc(ph||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span>
+        <div class="s">${esc(id)} · average rank <b>${avg(id).toFixed(1)}</b><br>“too much” from here: <b>${too(id)}</b></div></div>`).join("")+
+      `</div><p class="how" style="margin-left:0;margin-top:10px">Nothing too much: <b>${bs.filter(b=>b.data.too_much==="none").length}</b></p></div>`;
+  }).join("");
 }
-function personView(R,rows,label,demo){
-  if(!rows.length){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">${esc(label)}</div><div class="rsub">No answers saved yet. <a href="?view=results">All results</a></div>`; return; }
-  const uids=[...new Set(rows.map(r=>r.uid))].sort((a,b)=>Math.max(...rows.filter(r=>r.uid===b).map(tms))-Math.max(...rows.filter(r=>r.uid===a).map(tms)));
-  let h=`<div class="kicker">Research · results · one person${demo?" · demo mode":""}</div><div class="rq">${esc(label)}</div>
-    <div class="rsub">${uids.length>1?`${uids.length} sessions on record, newest first. `:""}<a href="?view=results">← all results</a> · press R to reload</div>`;
-  uids.forEach((u,si)=>{
-    const rs=rows.filter(r=>r.uid===u), rounds=rs.filter(r=>r.kind==="round"), m=rs.find(r=>r.kind==="map"&&r.data);
-    const a=rs.find(r=>r.kind==="a"&&r.data), c=rs.find(r=>r.kind==="c"&&r.data), b=rs.find(r=>r.kind==="b"&&r.data), f=rs.find(r=>r.kind==="final");
-    const when=new Date(Math.max(...rs.map(tms))||Date.now());
-    h+=`<h2>Session ${uids.length-si} · ${esc(rs[0].src)} · ${when.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</h2><div class="panels">`;
-    CONFIG.RESULT_ORDER.forEach(id=>{
-      const r=rounds.filter(x=>x.scenario===id).pop();
-      h+=`<div class="panel"><svg viewBox="40 60 230 300" data-u="${u}" data-sc="${id}"></svg><div class="t">${esc(SC(id).en.short)}</div><div class="s">`+
-        (r?`glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact}) · <b>${+r.hands===2?"two hands":"one hand"}</b><br>${r.first==="you"?"picked up first":"waited"} · toast ${r.round} of 5${r.data&&r.data.redos?` · redone ${r.data.redos}×`:""}<br>${(r.words||[]).map(w=>esc(w)+" "+esc(CONFIG.KO_LABELS[w]||"")).join(" · ")}`:"not done")+`</div></div>`;
-    });
-    h+=`</div>`;
-    if(m) h+=`<h2>Their table</h2><div class="mapwrap"><svg class="wide" viewBox="0 0 300 330" data-map="${u}"></svg></div>`;
-    if(a) h+=`<h2>Test A · who is older?</h2><table class="rt"><tr><th>Trace</th><th>What changes</th><th>Answer</th><th>Replays</th></tr>`+
-      (a.data.order||[]).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id)||{desc:""};const v=a.data.answers[id];return `<tr><td>${esc(id)}</td><td>${esc(t.desc)}</td><td>${esc({A:"A older",B:"B older",same:"same age",unsure:"can't tell"}[v]||v||"–")}</td><td>${(a.data.replays||{})[id]||0}</td></tr>`;}).join("")+`</table>`;
-    if(c) h+=`<h2>Test C</h2><div class="rsub" style="color:var(--ink)">${esc(c.data.choice==="none"?"None of them":CONFIG.C_KINDS[c.data.choice]||c.data.choice)}</div>`;
-    if(b) h+=`<h2>Test B</h2><div class="rsub" style="color:var(--ink)">Order: ${(b.data.order||[]).map(esc).join(" → ")}<br>Too much from: ${esc(b.data.too_much||"–")}</div>`;
-    if(f&&(f.note||f.who)) h+=`<h2>Last question</h2><div class="notes"><div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""}</div></div></div>`;
-  });
-  R.innerHTML=h;
-  R.querySelectorAll("svg[data-u]").forEach(svg=>drawTraces(svg,rows.filter(r=>r.uid===svg.dataset.u&&r.kind==="round"&&r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc]));
-  R.querySelectorAll("svg[data-map]").forEach(svg=>{const m=rows.find(r=>r.uid===svg.dataset.map&&r.kind==="map"&&r.data); drawMaps(svg,[m],false);});
+function notesHTML(fs){
+  if(!fs.length) return nothing();
+  return `<div class="notes">${fs.map(f=>`<div class="ncard"><div class="q2">“${esc(f.note||"–")}”</div>${f.note_en?`<div class="en">“${esc(f.note_en)}”</div>`:""}<div class="who">${esc(f._label||f.code||"")}${f.who?" · "+esc(f.who):""}${f.who_en?" · "+esc(f.who_en):""}</div></div>`).join("")}</div>`;
 }
 
-/* ============================================================
-   SHARE (for me): ?view=share — a QR code people can scan to take part
-   ============================================================ */
-function initShare(){
-  document.body.style.overflow="auto"; document.body.style.touchAction="auto";
-  $("app").style.display="none"; const S2=$("share"); S2.style.display="block";
-  const en=LANG==="en", q=QR[en?"en":"ko"], url=CONFIG.BASE+(en?"?lang=en":"");
-  document.documentElement.lang=en?"en":"ko"; document.title=en?"Five toasts · take part":"다섯 번의 건배 · 참여하기";
-  let d=""; for(let r=0;r<q.n;r++) for(let c=0;c<q.n;c++) if(q.m[r*q.n+c]==="1") d+=`M${c} ${r}h1v1h-1z`;
-  S2.innerHTML=`<div class="kicker">${en?"Bachelor research · HSLU":"졸업 연구 · HSLU"}</div><div class="rq">${en?"Five toasts":"다섯 번의 건배"}</div>
-    <svg class="qr" viewBox="-2 -2 ${q.n+4} ${q.n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${q.n+4}" height="${q.n+4}" fill="#fff"/><path d="${d}" fill="#1a1a1a"/></svg>
-    <div>${en?"Scan with your phone camera to take part (about 4 minutes).":"휴대폰 카메라로 스캔해서 참여해 주세요 (약 4분)."}</div>
-    <div class="u">${esc(url)}</div>
-    <div class="tabs"><a href="?view=share">한국어</a> · <a href="?view=share&lang=en">English</a></div>`;
+/* ---------- one person (their newest session; older sessions are linked) ---------- */
+function personView(R,all,pCode,pUid){
+  const rows=all.filter(r=>pUid?r.uid===pUid:r.code===pCode);
+  const ss=sessions(rows).sort((a,b)=>b.t-a.t);
+  const isTest=ss.length?ss[0].src==="test":false, back=isTest?"?view=results&src=test":"?view=results";
+  let h=rhead(isTest?"test":"ko");
+  if(!ss.length){ R.innerHTML=h+`<div class="rtitle">${esc(pCode||"–")}</div><div class="rsum">No answers saved yet. <a href="${back}">← back to all</a></div>`; return; }
+  const s=ss[0], lab=s.code||"no code"; s.rows.forEach(r=>r._label=lab);
+  const others=pUid?sessions(all.filter(r=>r.code&&r.code===s.code&&r.uid!==s.uid)).sort((a,b)=>b.t-a.t):ss.slice(1);
+  const rounds=s.rows.filter(r=>r.kind==="round"), m=s.rows.find(r=>r.kind==="map"&&r.data);
+  const a=s.rows.find(r=>r.kind==="a"&&r.data), c=s.rows.find(r=>r.kind==="c"&&r.data), b=s.rows.find(r=>r.kind==="b"&&r.data), f=s.rows.find(r=>r.kind==="final");
+  h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"} · ${fmtTime(s.t)} · <a href="${back}">← back to all</a></div>`;
+  if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?" · test":""}</a>`).join("")}</div>`;
+  h+=sec(1,"Glass height across the five","Below the dashed line = their glass lower than the other person's glass. <b>Filled dot = two hands</b>, empty dot = one hand.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`);
+  h+=sec(2,"Their five toasts","Their glass moving towards the other person's glass (bold), in the order they did them: see “toast 1 of 5”.",
+    `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>{const r=rounds.filter(x=>x.scenario===id).pop();
+      return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>`+
+        (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact}) · <b>${+r.hands===2?"two hands":"one hand"}</b><br>${r.first==="you"?"started first":"waited"} · toast ${r.round} of 5${r.data&&r.data.redos?` · redone ${r.data.redos}×`:""}</div>
+          <div class="tags">${(r.words||[]).map(w=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")}</span>`).join("")}</div>`:`<div class="s">not done</div>`)+`</div>`;}).join("")}</div>`);
+  h+=sec(3,"Where they place the five people","Up = above me, down = below me, right = more distant.",m?`<div class="mapwrap"><svg id="mapOne" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`:nothing("Not done."));
+  h+=sec(4,"Test A · Who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
+      return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
+  h+=sec(5,"Test C · Which drawing feels closest?","The toast with the partner's father, drawn three ways.",c?(c.data.choice==="none"?`<p class="how" style="margin-left:0"><b>None of them.</b></p>`:
+      `<div class="cres">${Object.keys(CONFIG.C_KINDS).map((k,i)=>`<div class="cr${c.data.choice===k?" on":""}" style="${c.data.choice===k?"":"opacity:.35"}"><div class="cthumb">${drawC(k,i,{him:"father",me:"you"})}</div><div class="t">${esc(CONFIG.C_KINDS[k])}${c.data.choice===k?" · <b>chosen</b>":""}</div></div>`).join("")}</div>`+
+      (CONFIG.C_KINDS[c.data.choice]?"":`<p class="how" style="margin-left:0">Chosen in an older version: ${esc(c.data.choice)}</p>`)):nothing("Not done."));
+  h+=sec(6,"Test B · Hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
+  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
+  R.innerHTML=h;
+  drawSlope($("slope"),rounds,false);
+  R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc],.95));
+  if(m){ m._label=lab; drawResultMap($("mapOne"),[m],false); }
+  if(b) loadPhotos().then(ph=>{ const real={}; ph.forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
+    $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br${b.data.too_much===id?" too":""}"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}${b.data.too_much===id?" · <b>too much from here</b>":""}</div></div>`).join("")}</div>`+
+      (b.data.too_much==="none"?`<p class="how" style="margin-left:0;margin-top:10px">Nothing felt too much.</p>`:""); });
 }
 
 if(P.get("view")==="results") initResults();
-else if(P.get("view")==="share") initShare();
 else initStudy();
 </script>
 </body>
