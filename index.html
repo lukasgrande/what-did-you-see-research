@@ -3,54 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>네 번의 건배</title>
+<meta name="theme-color" content="#f8f7f3">
+<title>다섯 번의 건배</title>
 <style>
 /* ============================================================
-   Cultural Translation — research app v1
+   Cultural Translation — research app v2
    Separate from the Pitch 1 opener (own repo, own Google Sheet).
-   Participant:  index.html               Korean (default)
-                 index.html?lang=en       English
-   Interview:    index.html?p=P1          tags the data with the participant code
-   Test:         index.html?test=1        saved as "test", can be repeated
-   Results:      index.html?view=results  (&src=all to include tests)
-   Test A:       index.html?mode=trace    constructed traces, tap / ← → to step, R = replay
+
+   Online, Korean:     index.html
+   Online, English:    index.html?lang=en
+   Interview:          index.html?p=P1            (traces → drawings → photos → five toasts → table map)
+   Swiss test:         index.html?p=P0&lang=en&test=1
+   Results, all:       index.html?view=results    (&src=all incl. tests)
+   Results, one:       index.html?view=results&p=P1
+   QR to take part:    index.html?view=share
+   Photos for test B:  upload photos/b1.jpg … photos/b6.jpg to the repo; the app picks them up
    ============================================================ */
 :root{
-  --bg:#f8f7f3; --ink:#1a1a1a; --mute:#8a8780; --line:#d9d6ce; --or:#9C454B;
+  --bg:#f8f7f3; --ink:#1a1a1a; --mute:#8a8780; --line:#d9d6ce; --soft:#efede7; --or:#9C454B;
   --font:"DIN Next","D-DIN","DIN Alternate","Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
-body{overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html[lang="ko"] body{word-break:keep-all}
 svg text{font-family:var(--font)}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.q{font-size:26px;line-height:1.15;margin-top:6px;font-weight:500}
-.hint{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.2em}
-button.b{font:inherit;font-size:15px;padding:12px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);flex:1;border-radius:0;cursor:pointer}
-button.b.primary{background:var(--ink);color:var(--bg)}
-button.b:disabled{opacity:.3}
+.q{font-size:24px;line-height:1.18;margin-top:6px;font-weight:500}
+.hint{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.4;min-height:1.2em}
+.b{font-size:15px;padding:13px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);flex:1;border-radius:0;cursor:pointer;min-height:48px}
+.b.primary{background:var(--ink);color:var(--bg)}
+.b.sure{background:var(--or);border-color:var(--or);color:#fff}
+.b:disabled{opacity:.28;cursor:default}
+.link{background:none;border:none;color:var(--mute);font-size:13px;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- participant ---------- */
-#vote{height:100%;display:flex;flex-direction:column;padding:20px 18px 0}
-#fieldWrap{flex:1 1 auto;min-height:0}
-#field{width:100%;height:100%;display:block}
-#scene{transition:opacity .7s ease}
-#scene.blur{opacity:.1}
-.word.on text{fill:var(--bg)} .word.on rect{fill:var(--ink)}
-#bar{flex:0 0 auto;padding:12px 0 18px;border-top:1px solid var(--line);visibility:hidden}
-#bar.on{visibility:visible}
-#collected{font-size:15px;margin-bottom:10px;min-height:1.3em}
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:14px 18px 0}
+#prog{display:flex;gap:5px;margin-bottom:12px;min-height:2px}
+#prog i{flex:1;height:2px;background:var(--line)} #prog i.on{background:var(--ink)}
+#stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#field{width:100%;flex:1 1 auto;min-height:0;display:block}
+#below{flex:0 0 auto;min-height:0}
+#stage.html #field{display:none}
+#stage.html #below{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#bar{flex:0 0 auto;padding:10px 0 12px;border-top:1px solid var(--line)}
+#barTop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;min-height:1.3em;margin-bottom:8px}
+#barTop:empty{display:none}
 .btns{display:flex;gap:10px}
-.screen{display:none;position:fixed;inset:0;background:var(--bg);padding:28px;flex-direction:column;justify-content:center;gap:20px;z-index:5;overflow:auto}
+#cue{font-size:11px;color:#a8a49b;padding:0 0 10px;min-height:0}
+#cue:empty{display:none}
+#scene{transition:opacity .7s ease} #scene.blur{opacity:.1}
+.word.on text{fill:var(--bg)} .word.on rect{fill:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 6px}
+.opt{font-size:16px;padding:12px 10px;border:1px solid var(--line);background:transparent;border-radius:0;min-height:50px;cursor:pointer;color:var(--ink)}
+.opt.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.opt:disabled{opacity:.3;cursor:default}
+.cpanels{display:flex;flex-direction:column;gap:8px;padding:6px 0 10px}
+.cpanel{border:1px solid var(--line);background:transparent;padding:0;display:block;width:100%;cursor:pointer;border-radius:0}
+.cpanel.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cpanel svg{display:block;width:100%;height:auto}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 10px}
+.ph{position:relative;border:1px solid var(--line);padding:0;background:var(--soft);aspect-ratio:4/3;overflow:hidden;cursor:pointer;border-radius:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph .n{position:absolute;left:6px;top:6px;min-width:28px;height:28px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+.ph.too{box-shadow:inset 0 0 0 4px var(--or)}
+.screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.screen .in{max-width:560px;margin:0 auto;min-height:100%;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:20px}
 .screen .q{font-size:27px;line-height:1.22}
-.screen button{flex:0 0 auto;align-self:flex-start;padding:14px 26px}
-.screen .body{font-size:15px;line-height:1.55;color:var(--ink)}
+.screen .body{font-size:15px;line-height:1.55}
 .screen .body p{margin-bottom:.8em}
-.screen .body .mute{color:var(--mute)}
-#note textarea,#note input{font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
-#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);font-size:13px;background:var(--ink);color:var(--bg);padding:8px 12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:9}
+.screen .mute{color:var(--mute)}
+.screen .note{font-size:12px;color:var(--mute);line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+.screen .note a{color:var(--ink)}
+.screen .sbtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.screen .sbtns .b{flex:0 0 auto;padding:14px 26px}
+.screen textarea,.screen input{font:inherit;font-size:17px;padding:12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0;width:100%;-webkit-user-select:text;user-select:text}
+.screen label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);font-size:13px;background:var(--ink);color:var(--bg);padding:8px 12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:9;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1}
+#net{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;background:var(--ink);color:var(--bg);padding:6px 10px;opacity:0;transition:opacity .2s;z-index:8;max-width:92vw;pointer-events:none;text-align:center}
+#net.on{opacity:.88}
 .nudge{animation:nudge 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes nudge{0%,58%,100%{transform:rotate(0)}64%{transform:rotate(-6deg)}72%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}88%{transform:rotate(1.5deg)}94%{transform:rotate(0)}}
 .ring{animation:ring 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
@@ -61,74 +94,62 @@ button.b:disabled{opacity:.3}
 .fade{opacity:0;animation:fade .5s ease forwards}
 @keyframes fade{to{opacity:1}}
 
-/* ---------- results (for me) ---------- */
-#results{display:none;padding:5vh 5vw 8vh;max-width:1500px;margin:0 auto}
-#results .rq{font-size:clamp(28px,3vw,46px);line-height:1.08;font-weight:500;margin-top:10px}
-#results .rsub{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.5}
-#results .rsub a{color:var(--ink)}
+/* ---------- results + share (for me) ---------- */
+#results,#share{display:none;padding:5vh 5vw 8vh;max-width:1500px;margin:0 auto}
+#results .rq,#share .rq{font-size:clamp(28px,3vw,46px);line-height:1.08;font-weight:500;margin-top:10px}
+#results .rsub{font-size:15px;color:var(--mute);margin-top:12px;line-height:1.6}
+#results .rsub a,#results .people a{color:var(--ink)}
 #results h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin:48px 0 14px}
-.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-@media (max-width:900px){.panels{grid-template-columns:repeat(2,1fr)}}
+#results .people{font-size:15px;line-height:2}
+#results .people a{margin-right:14px}
+.panels{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+@media (max-width:1100px){.panels{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.panels{grid-template-columns:repeat(2,1fr)}}
 .panel svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
-.panel .t{font-size:17px;font-weight:500;margin-top:10px}
+.panel .t{font-size:16px;font-weight:500;margin-top:10px}
 .panel .s{font-size:13px;color:var(--mute);line-height:1.6;margin-top:4px}
 .panel .s b{color:var(--ink);font-weight:500}
-#slope{width:100%;height:auto;display:block}
+.wide{width:100%;height:auto;display:block}
+.mapwrap{max-width:560px}
+table.rt{border-collapse:collapse;font-size:14px;width:100%;max-width:900px}
+table.rt th,table.rt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.rt th{font-weight:400;color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
 .notes div{font-size:15px;line-height:1.45}
-.notes .or{color:var(--or)} .notes .who{font-size:12px;color:var(--mute);margin-top:4px}
-
-/* ---------- test A (trace mode) ---------- */
-#trace{display:none;position:fixed;inset:0;background:var(--bg)}
-#tfield{width:100%;height:100%;display:block}
-#tLab{position:fixed;left:14px;bottom:10px;font-size:11px;color:#c9c6bf;letter-spacing:.05em}
+.or{color:var(--or)} .who{font-size:12px;color:var(--mute);margin-top:4px}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:5px;margin:0 5px 0 14px;vertical-align:0}
+#share{text-align:center;max-width:560px}
+#share .qr{width:min(78vw,420px);height:auto;margin:28px auto 14px;display:block;background:#fff;padding:14px}
+#share .u{font-size:14px;color:var(--mute);word-break:break-all}
+#share .tabs{margin-top:20px;font-size:14px}
+#share .tabs a{color:var(--ink);margin:0 10px}
 </style>
 </head>
 <body>
 
 <!-- ================= PARTICIPANT ================= -->
-<main id="vote">
+<main id="app">
+  <div id="prog"></div>
   <header>
-    <div class="kicker" id="vKicker"></div>
-    <div class="q" id="vQ"></div>
-    <div class="hint" id="vHint"></div>
+    <div class="kicker" id="kicker"></div>
+    <div class="q" id="q"></div>
+    <div class="hint" id="hint"></div>
   </header>
-  <div id="fieldWrap"><svg id="field" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"></svg></div>
-  <div id="bar">
-    <div id="collected"></div>
-    <div class="btns"><button class="b" id="redo"></button><button class="b primary" id="next" disabled></button></div>
+  <div id="stage">
+    <svg id="field" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="below"></div>
   </div>
+  <div id="bar"><div id="barTop"></div><div class="btns" id="btns"></div></div>
+  <div id="cue"></div>
 </main>
-<div class="screen" id="consent">
-  <div class="kicker" id="cKicker"></div>
-  <div class="q" id="cQ"></div>
-  <div class="body" id="cText"></div>
-  <button class="b primary" id="cGo"></button>
-</div>
-<div class="screen" id="intro">
-  <div class="kicker" id="iKicker"></div>
-  <div class="q" id="iText"></div>
-  <button class="b primary" id="iGo"></button>
-</div>
-<div class="screen" id="note">
-  <div class="kicker" id="nKicker"></div>
-  <div class="q" id="nQ"></div>
-  <textarea id="nText" rows="3" maxlength="300"></textarea>
-  <input id="nWho" maxlength="40">
-  <button class="b primary" id="nSend"></button>
-</div>
-<div class="screen" id="done">
-  <div class="kicker" id="dKicker"></div>
-  <div class="q" id="dQ"></div>
-  <div class="hint" style="font-size:16px" id="dHint"></div>
-</div>
+<div class="screen" id="screen"><div class="in" id="screenIn"></div></div>
 <div id="toast"></div>
+<div id="net"></div>
 
-<!-- ================= RESULTS ================= -->
+<!-- ================= RESULTS / SHARE ================= -->
 <main id="results"></main>
-
-<!-- ================= TEST A ================= -->
-<div id="trace"><svg id="tfield" viewBox="0 20 300 340" preserveAspectRatio="xMidYMid meet"></svg><div id="tLab"></div></div>
+<main id="share"></main>
 
 <script>
 /* ============================================================
@@ -137,83 +158,50 @@ button.b:disabled{opacity:.3}
 const CONFIG = {
   // Google Apps Script web-app URL of the RESEARCH sheet (not the pitch sheet). Empty = demo mode (this browser only).
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyAHQLZ8YUBvMKSTxf0fN6VWRIKMcaUxLpJz1_7kYflBaV8b0jmzvDOA35l4jw-qeey/exec",
-  // optional e-mail shown on the consent screen
-  CONTACT: "",
+  BASE: "https://lukasgrande.github.io/what-did-you-see-research/",
 
-  // the four people across the table — same gesture, only the relationship changes
-  // CHECK the Korean texts with your girlfriend or teacher
+  // the five people across the table: same toast, only the relationship changes
+  // CHECK the Korean texts with my girlfriend or teacher
   SCENARIOS: [
     {id:"father",
-      ko:{text:"여자친구 또는 남자친구의 부모님 댁에서 처음으로 함께하는 저녁 식사입니다.<br><br>아버님께서 방금 당신의 잔을 채워 주셨습니다.", glass:"아버님 잔", short:"아버님"},
-      en:{text:"Your first dinner at your girlfriend's or boyfriend's parents' home.<br><br>Their father has just filled your glass.", glass:"father's glass", short:"Partner's father"}},
+      ko:{text:"여자친구 또는 남자친구의 부모님 댁에서 처음으로 함께하는 저녁 식사입니다.<br><br>아버님께서 방금 당신의 잔을 채워 주셨습니다.", glass:"아버님 잔", short:"애인 아버님", chip:"애인 아버님"},
+      en:{text:"Your first dinner at your girlfriend's or boyfriend's parents' home.<br><br>Their father has just filled your glass.", glass:"father's glass", short:"Partner's father", chip:"Father"}},
     {id:"boss",
-      ko:{text:"회식 자리입니다. 팀장님께서 당신의 자리로 오셨습니다.<br><br>팀장님께서 방금 당신의 잔을 채워 주셨고, 동료들이 지켜보고 있습니다.", glass:"팀장님 잔", short:"팀장님"},
-      en:{text:"A team dinner (회식). Your team leader comes over to your table.<br><br>They have just filled your glass. Your colleagues are watching.", glass:"team leader's glass", short:"Team leader (회식)"}},
-    {id:"friend",
-      ko:{text:"금요일 밤, 대학 시절 동갑 친구와 한잔하는 자리입니다.<br><br>친구가 방금 당신의 잔을 채워 주었습니다.", glass:"친구 잔", short:"동갑 친구"},
-      en:{text:"Friday night with a friend from university, the same age as you.<br><br>Your friend has just filled your glass.", glass:"friend's glass", short:"Friend, same age"}},
+      ko:{text:"회식 자리입니다. 팀장님께서 당신의 자리로 오셨습니다.<br><br>팀장님께서 방금 당신의 잔을 채워 주셨고, 동료들이 지켜보고 있습니다.", glass:"팀장님 잔", short:"팀장님", chip:"팀장님"},
+      en:{text:"A team dinner (회식). Your team leader comes over to your table.<br><br>They have just filled your glass. Your colleagues are watching.", glass:"team leader's glass", short:"Team leader", chip:"Team leader"}},
     {id:"sunbae",
-      ko:{text:"대학이나 회사에서 알게 된 서너 살 위의 선배입니다. 오래 알고 지낸 사이이고, 선배는 \"우리 사이에 편하게 해\"라고 말했습니다.<br><br>선배가 방금 당신의 잔을 채워 주었습니다.", glass:"선배 잔", short:"선배"},
-      en:{text:"A 선배 (sunbae): someone from your university or work, three or four years older. You've known each other for years, and they've told you: \"We're close, relax.\"<br><br>They have just filled your glass.", glass:"sunbae's glass", short:"선배 (close, older)"}}
+      ko:{text:"대학이나 회사에서 알게 된 서너 살 위의 선배입니다. 오래 알고 지낸 사이이고, 선배는 \"우리 사이에 편하게 해\"라고 말했습니다.<br><br>선배가 방금 당신의 잔을 채워 주었습니다.", glass:"선배 잔", short:"선배", chip:"선배"},
+      en:{text:"A 선배 (sunbae): someone from your university or work, three or four years older. You've known each other for years, and they've told you: \"We're close, relax.\"<br><br>They have just filled your glass.", glass:"sunbae's glass", short:"선배 (older, close)", chip:"Sunbae"}},
+    {id:"friend",
+      ko:{text:"금요일 밤, 대학 시절 동갑 친구와 한잔하는 자리입니다.<br><br>친구가 방금 당신의 잔을 채워 주었습니다.", glass:"친구 잔", short:"동갑 친구", chip:"동갑 친구"},
+      en:{text:"Friday night with a friend from university, the same age as you.<br><br>Your friend has just filled your glass.", glass:"friend's glass", short:"Friend, same age", chip:"Friend"}},
+    {id:"hubae",
+      ko:{text:"대학이나 회사에서 알게 된 서너 살 아래의 후배입니다. 친하게 지내는 사이입니다.<br><br>당신이 방금 후배의 잔을 채워 주었습니다.", glass:"후배 잔", short:"후배", chip:"후배"},
+      en:{text:"A 후배 (hubae): someone from your university or work, three or four years younger. You're close.<br><br>You have just filled their glass.", glass:"hubae's glass", short:"후배 (younger, close)", chip:"Hubae"}}
   ],
-  // order of the scenarios in the results (most formal → most casual)
-  RESULT_ORDER: ["father","boss","sunbae","friend"],
+  // order in the results and in the slope chart: oldest → youngest
+  RESULT_ORDER: ["father","boss","sunbae","friend","hubae"],
+  COLORS: {father:"#9C454B", boss:"#1a1a1a", sunbae:"#5d7a92", friend:"#6e8b5e", hubae:"#b9853a"},
 
-  TEXT: {
-    ko: {
-      TITLE:"네 번의 건배",
-      C_KICKER:"졸업 연구 · HSLU",
-      C_TITLE:"네 번의 건배",
-      C_TEXT:"<p>스위스 루체른 응용과학예술대학교(HSLU) 학사 졸업 논문을 위한 연구입니다. 한국의 술자리 예절이 어떤 의미를 담고 있는지 알아보고 있습니다.</p><p>네 명의 다른 사람과 건배하고, 각 건배에 어울리는 단어를 골라 주세요. 약 3분 정도 걸립니다.</p><p><b>저장되는 내용:</b> 잔을 움직인 방식, 고른 단어, 그리고 원하시는 경우에만 나이, 직업, 한 문장. 이름이나 연락처는 저장하지 않습니다.</p><p>답변은 졸업 논문과 그 발표에만 사용됩니다. 언제든지 그만두실 수 있으며, 각 건배는 '다음'을 누를 때 저장됩니다.</p><p class=\"mute\">루카스 안드레아 그란데 · HSLU 디자인 & 아트</p>",
-      C_GO:"동의하고 시작하기",
-      ROUND:(i,n)=>`건배 ${i} / ${n}`,
-      I_GO:"잔 들기",
-      ACT_Q:"건배해 보세요.",
-      ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.",
-      MINE:"내 잔",
-      T_GRAB:"내 잔을 누른 채로 끌어 주세요",
-      T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
-      NAME_Q:"이 건배는 어떤 의미인가요?",
-      NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
-      T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
-      COLLECTED:"고른 단어:", NONE:"아직 고른 단어가 없어요", REDO:"다시 고르기", NEXT:"다음",
-      NOTE_K:"마지막 질문",
-      NOTE_Q:"네 사람과의 건배가 서로 달랐나요? 왜 그런가요?",
-      NOTE_PH:"한국어나 영어로 자유롭게 적어 주세요 (선택)",
-      WHO_Q:"어떤 분이신가요? (예: 회사원, 42세) · 선택",
-      SEND:"보내기",
-      DONE_K:"감사합니다", DONE_Q:"소중한 답변 감사합니다.", DONE_HINT:"네 번의 건배가 모두 저장되었습니다.",
-      T_CONN:"연결에 실패했어요. 다시 시도해 주세요"
-    },
-    en: {
-      TITLE:"Four toasts",
-      C_KICKER:"Bachelor research · HSLU",
-      C_TITLE:"Four toasts",
-      C_TEXT:"<p>This is part of my bachelor thesis at HSLU (Lucerne, Switzerland). I'm looking at what Korean drinking etiquette means.</p><p>You'll toast four different people and pick words for each toast. It takes about 3 minutes.</p><p><b>What is saved:</b> how you move your glass, the words you pick, and only if you want to, your age, occupation and one sentence. No names, no contact details.</p><p>The answers are used only for my thesis and its presentation. You can stop at any time. Each toast is saved when you tap Next.</p><p class=\"mute\">Lukas Andrea Grande · HSLU Design & Art</p>",
-      C_GO:"I agree, start",
-      ROUND:(i,n)=>`Toast ${i} of ${n}`,
-      I_GO:"Pick up your glass",
-      ACT_Q:"Toast.",
-      ACT_HINT:"Drag your glass to theirs.",
-      MINE:"your glass",
-      T_GRAB:"Hold your glass and drag it",
-      T_REACH:"Bring it all the way to their glass",
-      NAME_Q:"How do you read this toast?",
-      NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
-      T_MAX:"Up to 3 words. Tap one to remove it",
-      COLLECTED:"Collected:", NONE:"Nothing collected yet", REDO:"Redo words", NEXT:"Next",
-      NOTE_K:"Last question",
-      NOTE_Q:"Was your toast different with the four people? Why?",
-      NOTE_PH:"Optional",
-      WHO_Q:"Who are you? (e.g. office worker, 42) · optional",
-      SEND:"Send",
-      DONE_K:"Thank you", DONE_Q:"Thank you for your answers.", DONE_HINT:"All four toasts are saved.",
-      T_CONN:"No connection. Try again"
-    }
-  },
+  // test B: photos from my first week (hands only). Upload them to the repo as photos/b1.jpg … b6.jpg.
+  // With fewer than 3 photos, test B is skipped automatically.
+  B_PHOTOS: ["photos/b1.jpg","photos/b2.jpg","photos/b3.jpg","photos/b4.jpg","photos/b5.jpg","photos/b6.jpg"],
+
+  // test A: constructed traces (NOT data). A = the glass that moves, B = the other glass.
+  // contact: + = A lower than B, − = A higher · hands: 1 or 2 · waits: A starts only after B is up
+  TRACES: [
+    {id:"A1", contact:0,   hands:1, waits:false, desc:"Same height, one hand, together"},
+    {id:"A2", contact:22,  hands:1, waits:false, desc:"A lower"},
+    {id:"A3", contact:0,   hands:2, waits:false, desc:"A with two hands"},
+    {id:"A4", contact:0,   hands:1, waits:true,  desc:"A waits for B"},
+    {id:"A5", contact:22,  hands:2, waits:true,  desc:"A lower + two hands + waits"},
+    {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher"}
+  ],
+  // test C: the same moment drawn three ways
+  C_KINDS: {height:"Height (my glass lower)", distance:"Distance (my glass keeps a gap)", double:"Double line (two hands)"},
 
   // same 18 words as the pitch opener (same ids, so the data stays comparable).
-  // Here the positions are SHUFFLED once per participant (against position bias); "nothing fits" stays put.
+  // Positions are shuffled once per participant (against position bias); "nothing fits" stays put.
   WORDS: [
     {id:"duty",x:66,y:52},{id:"gratitude",x:60,y:112},{id:"humble",x:56,y:172},{id:"polite",x:58,y:232},
     {id:"hierarchy",x:62,y:292},{id:"respect",x:60,y:352},{id:"habit",x:156,y:62},{id:"cheers",x:242,y:48},
@@ -227,24 +215,87 @@ const CONFIG = {
   MAX_WORDS: 3,
 
   // ---------- glasses ----------
-  HIM:   {x:150, y:140},   // the other glass, raised for the toast
-  REST_DY: 50,             // the other glass starts this much lower (on the table) and rises
-  RAISE_AFTER: 2000,       // ms: the other glass rises by itself after this, or as soon as you pick up yours
-  START: {x:212, y:318},   // where your glass starts
-  GLASS: {w:24, b:18, h:34},
-  LEVEL_TOL: 6,            // ± this counts as "same height"
+  HIM: {x:150, y:140}, REST_DY: 50, RAISE_AFTER: 2000,
+  START: {x:212, y:318}, GLASS: {w:24, b:18, h:34}, LEVEL_TOL: 6,
 
-  // ---------- test A: constructed traces (NOT data) ----------
-  // contact: + = lower than the other glass, − = higher · hands: 1 or 2 · waits: starts only after the other glass is up
-  TRACES: [
-    {id:"A1", contact:0,   hands:1, waits:false},
-    {id:"A2", contact:22,  hands:1, waits:false},
-    {id:"A3", contact:0,   hands:2, waits:false},
-    {id:"A4", contact:0,   hands:1, waits:true},
-    {id:"A5", contact:22,  hands:2, waits:true},
-    {id:"A6", contact:-22, hands:1, waits:false}
-  ]
+  // what I see under each step in an interview (English, small, for me only)
+  CUE: {a:"For me: ask “What told you?”", c:"For me: ask “What's missing?”", b:"For me: ask “Why this order?”",
+        toast:"For me: let them think out loud.", map:"For me: ask “Why there?”"},
+
+  TEXT: {
+    ko: {
+      TITLE:"다섯 번의 건배",
+      PARTS:{a:"잔의 흔적", c:"그림 고르기", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", final:"마지막 질문"},
+      C_KICKER:"졸업 연구 · HSLU", C_TITLE:"다섯 번의 건배",
+      C_TEXT:"<p>스위스 루체른 응용과학예술대학교(HSLU) 학사 졸업 논문을 위한 연구입니다. 한국의 술자리 예절이 어떤 의미를 담고 있는지 알아보고 있습니다.</p><p>다섯 명의 다른 사람과 건배하고 각 건배에 어울리는 단어를 고른 뒤, 그 다섯 사람을 내 주변에 놓아 주세요. 약 4분 정도 걸립니다.</p><p><b>저장되는 내용:</b> 잔을 움직인 방식, 고른 단어, 사람들을 놓은 위치, 그리고 원하시는 경우에만 나이, 직업, 한 문장. 이름이나 연락처는 저장하지 않습니다.</p><p>답변은 졸업 논문과 그 발표에만 사용됩니다. 언제든지 그만두실 수 있으며, 각 단계는 '다음'을 누를 때 저장됩니다.</p><p class=\"mute\">루카스 안드레아 그란데 · HSLU 디자인 & 아트</p>",
+      C_GO:"동의하고 시작하기",
+      I_KICKER:c=>`인터뷰 · ${c}`, I_TITLE:"몇 가지 짧은 과제",
+      I_TEXT:"<p>이제 화면으로 짧은 과제 몇 가지를 해 보겠습니다. 약 15분 정도 걸립니다.</p><p>정답은 없습니다. 하시면서 떠오르는 생각을 편하게 말씀해 주세요.</p>",
+      GO:"시작하기", NEXT:"다음",
+      RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
+      DONE_T:"이미 완료되었습니다", DONE_B:c=>c?`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`:`<p>이 기기에서 이미 참여하셨습니다. 감사합니다!</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기", NEW_PERSON:"다른 분이 참여하기",
+      A_T:"선 하나하나는 건배할 때 잔이 움직인 길입니다.", A_B:"<p>짧은 장면 여섯 개를 보여 드릴게요. 장면이 끝나면 누가 더 나이가 많은지 골라 주세요.</p>",
+      A_Q:"누가 더 나이가 많을까요?", A_HINT:"장면이 끝나면 골라 주세요.",
+      A_OPTS:[["A","A"],["B","B"],["same","동갑이에요"],["unsure","모르겠어요"]], REPLAY:"다시 보기",
+      C_T:"같은 순간을 세 가지로 그렸습니다.", C_B:"<p>여자친구 또는 남자친구의 아버님과 건배하는 순간입니다.</p><p>실제 자리에서 느껴지는 것과 가장 가까운 그림을 골라 주세요.</p>",
+      C_Q:"어떤 그림이 가장 가까운가요?", C_HINT:"하나를 눌러 주세요.", C_NONE:"맞는 그림이 없어요", C_ME:"나", C_HIM:"아버님",
+      B_T:"사진의 순서를 정해 주세요.", B_B:"<p>술자리에서 찍은 손 사진입니다.</p><p>가장 공손해 보이는 사진부터 차례대로 눌러 주세요.</p>",
+      B_Q1:"가장 공손한 것부터 차례대로 눌러 주세요.", B_HINT1:"다시 누르면 취소돼요.",
+      B_Q2:"어디서부터 '너무 과하다'고 느껴지나요?", B_HINT2:"너무 과하다고 느껴지는 첫 사진을 눌러 주세요.", B_NONE:"과한 사진이 없어요",
+      ROUND:(i,n)=>`건배 ${i} / ${n}`, PICK_UP:"잔 들기",
+      ACT_Q:"건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
+      T_GRAB:"내 잔을 누른 채로 끌어 주세요", T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
+      NAME_Q:"이 건배는 어떤 의미인가요?", NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
+      T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
+      COLLECTED:"고른 단어:", NONE:"아직 고른 단어가 없어요", REDO:"다시 고르기", AGAIN:"↺ 다시 건배하기",
+      MAP_Q:"다섯 사람을 내 주변에 놓아 주세요.", MAP_HINT:"위·아래: 나보다 윗사람인지 아랫사람인지 · 가까이·멀리: 얼마나 가까운 사이인지",
+      MAP_ME:"나", MAP_UP:"나보다 위", MAP_DOWN:"나보다 아래", MAP_CLOSE:"가까운 사이", MAP_FAR:"먼 사이",
+      MAP_DRAG:"이름을 끌어서 위에 놓아 주세요", MAP_ALL:"다섯 사람을 모두 놓아 주세요",
+      NOTE_K:"마지막 질문", NOTE_Q:"다섯 사람과의 건배가 서로 달랐나요? 왜 그런가요?", NOTE_PH:"한국어나 영어로 자유롭게 적어 주세요 (선택)",
+      WHO_L:"어떤 분이신가요? (선택)", WHO_PH:"예: 회사원, 42세", SEND:"보내기",
+      DONE_K:"감사합니다", DONE_Q:"소중한 답변 감사합니다.", DONE_HINT:"모든 답변이 저장되었습니다.",
+      END_T:"감사합니다!", END_B:"<p>모든 과제가 끝났습니다.</p><p>화면을 루카스에게 돌려주세요.</p>",
+      NET_SAVING:"저장 중…", NET_OFF:n=>`인터넷 연결 없음 · 답변 ${n}개가 이 기기에 저장되어 있고, 연결되면 자동으로 전송됩니다`,
+      WAIT_UP:"답변을 보내는 중입니다. 잠시만 이 화면을 열어 두세요."
+    },
+    en: {
+      TITLE:"Five toasts",
+      PARTS:{a:"Traces", c:"Drawings", b:"Photos", toasts:"Five toasts", map:"Your table", final:"Last question"},
+      C_KICKER:"Bachelor research · HSLU", C_TITLE:"Five toasts",
+      C_TEXT:"<p>This is part of my bachelor thesis at HSLU (Lucerne, Switzerland). I'm looking at what Korean drinking etiquette means.</p><p>You'll toast five different people, pick words for each toast, and then place the five people around you. It takes about 4 minutes.</p><p><b>What is saved:</b> how you move your glass, the words you pick, where you place the people, and only if you want to, your age, occupation and one sentence. No names, no contact details.</p><p>The answers are used only for my thesis and its presentation. You can stop at any time. Each step is saved when you tap Next.</p><p class=\"mute\">Lukas Andrea Grande · HSLU Design & Art</p>",
+      C_GO:"I agree, start",
+      I_KICKER:c=>`Interview · ${c}`, I_TITLE:"A few short tasks",
+      I_TEXT:"<p>Now a few short tasks on the screen. It takes about 15 minutes.</p><p>There are no right answers. Please say whatever comes to mind while you do them.</p>",
+      GO:"Start", NEXT:"Next",
+      RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
+      DONE_T:"Already completed", DONE_B:c=>c?`<p>${c} is already complete on this device.</p>`:`<p>You've already taken part on this device. Thank you!</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session", NEW_PERSON:"Someone else wants to take part",
+      A_T:"Each line is the path of a glass during a toast.", A_B:"<p>You'll see six short scenes. When a scene has finished, pick who is older.</p>",
+      A_Q:"Who is older?", A_HINT:"Choose when the scene has finished.",
+      A_OPTS:[["A","A"],["B","B"],["same","Same age"],["unsure","Can't tell"]], REPLAY:"Replay",
+      C_T:"The same moment, drawn three ways.", C_B:"<p>You toast your girlfriend's or boyfriend's father.</p><p>Pick the drawing that feels closest to how it feels at the table.</p>",
+      C_Q:"Which one feels closest?", C_HINT:"Tap one.", C_NONE:"None of them", C_ME:"you", C_HIM:"father",
+      B_T:"Put the photos in order.", B_B:"<p>Photos of hands at the table.</p><p>Tap them in order, starting with the one that looks most respectful.</p>",
+      B_Q1:"Tap from most to least respectful.", B_HINT1:"Tap again to undo.",
+      B_Q2:"Where does it become too much?", B_HINT2:"Tap the first photo that feels too much.", B_NONE:"None is too much",
+      ROUND:(i,n)=>`Toast ${i} of ${n}`, PICK_UP:"Pick up your glass",
+      ACT_Q:"Toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
+      T_GRAB:"Hold your glass and drag it", T_REACH:"Bring it all the way to their glass",
+      NAME_Q:"How do you read this toast?", NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
+      T_MAX:"Up to 3 words. Tap one to remove it",
+      COLLECTED:"Collected:", NONE:"Nothing collected yet", REDO:"Redo words", AGAIN:"↺ Toast again",
+      MAP_Q:"Place the five people around you.", MAP_HINT:"Up or down: above or below you · near or far: how close you are",
+      MAP_ME:"me", MAP_UP:"above me", MAP_DOWN:"below me", MAP_CLOSE:"close", MAP_FAR:"distant",
+      MAP_DRAG:"Drag each name up onto the field", MAP_ALL:"Place all five people first",
+      NOTE_K:"Last question", NOTE_Q:"Was your toast different with the five people? Why?", NOTE_PH:"Optional",
+      WHO_L:"Who are you? (optional)", WHO_PH:"e.g. office worker, 42", SEND:"Send",
+      DONE_K:"Thank you", DONE_Q:"Thank you for your answers.", DONE_HINT:"All your answers are saved.",
+      END_T:"Thank you!", END_B:"<p>That's everything.</p><p>Please hand the screen back to Lukas.</p>",
+      NET_SAVING:"Saving…", NET_OFF:n=>`Offline · ${n} answers saved on this device, sent automatically when back online`,
+      WAIT_UP:"Sending your answers. Please keep this page open for a moment."
+    }
+  }
 };
+const QR = {"ko":{"n":33,"m":"111111101010101011100110001111111100000100011011011001010101000001101110101001001001100100101011101101110100101001111101110001011101101110100010001110100110001011101100000101110111010001110101000001111111101010101010101010101111111000000000001101000100011000000000101000110001100110011001000100101100101011110001110111011101001011011000110001011100111101000001101010010010001101000111010010111010000111101001011010001011001100011100010001110101010011001111001011010001111011011011010011000111101101010011101010110001000111100000001101110010111010011000101101010100110000100110111010101101001001110001100101100111110101010101101000100011011110110001011010011000100100111111100000111000101100010000100010111000001011011001101101110110101000100101110111000010101001100000011011000010010100011000110110100110000110011001111111010000000001100010101111000100010001111111101000001110011010101011101100000100001010100101001100011011101110100111111111110001111110001101110100001001010011101010111011101110101110110011010000100111111100000100010111110101001111111000111111101101001010011000100111001"},"en":{"n":37,"m":"1111111001100111100001000000101111111100000100001011010001111100100100000110111010101110000010011100111010111011011101010100111111010110110001011101101110101101100011111101000010101110110000010101001000100110010010010000011111111010101010101010101010101111111000000001010100011100110101000000000010111110000111101000010101110011111000000100000101001011011101100100100010011000111010100110010000011111010001101011100011111010001110010001011000010100001001110001110100001110111011111011001001100101010111001010011010000010110010110000111010001011111011110110110000110000100100000000000111110010111100110010011000111110111111101010111101100111010111000000000000101000101001111001110110000010111011111110011011100010100110010100101000011100100100011111000100000100001101100110111001010000001010110111111010000100001010111101110010011111001100011110111101101111000000110010111111010100001100111110101101001100100001011101011110110110111001011110101101010101000010010010101010001001011011010010110001000111001010001100001000111110011010100001100111100111101111011011110011111010100000000101101101011100101001000110001111111001010001101010100010101010101100000101001100110011001001010001101110111010111011000011111011111111101111011101010110111100000010100011011001101110101010011000001010011100000111110000010001110001010011000011010100011111111011010110011000001110010011111"}};
 
 /* ============================================================
    helpers
@@ -255,14 +306,18 @@ const P=new URLSearchParams(location.search);
 const TEST=P.get("test")==="1";
 const CODE=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12);
 const LANG=P.get("lang")==="en"?"en":"ko";
+const MODE=CODE?"interview":"online";
 const SRC=TEST?"test":(CODE?"interview":"online");
 const TX=CONFIG.TEXT[LANG];
 const H=CONFIG.HIM, G=CONFIG.GLASS, S=CONFIG.START;
 const TOUCH=G.w*2;
+const SC=id=>CONFIG.SCENARIOS.find(s=>s.id===id);
 
 function el(tag,a,p){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n;}
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1700);}
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function txt(p,x,y,s,o={}){const t=el("text",{x,y,"font-size":o.size||10,fill:o.fill||"#8a8780","text-anchor":o.anchor||"start"},p);t.textContent=s;return t;}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function smoothD(p){
   if(p.length<3) return p.map((q,i)=>(i?"L":"M")+q[0]+" "+q[1]).join(" ");
@@ -272,9 +327,10 @@ function smoothD(p){
 }
 function offset(p,o){return p.map((q,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[q[0]-dy/L*o,q[1]+dx/L*o];});}
 function heightClass(c){return c<-CONFIG.LEVEL_TOL?"higher":c>CONFIG.LEVEL_TOL?"lower":"level";}
+function glassPath(){return `M${-G.w} ${-G.h} L${-G.b} ${G.h} L${G.b} ${G.h} L${G.w} ${-G.h}`;}
 function glassShape(parent,attrs={}){
   const g=el("g",attrs,parent), st=attrs.stroke||"#1a1a1a", sw=attrs["stroke-width"]||1.6;
-  el("path",{d:`M${-G.w} ${-G.h} L${-G.b} ${G.h} L${G.b} ${G.h} L${G.w} ${-G.h}`,fill:"none",stroke:st,"stroke-width":sw,"stroke-linejoin":"round"},g);
+  el("path",{d:glassPath(),fill:"none",stroke:st,"stroke-width":sw,"stroke-linejoin":"round"},g);
   el("line",{x1:-G.b-2,y1:G.h*0.3,x2:G.b+2,y2:G.h*0.3,stroke:st,"stroke-width":sw*0.5},g);
   return g;
 }
@@ -282,87 +338,330 @@ function seg(a,b,i){
   const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, k=(i%2?1:-1)*L*0.14;
   return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${(mx-dy/L*k).toFixed(1)} ${(my+dx/L*k).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
 }
-function textW(t,fs){let n=0;for(const c of t)n+=/[ᄀ-ᇿ㄰-㆏가-힯]/.test(c)?0.95:(c===" "?0.3:0.52);return n*fs;}
+function textW(t,fs){let n=0;for(const c of t)n+=/[ᄀ-ᇿ㄰-㆏가-힯]/.test(c)?0.95:(c===" "?0.3:0.55);return n*fs;}
 function wordLab(id){return LANG==="ko"?(CONFIG.KO_LABELS[id]||id):id;}
-function place(g,x,y){g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);}
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function post(row){
-  if(CONFIG.SCRIPT_URL){
-    await fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)});
-  }else{
-    const all=JSON.parse(store("ctr_demo")||"[]"); all.push({...row,time:new Date().toISOString()}); store("ctr_demo",JSON.stringify(all));
-  }
-}
-function show(id){["consent","intro","note","done"].forEach(s=>$(s).style.display=s===id?"flex":"none");}
+function place(g,x,y){g.setAttribute("transform",`translate(${(+x).toFixed(1)} ${(+y).toFixed(1)})`);}
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let anim=null; function stopAnim(){ if(anim){cancelAnimationFrame(anim);anim=null;} }
 
 /* ============================================================
-   PARTICIPANT: consent → 4 toasts (random order) → last question
+   saving: every answer goes into a queue on this device first, then to the sheet.
+   Nothing is lost when the connection drops; the queue is sent as soon as it's back.
    ============================================================ */
-function initStudy(){
-  document.documentElement.lang=LANG; document.title=TX.TITLE;
-  $("dKicker").textContent=TX.DONE_K; $("dQ").textContent=TX.DONE_Q; $("dHint").textContent=TX.DONE_HINT;
-  if(!TEST&&!P.has("again")&&store("ctr_done")==="1"){show("done");return;}
-  ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-
-  const uid=Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join("");
-  const order=shuffle(CONFIG.SCENARIOS.map(s=>s.id));
-  const fixed=CONFIG.WORDS.filter(w=>!w.open), ids=shuffle(fixed.map(w=>w.id));
-  const words=fixed.map((w,i)=>({id:ids[i],x:w.x,y:w.y})).concat(CONFIG.WORDS.filter(w=>w.open).map(w=>({...w})));
-  const base={uid,code:CODE,src:SRC,lang:LANG,order:order.join("-"),layout:ids.join(","),device:TEST?"test":"phone"};
-  let round=0;
-
-  $("cKicker").textContent=TX.C_KICKER; $("cQ").textContent=TX.C_TITLE;
-  $("cText").innerHTML=TX.C_TEXT+(CONFIG.CONTACT?`<p class="mute">${esc(CONFIG.CONTACT)}</p>`:"");
-  $("cGo").textContent=TX.C_GO; $("cGo").onclick=nextRound;
-  $("redo").textContent=TX.REDO; $("next").textContent=TX.NEXT;
-  show("consent");
-
-  function nextRound(){
-    if(round>=order.length){ lastQuestion(); return; }
-    const sc=CONFIG.SCENARIOS.find(s=>s.id===order[round]);
-    $("iKicker").textContent=TX.ROUND(round+1,order.length); $("iText").innerHTML=sc[LANG].text; $("iGo").textContent=TX.I_GO;
-    show("intro");
-    $("iGo").onclick=()=>{ show(null); runRound(sc,round,words,async data=>{
-      await post({...base,kind:"round",round:round+1,scenario:sc.id,...data});
-      round++; nextRound();
-    }); };
+const QKEY="ctr2_queue", BKEY="ctr2_backup";
+let queue=lsGet(QKEY,[]), flushing=false, offline=false;
+function post(extra){
+  const row=Object.assign({}, base(), extra, {ts:new Date().toISOString()});
+  queue.push(row); lsSet(QKEY,queue);
+  const bk=lsGet(BKEY,[]); bk.push(row); lsSet(BKEY,bk.slice(-3000));
+  flush();
+}
+async function flush(){
+  if(flushing) return; if(!queue.length){offline=false;net();return;}
+  flushing=true; net();
+  while(queue.length){
+    try{
+      if(CONFIG.SCRIPT_URL){
+        await fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(queue[0])});
+      }else{ const all=lsGet("ctr_demo",[]); all.push(queue[0]); lsSet("ctr_demo",all); }
+      queue.shift(); lsSet(QKEY,queue); offline=false;
+    }catch(e){ offline=true; break; }
   }
-  function lastQuestion(){
-    $("nKicker").textContent=TX.NOTE_K; $("nQ").textContent=TX.NOTE_Q; $("nText").placeholder=TX.NOTE_PH; $("nWho").placeholder=TX.WHO_Q; $("nSend").textContent=TX.SEND;
-    ["nText","nWho"].forEach(id=>$(id).addEventListener("touchstart",e=>e.stopPropagation(),{passive:true}));
-    show("note");
-    $("nSend").onclick=async()=>{
-      $("nSend").disabled=true;
-      try{
-        await post({...base,kind:"final",note:$("nText").value.trim(),who:$("nWho").value.trim()});
-        if(!TEST) store("ctr_done","1");
-        show("done");
-        if(TEST) setTimeout(()=>location.reload(),1500);
-      }catch(e){ $("nSend").disabled=false; toast(TX.T_CONN); }
-    };
-  }
+  flushing=false; net();
+}
+function net(){
+  const n=$("net"); if(!n||!TX) return;
+  if(queue.length&&offline){ n.textContent=TX.NET_OFF(queue.length); n.classList.add("on"); }
+  else if(queue.length&&flushing){ n.textContent=TX.NET_SAVING; n.classList.add("on"); }
+  else n.classList.remove("on");
+}
+setInterval(flush,8000); window.addEventListener("online",flush);
+
+/* ============================================================
+   session state (so a reload or a locked phone never loses the place)
+   ============================================================ */
+const SKEY=`ctr2_state_${MODE}_${CODE||"web"}${TEST?"_test":""}`;
+let state=null;
+function newState(){
+  return {v:2, uid:Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join(""),
+    order:shuffle(CONFIG.SCENARIOS.map(s=>s.id)), layout:shuffle(CONFIG.WORDS.filter(w=>!w.open).map(w=>w.id)),
+    aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), cOrder:shuffle(Object.keys(CONFIG.C_KINDS)),
+    done:[], round:0, finished:false, started:new Date().toISOString()};
+}
+function save(){ lsSet(SKEY,state); }
+function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":(MODE==="interview"?"interview":"phone")}; }
+const PLAN = MODE==="interview" ? ["a","c","b","toasts","map"] : ["toasts","map","final"];
+
+/* ============================================================
+   building blocks: full-screen text pages, the stage, the bottom bar
+   ============================================================ */
+function screen(o){ // o: {kicker,title,body,note,html,buttons:[{label,primary,confirm,onClick}]}
+  return new Promise(resolve=>{
+    const box=$("screenIn");
+    box.innerHTML=(o.kicker?`<div class="kicker">${esc(o.kicker)}</div>`:"")+(o.title?`<div class="q">${o.title}</div>`:"")+
+      (o.body?`<div class="body">${o.body}</div>`:"")+(o.html||"")+`<div class="sbtns"></div>`+(o.note?`<div class="note">${o.note}</div>`:"");
+    const bw=box.querySelector(".sbtns");
+    (o.buttons||[]).forEach((b,i)=>{
+      const n=document.createElement("button"); n.className="b"+(b.primary?" primary":""); n.textContent=b.label; bw.appendChild(n);
+      let armed=false;
+      n.onclick=()=>{
+        if(b.confirm&&!armed){ armed=true; n.classList.add("sure"); n.textContent=b.confirm; setTimeout(()=>{armed=false;n.classList.remove("sure");n.textContent=b.label;},3500); return; }
+        const r=b.onClick?b.onClick(box):i; if(r===false) return;
+        $("screen").style.display="none"; resolve(r===undefined?i:r);
+      };
+    });
+    $("screen").scrollTop=0; $("screen").style.display="block";
+  });
+}
+function setProg(part){
+  const parts=PLAN.filter(p=>p!=="final");
+  $("prog").innerHTML=parts.map(p=>`<i class="${state.done.includes(p)||p===part?"on":""}"></i>`).join("");
+}
+function setHead(kicker,q,hint,cueKey){
+  $("kicker").textContent=kicker; $("q").textContent=q; $("hint").textContent=hint||"";
+  $("cue").textContent=(MODE==="interview"&&cueKey)?CONFIG.CUE[cueKey]:"";
+}
+function resetStage(mode,viewBox){
+  stopAnim();
+  $("stage").className=mode==="html"?"html":"";
+  const svg=$("field"); svg.innerHTML=""; svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;
+  svg.setAttribute("viewBox",viewBox||"0 0 300 400");
+  $("below").innerHTML=""; $("below").scrollTop=0;
+  return svg;
+}
+function setBar(o){ // o: {top:html, link:{label,onClick}, buttons:[{label,primary,disabled,onClick}]}
+  const top=$("barTop"); top.innerHTML=o.top||"";
+  if(o.link){ const a=document.createElement("button"); a.className="link"; a.textContent=o.link.label; a.onclick=o.link.onClick; top.appendChild(a); }
+  const bw=$("btns"); bw.innerHTML="";
+  const btn=(o.buttons||[]).map(b=>{const n=document.createElement("button");n.className="b"+(b.primary?" primary":"");n.textContent=b.label;n.disabled=!!b.disabled;n.onclick=b.onClick;bw.appendChild(n);return n;});
+  $("bar").style.display=(o.buttons&&o.buttons.length)||o.top||o.link?"block":"none";
+  $("bar").style.visibility=o.hide?"hidden":"visible";
+  return {top,btn};
 }
 
-// one toast: drag your glass to theirs, then pick up to 3 words
-function runRound(sc,idx,words,onNext){
-  const svg=$("field"); svg.innerHTML="";
-  $("vKicker").textContent=TX.ROUND(idx+1,4); $("vQ").textContent=TX.ACT_Q; $("vHint").textContent=TX.ACT_HINT;
-  $("bar").classList.remove("on");
+/* ============================================================
+   FLOW
+   ============================================================ */
+async function initStudy(){
+  document.documentElement.lang=LANG; document.title=TX.TITLE;
+  ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  setBar({}); net(); flush();
+  state=lsGet(SKEY,null);
+  const resultsLink=CONFIG.BASE+"?view=results&"+(CODE?"p="+CODE:"uid=")+(TEST?"&src=all":"");
+
+  if(state&&state.v===2&&state.finished&&!TEST){
+    const r=await screen({kicker:MODE==="interview"?TX.I_KICKER(CODE):TX.C_KICKER, title:TX.DONE_T, body:TX.DONE_B(CODE),
+      buttons:[...(MODE==="interview"?[{label:TX.OPEN_RES,primary:true,onClick:()=>{location.href=resultsLink;return false;}}]:[]),
+               {label:MODE==="interview"?TX.NEW_RUN:TX.NEW_PERSON,confirm:TX.SURE,onClick:()=>"new"}]});
+    if(r==="new") state=null; else return;
+  }
+  if(state&&state.v===2&&!state.finished&&(state.done.length||state.round)){
+    const at=PLAN.find(p=>!state.done.includes(p));
+    const r=await screen({kicker:MODE==="interview"?TX.I_KICKER(CODE)+(TEST?" · TEST":""):TX.TITLE, title:TX.RES_T, body:TX.RES_B(TX.PARTS[at]||""),
+      buttons:[{label:TX.RES_GO,primary:true,onClick:()=>"go"},{label:TX.RES_NEW,confirm:TX.SURE,onClick:()=>"new"}]});
+    if(r==="new") state=null;
+  } else state=null;
+
+  if(!state){
+    state=newState(); save();
+    if(MODE==="interview"){
+      await screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
+        note:`For me: about 15 min · traces → drawings → photos → five toasts → table map. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.`,
+        buttons:[{label:TX.GO,primary:true}]});
+    }else{
+      await screen({kicker:TX.C_KICKER, title:TX.C_TITLE, body:TX.C_TEXT, buttons:[{label:TX.C_GO,primary:true}]});
+    }
+  }
+  for(const part of PLAN){
+    if(state.done.includes(part)) continue;
+    setProg(part);
+    await PARTS[part]();
+    state.done.push(part); save();
+  }
+  state.finished=true; save(); setProg(null);
+  await ending(resultsLink);
+}
+
+const PARTS={
+  /* ---------- A · who's older? (constructed traces) ---------- */
+  a: async()=>{
+    await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B, buttons:[{label:TX.GO,primary:true}]});
+    const answers={}, replays={};
+    for(let i=0;i<state.aOrder.length;i++){
+      const tr=CONFIG.TRACES.find(t=>t.id===state.aOrder[i]);
+      const r=await new Promise(resolve=>{
+        setHead(`${TX.PARTS.a} · ${i+1}/${state.aOrder.length}`, TX.A_Q, TX.A_HINT, "a");
+        const svg=resetStage("svg","0 30 300 330");
+        $("below").innerHTML=`<div class="opts">${TX.A_OPTS.map(([k,l])=>`<button class="opt" data-k="${k}" disabled>${esc(l)}</button>`).join("")}</div>`;
+        const opts=[...$("below").querySelectorAll(".opt")]; let choice=null, rep=0;
+        const bar=setBar({buttons:[{label:TX.REPLAY,onClick:()=>{rep++;play();}},{label:TX.NEXT,primary:true,disabled:true,onClick:()=>{stopAnim();resolve({choice,rep});}}]});
+        opts.forEach(o=>o.onclick=()=>{choice=o.dataset.k;opts.forEach(x=>x.classList.toggle("on",x===o));bar.btn[1].disabled=false;});
+        function play(){ bar.btn[0].disabled=true; animateTrace(svg,tr,()=>{opts.forEach(o=>o.disabled=false);bar.btn[0].disabled=false;}); }
+        play();
+      });
+      answers[tr.id]=r.choice; replays[tr.id]=r.rep;
+    }
+    post({kind:"a", data:{order:state.aOrder, answers, replays}});
+  },
+
+  /* ---------- C · which drawing feels right? ---------- */
+  c: async()=>{
+    await screen({kicker:TX.PARTS.c, title:TX.C_T, body:TX.C_B, buttons:[{label:TX.GO,primary:true}]});
+    const choice=await new Promise(resolve=>{
+      setHead(TX.PARTS.c, TX.C_Q, TX.C_HINT, "c"); resetStage("html");
+      $("below").innerHTML=`<div class="cpanels">${state.cOrder.map((k,i)=>`<button class="cpanel" data-k="${k}">${drawC(k,i)}</button>`).join("")}</div>`+
+        `<button class="link" id="cNone">${esc(TX.C_NONE)}</button>`;
+      let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
+      const panels=[...$("below").querySelectorAll(".cpanel")], none=$("cNone");
+      const sel=k=>{pick=k;panels.forEach(p=>p.classList.toggle("on",p.dataset.k===k));none.style.color=k==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
+      panels.forEach(p=>p.onclick=()=>sel(p.dataset.k)); none.onclick=()=>sel("none");
+    });
+    post({kind:"c", data:{order:state.cOrder, choice}});
+  },
+
+  /* ---------- B · photos in order (skipped until the photos are uploaded) ---------- */
+  b: async()=>{
+    const photos=await loadPhotos();
+    if(photos.length<3) return;
+    await screen({kicker:TX.PARTS.b, title:TX.B_T, body:TX.B_B, buttons:[{label:TX.GO,primary:true}]});
+    const shown=shuffle(photos), name=s=>s.split("/").pop().replace(/\.[a-z]+$/i,"");
+    const order=await new Promise(resolve=>{
+      setHead(TX.PARTS.b, TX.B_Q1, TX.B_HINT1, "b"); resetStage("html");
+      $("below").innerHTML=`<div class="photos">${shown.map(s=>`<button class="ph" data-s="${esc(s)}"><img src="${esc(s)}" alt=""><span class="n" hidden></span></button>`).join("")}</div>`;
+      let rank=[]; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(rank.map(name))}]});
+      const tiles=[...$("below").querySelectorAll(".ph")];
+      const draw=()=>{tiles.forEach(t=>{const i=rank.indexOf(t.dataset.s),n=t.querySelector(".n");n.hidden=i<0;n.textContent=i+1;});bar.btn[0].disabled=rank.length!==tiles.length;};
+      tiles.forEach(t=>t.onclick=()=>{const s=t.dataset.s;rank=rank.includes(s)?rank.filter(x=>x!==s):[...rank,s];draw();});
+    });
+    const tooMuch=await new Promise(resolve=>{
+      setHead(TX.PARTS.b, TX.B_Q2, TX.B_HINT2, "b"); resetStage("html");
+      const ordered=order.map(n=>shown.find(s=>name(s)===n));
+      $("below").innerHTML=`<div class="photos">${ordered.map((s,i)=>`<button class="ph" data-n="${esc(name(s))}"><img src="${esc(s)}" alt=""><span class="n">${i+1}</span></button>`).join("")}</div><button class="link" id="bNone">${esc(TX.B_NONE)}</button>`;
+      let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
+      const tiles=[...$("below").querySelectorAll(".ph")], none=$("bNone");
+      const sel=n=>{pick=n;tiles.forEach(t=>t.classList.toggle("too",t.dataset.n===n));none.style.color=n==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
+      tiles.forEach(t=>t.onclick=()=>sel(t.dataset.n)); none.onclick=()=>sel("none");
+    });
+    post({kind:"b", data:{shown:shown.map(name), order, too_much:tooMuch}});
+  },
+
+  /* ---------- the five toasts ---------- */
+  toasts: async()=>{
+    const words=wordLayout();
+    for(let k=state.round;k<state.order.length;k++){
+      const sc=SC(state.order[k]);
+      await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, buttons:[{label:TX.PICK_UP,primary:true}]});
+      let redos=0, r=await runRound(sc,k,words);
+      while(r.again){ redos++; r=await runRound(sc,k,words); }
+      post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, hands:r.hands, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos}});
+      state.round=k+1; save();
+    }
+  },
+
+  /* ---------- your table: place the five people ---------- */
+  map: async()=>{
+    const placed=await runMap();
+    post({kind:"map", data:placed});
+  },
+
+  /* ---------- online: one last optional question ---------- */
+  final: async()=>{
+    await screen({kicker:TX.NOTE_K, title:TX.NOTE_Q,
+      html:`<textarea id="nText" rows="3" maxlength="300" placeholder="${esc(TX.NOTE_PH)}"></textarea><div><label for="nWho">${esc(TX.WHO_L)}</label><input id="nWho" maxlength="40" placeholder="${esc(TX.WHO_PH)}"></div>`,
+      buttons:[{label:TX.SEND,primary:true,onClick:box=>{post({kind:"final", note:box.querySelector("#nText").value.trim(), who:box.querySelector("#nWho").value.trim()});}}]});
+  }
+};
+
+async function ending(resultsLink){
+  flush();
+  const isI=MODE==="interview";
+  const note=(isI?`For me: saved under <b>${esc(CODE)}</b>${TEST?" as a test":""} · <a href="${resultsLink}">see ${esc(CODE)}'s results</a>`:"")+
+    `<span id="upl"></span>`;
+  const p=screen({kicker:isI?TX.I_KICKER(CODE):TX.DONE_K, title:isI?TX.END_T:TX.DONE_Q, body:isI?TX.END_B:`<p>${TX.DONE_HINT}</p>`, note,
+    buttons:TEST?[{label:"Run the test again",onClick:()=>{localStorage.removeItem(SKEY);location.reload();return false;}}]:[]});
+  for(let i=0;i<40&&queue.length;i++){ const u=$("upl"); if(u) u.innerHTML=`<br>${esc(i<6?TX.WAIT_UP:TX.NET_OFF(queue.length))}`; await wait(500); flush(); }
+  const u=$("upl"); if(u&&!queue.length) u.innerHTML="";
+  await p;
+}
+
+/* ============================================================
+   A · animated constructed trace (A = moving glass, B = the other)
+   ============================================================ */
+function animateTrace(svg,c,onDone){
+  stopAnim(); svg.innerHTML="";
+  const REST=H.y+CONFIG.REST_DY, START=[S.x,S.y], end=[H.x+TOUCH,H.y+c.contact], full=[];
+  for(let t=0;t<=1.0001;t+=1/40){
+    const x=START[0]+(end[0]-START[0])*t+Math.sin(t*Math.PI)*22, y=START[1]+(end[1]-START[1])*(1-Math.pow(1-t,1.6));
+    full.push([+x.toFixed(1),+y.toFixed(1)]);
+  }
+  full[full.length-1]=end;
+  const lines=[el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg)];
+  if(c.hands===2) lines.push(el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg));
+  const other=glassShape(svg,{"stroke-width":1.6}), me=glassShape(svg,{"stroke-width":1.6});
+  const lb=txt(svg,0,0,"B",{size:14,fill:"#8a8780",anchor:"middle"}), la=txt(svg,0,0,"A",{size:14,fill:"#8a8780",anchor:"middle"});
+  const t0=performance.now(), rise=[200,750], go=c.waits?[1700,3500]:[200,2000];
+  (function frame(){
+    const t=performance.now()-t0;
+    const kr=Math.min(1,Math.max(0,(t-rise[0])/(rise[1]-rise[0]))), er=1-Math.pow(1-kr,3), oy=REST+(H.y-REST)*er;
+    place(other,H.x,oy); lb.setAttribute("x",H.x-G.w-12); lb.setAttribute("y",oy+5);
+    const km=Math.min(1,Math.max(0,(t-go[0])/(go[1]-go[0]))), em=km<.5?2*km*km:1-Math.pow(-2*km+2,2)/2;
+    const n=Math.max(1,Math.round(em*(full.length-1))), part=full.slice(0,n+1);
+    if(c.hands===2&&part.length>1){lines[0].setAttribute("d",smoothD(offset(part,-2.2)));lines[1].setAttribute("d",smoothD(offset(part,2.2)));}
+    else lines[0].setAttribute("d",smoothD(part));
+    const p=part[part.length-1]; place(me,p[0],p[1]); la.setAttribute("x",p[0]+G.w+12); la.setAttribute("y",p[1]+5);
+    if(t<Math.max(rise[1],go[1])+80) anim=requestAnimationFrame(frame); else { anim=null; onDone&&onDone(); }
+  })();
+}
+
+/* ============================================================
+   C · the same moment in three visual languages
+   ============================================================ */
+function drawC(kind,i){
+  const fx=118, fy=70, you={height:[166,92], distance:[180,70], double:[166,70]}[kind], g=glassPath();
+  const glass=(x,y,sw)=>`<g transform="translate(${x} ${y})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="${sw}" stroke-linejoin="round"/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="#1a1a1a" stroke-width="${sw*.5}"/></g>`;
+  const tail=(x,y,two)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2))}" fill="none" stroke="#1a1a1a" stroke-width="1"/><path d="${smoothD(offset(p,2))}" fill="none" stroke="#1a1a1a" stroke-width="1"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1"/>`;};
+  let me=glass(you[0],you[1],1.6);
+  if(kind==="double") me=`<g transform="translate(${you[0]} ${you[1]})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="4.4" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="#f8f7f3" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="40 14 220 140" xmlns="${NS}"><text x="48" y="28" font-size="11" fill="#8a8780">${["①","②","③"][i]}</text>`+
+    glass(fx,fy,1.6)+tail(you[0],you[1],kind==="double")+me+
+    `<text x="${fx}" y="${fy-G.h-8}" font-size="10" fill="#8a8780" text-anchor="middle">${esc(TX.C_HIM)}</text>`+
+    `<text x="${you[0]}" y="${you[1]-G.h-8}" font-size="10" fill="#8a8780" text-anchor="middle">${esc(TX.C_ME)}</text></svg>`;
+}
+
+/* ============================================================
+   B · photos (only the ones that exist in the repo)
+   ============================================================ */
+async function loadPhotos(){
+  const ok=[];
+  await Promise.all(CONFIG.B_PHOTOS.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>{ok.push(src);r();};im.onerror=()=>r();im.src=src;})));
+  return CONFIG.B_PHOTOS.filter(s=>ok.includes(s));
+}
+
+/* ============================================================
+   one toast: drag your glass to theirs, then pick up to 3 words
+   ============================================================ */
+function wordLayout(){
+  const fixed=CONFIG.WORDS.filter(w=>!w.open);
+  return fixed.map((w,i)=>({id:state.layout[i],x:w.x,y:w.y})).concat(CONFIG.WORDS.filter(w=>w.open).map(w=>({...w})));
+}
+function runRound(sc,idx,words){ return new Promise(resolve=>{
+  words.forEach(w=>delete w._r);
+  setHead(TX.ROUND(idx+1,state.order.length), TX.ACT_Q, TX.ACT_HINT, "toast");
+  const svg=resetStage("svg","0 0 300 400");
+  setBar({top:"&nbsp;",buttons:[{label:TX.REDO,disabled:true},{label:TX.NEXT,primary:true,disabled:true}],hide:true});
   const scene=el("g",{id:"scene"},svg);
   const trail=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-opacity":.6,"stroke-linecap":"round"},scene);
   const trail2=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-opacity":.6,"stroke-linecap":"round"},scene);
-  // the other glass: starts on the table, rises after RAISE_AFTER ms (or as soon as you pick up yours)
   const his=glassShape(scene); let hisY=H.y+CONFIG.REST_DY; place(his,H.x,hisY);
-  const hisLab=el("text",{x:H.x,y:hisY+G.h+16,"text-anchor":"middle","font-size":10,fill:"#8a8780"},scene); hisLab.textContent=sc[LANG].glass;
-  const clink=el("g",{opacity:0},scene);
-  const mineWrap=el("g",{},scene);
+  const hisLab=txt(scene,H.x,hisY+G.h+16,sc[LANG].glass,{anchor:"middle"});
+  const clink=el("g",{opacity:0},scene), mineWrap=el("g",{},scene);
   let ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},mineWrap);
   const mine=glassShape(mineWrap,{class:"nudge"});
   const stopHint=()=>{ if(ring){ring.remove();ring=null;} mine.classList.remove("nudge"); };
-  const myLab=el("text",{"text-anchor":"middle","font-size":10,fill:"#8a8780"},scene); myLab.textContent=TX.MINE;
+  const myLab=txt(scene,0,0,TX.MINE,{anchor:"middle"});
   const wordsG=el("g",{},svg), wlines=el("g",{},svg); svg.insertBefore(wlines,wordsG);
   const anchor=el("circle",{r:3.5,fill:"#1a1a1a",opacity:0},svg);
-
   let pos={x:S.x,y:S.y}, phase="act", dragging=false, grab={dx:0,dy:0}, snapped=false, pts=[], contact=null;
   let lead=null, fingers=new Set(), hands=1, picked=[];
   const t0=performance.now(); let raisedAt=null, firstTouch=null;
@@ -373,7 +672,6 @@ function runRound(sc,idx,words,onNext){
       hisY=from+(H.y-from)*e; place(his,H.x,hisY); hisLab.setAttribute("y",hisY+G.h+16); if(k<1) requestAnimationFrame(step);})();
   }
   const raiseTimer=setTimeout(raise,CONFIG.RAISE_AFTER);
-
   function drawTrail(){ if(hands===2&&pts.length>1){trail.setAttribute("d",smoothD(offset(pts,-2.2)));trail2.setAttribute("d",smoothD(offset(pts,2.2)));} else {trail.setAttribute("d",smoothD(pts));trail2.setAttribute("d","");} }
   function drawMine(){place(mineWrap,pos.x,pos.y); myLab.setAttribute("x",pos.x); myLab.setAttribute("y",pos.y+G.h+16); myLab.style.opacity=(pos.x===S.x&&pos.y===S.y)?1:0; hisLab.style.opacity=snapped?0:1;}
   drawMine();
@@ -386,19 +684,20 @@ function runRound(sc,idx,words,onNext){
     [[-8,-10],[0,-13],[8,-10]].forEach(([dx,dy])=>el("line",{x1:cx+dx*.4,y1:cy+dy*.3,x2:cx+dx,y2:cy+dy,stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},clink));
     clink.setAttribute("opacity",1);
   }
-  const down=e=>{
+  svg.onpointerdown=e=>{
     const p=pt(e);
     if(phase==="act"){
       fingers.add(e.pointerId);
       if(dragging){ if(Math.hypot(p.x-pos.x,p.y-pos.y)<90){hands=2;drawTrail();} return; }
       if(!onGlass(p)){toast(TX.T_GRAB);return;}
       if(firstTouch===null){ firstTouch=performance.now(); if(raisedAt===null){ clearTimeout(raiseTimer); raise(); } }
-      stopHint(); dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y}; svg.setPointerCapture(e.pointerId);
+      stopHint(); dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y};
+      try{svg.setPointerCapture(e.pointerId);}catch(err){}
       if(fingers.size>1) hands=2;
       if(!pts.length) pts=[[Math.round(pos.x),Math.round(pos.y)]];
     } else if(phase==="name") tapWord(p);
   };
-  const move=e=>{
+  svg.onpointermove=e=>{
     if(!(dragging&&e.pointerId===lead)) return;
     const p=pt(e);
     let x=p.x+grab.dx, y=p.y+grab.dy;
@@ -413,7 +712,7 @@ function runRound(sc,idx,words,onNext){
     const l=pts[pts.length-1];
     if(Math.hypot(x-l[0],y-l[1])>3 && pts.length<200){pts.push([Math.round(x),Math.round(y)]);drawTrail();}
   };
-  const up=e=>{
+  svg.onpointerup=svg.onpointercancel=e=>{
     fingers.delete(e.pointerId);
     if(dragging&&e.pointerId===lead){
       dragging=false;
@@ -425,18 +724,23 @@ function runRound(sc,idx,words,onNext){
       } else toast(TX.T_REACH);
     }
   };
-  svg.onpointerdown=down; svg.onpointermove=move; svg.onpointerup=up; svg.onpointercancel=up;
-
+  let bar;
   function toNaming(){
-    phase="name"; scene.classList.add("blur"); $("vQ").textContent=TX.NAME_Q; $("vHint").textContent=TX.NAME_HINT;
+    phase="name"; scene.classList.add("blur"); $("q").textContent=TX.NAME_Q; $("hint").textContent=TX.NAME_HINT;
     words.forEach((w,i)=>{
-      const g=el("g",{class:"word fade","data-id":w.id,style:`animation-delay:${i*35}ms`},wordsG);
+      const g=el("g",{class:"word fade","data-id":w.id,style:`animation-delay:${i*30}ms`},wordsG);
       const fs=w.open?12:16, tw=textW(wordLab(w.id),fs)+16;
       w._r={x:w.x-tw/2,y:w.y-fs*0.9,w:tw,h:fs*1.6};
       el("rect",{x:w._r.x,y:w._r.y,width:w._r.w,height:w._r.h,rx:w._r.h/2,fill:"#f8f7f3",stroke:w.open?"#8a8780":"none","stroke-dasharray":w.open?"2 3":""},g);
-      const t=el("text",{x:w.x,y:w.y+fs*0.32,"text-anchor":"middle","font-size":fs,fill:w.open?"#8a8780":"#1a1a1a"},g); t.textContent=wordLab(w.id);
+      txt(g,w.x,w.y+fs*0.32,wordLab(w.id),{size:fs,fill:w.open?"#8a8780":"#1a1a1a",anchor:"middle"});
     });
-    $("bar").classList.add("on"); updateBar();
+    bar=setBar({top:`<span id="coll"></span>`, link:{label:TX.AGAIN,onClick:()=>{clearTimeout(raiseTimer);resolve({again:true});}},
+      buttons:[{label:TX.REDO,onClick:()=>{picked=[];redrawLines(false);wordsG.querySelectorAll(".word").forEach(n=>n.classList.remove("on"));updateBar();}},
+               {label:TX.NEXT,primary:true,disabled:true,onClick:()=>{
+                 bar.btn[1].disabled=true;
+                 const first=firstTouch!==null&&raisedAt!==null&&firstTouch<=raisedAt+1?"you":"other";
+                 resolve({contact,hands,first,lead_ms:Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER)),words:picked,path:pts});}}]});
+    updateBar();
     anchor.setAttribute("cx",pos.x); anchor.setAttribute("cy",pos.y-G.h); anchor.setAttribute("opacity",1);
   }
   function tapWord(p){
@@ -456,138 +760,240 @@ function runRound(sc,idx,words,onNext){
     }
   }
   function updateBar(){
-    $("collected").innerHTML=picked.length?TX.COLLECTED+" <b>"+picked.map(wordLab).join(" · ")+"</b>":"<span style='color:#8a8780'>"+TX.NONE+"</span>";
-    $("next").disabled=!picked.length;
+    const c=$("coll"); if(c) c.innerHTML=picked.length?esc(TX.COLLECTED)+" <b>"+picked.map(wordLab).map(esc).join(" · ")+"</b>":"<span style='color:#8a8780'>"+esc(TX.NONE)+"</span>";
+    if(bar) bar.btn[1].disabled=!picked.length;
   }
-  $("redo").onclick=()=>{picked=[];redrawLines(false);wordsG.querySelectorAll(".word").forEach(n=>n.classList.remove("on"));updateBar();};
-  $("next").onclick=async()=>{
-    $("next").disabled=true;
-    // who moved first: "you" = you picked up your glass before theirs rose by itself, "other" = you waited
-    const first=firstTouch!==null&&raisedAt!==null&&firstTouch<=raisedAt+1?"you":"other";
-    const lead_ms=Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER));
-    try{ await onNext({contact,hands,first,lead_ms,words:picked,path:pts}); }
-    catch(e){ $("next").disabled=false; toast(TX.T_CONN); }
-  };
-}
+});}
 
 /* ============================================================
-   RESULTS (for me): ?view=results   (&src=all / interview / online / test)
+   your table: place the five people (closeness ↔, hierarchy ↕)
+   precedent: Family System Test (Gehring) — distance = cohesion, height = hierarchy
    ============================================================ */
+const MAPF={x0:54,x1:288,y0:30,y1:304,meX:30}; MAPF.meY=(MAPF.y0+MAPF.y1)/2;
+function mapToData(x,y){ const F=MAPF;
+  return [+Math.max(0,Math.min(1,(x-F.x0)/(F.x1-F.x0))).toFixed(3), +Math.max(-1,Math.min(1,(F.meY-y)/(F.meY-F.y0))).toFixed(3)]; }
+function dataToMap(d,h){ const F=MAPF; return [F.x0+d*(F.x1-F.x0), F.meY-h*(F.meY-F.y0)]; }
+function mapBackground(svg,L){ // L: labels {me,up,down,close,far}
+  const F=MAPF, bg=el("g",{},svg);
+  for(let i=0;i<=7;i++) for(let j=0;j<=8;j++) el("circle",{cx:F.x0+i*(F.x1-F.x0)/7,cy:F.y0+j*(F.y1-F.y0)/8,r:.9,fill:"#cfcbc2"},bg);
+  el("line",{x1:F.meX,y1:F.y0-6,x2:F.meX,y2:F.y1+6,stroke:"#d9d6ce","stroke-width":1},bg);
+  el("line",{x1:F.meX,y1:F.meY,x2:F.x1+4,y2:F.meY,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"3 4"},bg);
+  txt(bg,F.meX+6,F.y0-8,"↑ "+L.up,{size:10}); txt(bg,F.meX+6,F.y1+14,"↓ "+L.down,{size:10});
+  txt(bg,F.x0,F.meY-6,L.close,{size:9}); txt(bg,F.x1+4,F.meY-6,L.far+" →",{size:9,anchor:"end"});
+  el("circle",{cx:F.meX,cy:F.meY,r:7,fill:"#1a1a1a"},svg);
+  txt(svg,F.meX,F.meY+21,L.me,{size:11,fill:"#1a1a1a",anchor:"middle"});
+}
+function runMap(){ return new Promise(resolve=>{
+  setHead(TX.PARTS.map, TX.MAP_Q, TX.MAP_HINT, "map");
+  const svg=resetStage("svg","0 0 300 400"), F=MAPF;
+  mapBackground(svg,{me:TX.MAP_ME,up:TX.MAP_UP,down:TX.MAP_DOWN,close:TX.MAP_CLOSE,far:TX.MAP_FAR});
+  const TRAY=326; el("rect",{x:0,y:TRAY,width:300,height:400-TRAY,fill:"#efede7"},svg);
+  txt(svg,150,TRAY+14,TX.MAP_DRAG,{size:9,anchor:"middle"});
+  const labs=state.order.map(id=>SC(id)[LANG].chip), ws=labs.map(l=>textW(l,12)+28), homes=[], rows=[[]];
+  ws.forEach((w,i)=>{ const r=rows[rows.length-1], used=r.reduce((a,j)=>a+ws[j]+8,0); if(used+w>284&&r.length) rows.push([i]); else r.push(i); });
+  rows.forEach((r,ri)=>{ const tot=r.reduce((a,j)=>a+ws[j],0)+8*(r.length-1); let x=150-tot/2;
+    r.forEach(j=>{ homes[j]=[x+ws[j]/2, TRAY+36+ri*28]; x+=ws[j]+8; }); });
+  const chips=state.order.map((id,i)=>{
+    const lab=labs[i], g=el("g",{style:"cursor:grab"},svg);
+    const w=ws[i];
+    const rect=el("rect",{x:-w/2,y:-12,width:w,height:24,rx:12,fill:"#f8f7f3",stroke:"#1a1a1a","stroke-width":1},g);
+    const dot=el("circle",{cx:-w/2+12,cy:0,r:4,fill:"#1a1a1a"},g);
+    const t=txt(g,-w/2+22,4.2,lab,{size:12,fill:"#1a1a1a"});
+    return {id,lab,g,w,rect,dot,t,home:homes[i],pos:null};
+  });
+  function render(c,x,y,dragOn){
+    if(c.pos||dragOn){ // placed: the dot marks the spot, the label sits beside it
+      const right=x<220; c.rect.setAttribute("x",right?-6:-c.w+6); c.dot.setAttribute("cx",0); c.dot.setAttribute("r",6);
+      c.t.setAttribute("x",right?16:-c.w+16); place(c.g,x,y); c.rect.setAttribute("stroke",dragOn?"#1a1a1a":"none"); c.rect.setAttribute("fill",dragOn?"#f8f7f3":"rgba(248,247,243,.85)");
+    } else {
+      c.rect.setAttribute("x",-c.w/2); c.rect.setAttribute("stroke","#1a1a1a"); c.rect.setAttribute("fill","#f8f7f3");
+      c.dot.setAttribute("cx",-c.w/2+12); c.dot.setAttribute("r",4); c.t.setAttribute("x",-c.w/2+22); place(c.g,c.home[0],c.home[1]);
+    }
+  }
+  chips.forEach(c=>render(c));
+  const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>{
+    if(chips.some(c=>!c.pos)){toast(TX.MAP_ALL);return;}
+    const out={}; chips.forEach(c=>out[c.id]=mapToData(c.pos[0],c.pos[1]));
+    resolve(out);
+  }}]});
+  const upd=()=>{bar.btn[0].disabled=chips.some(c=>!c.pos);};
+  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};}
+  function hit(p){ // last drawn wins; placed chips: dot + label area, tray chips: the pill
+    for(let i=chips.length-1;i>=0;i--){ const c=chips[i];
+      if(c.pos){ const [x,y]=c.pos, right=x<220, x0=right?x-10:x-c.w+2, x1=right?x+c.w-2:x+10;
+        if(p.x>=x0&&p.x<=x1&&Math.abs(p.y-y)<=15) return c; }
+      else if(Math.abs(p.x-c.home[0])<=c.w/2+4&&Math.abs(p.y-c.home[1])<=15) return c; }
+    return null; }
+  let drag=null;
+  svg.onpointerdown=e=>{ const p=pt(e), c=hit(p); if(!c) return; drag={c,id:e.pointerId}; try{svg.setPointerCapture(e.pointerId);}catch(err){}
+    svg.appendChild(c.g); render(c,p.x,p.y-18,true); };
+  svg.onpointermove=e=>{ if(!drag||e.pointerId!==drag.id) return; const p=pt(e); render(drag.c,p.x,p.y-18,true); };
+  svg.onpointerup=svg.onpointercancel=e=>{ if(!drag||e.pointerId!==drag.id) return; const p=pt(e), c=drag.c; drag=null;
+    const y=p.y-18;
+    if(y<TRAY-6){ c.pos=[Math.max(F.x0,Math.min(F.x1,p.x)),Math.max(F.y0,Math.min(F.y1,y))]; if(navigator.vibrate) navigator.vibrate(10); }
+    else c.pos=null;
+    render(c,c.pos?c.pos[0]:0,c.pos?c.pos[1]:0); upd(); };
+});}
+
+/* ============================================================
+   RESULTS (for me): ?view=results  ·  &src=all / interview / online / test  ·  &p=P1 or &uid=… for one person
+   ============================================================ */
+function parseRow(r){ if(r.data&&typeof r.data==="string"){try{r.data=JSON.parse(r.data);}catch(e){r.data=null;}} r.time=r.t||r.ts||r.time||""; return r; }
+function tms(r){ const t=Date.parse(r.time); return isNaN(t)?0:t; }
 async function initResults(){
   document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
-  document.documentElement.lang="en"; document.title="Four toasts · results";
-  $("vote").style.display="none"; const R=$("results"); R.style.display="block";
-  const want=P.get("src")||"interview,online";
+  document.documentElement.lang="en"; document.title="Five toasts · results";
+  $("app").style.display="none"; const R=$("results"); R.style.display="block";
   let rows=[], demo=!CONFIG.SCRIPT_URL;
   try{
-    if(demo) rows=JSON.parse(store("ctr_demo")||"[]");
+    if(demo) rows=lsGet("ctr_demo",[]);
     else rows=(await (await fetch(CONFIG.SCRIPT_URL+"?_="+Date.now())).json()).rows||[];
-  }catch(e){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">Can't reach the sheet.</div><div class="rsub">Check SCRIPT_URL.</div>`; return; }
-  if(want!=="all") rows=rows.filter(r=>want.split(",").includes(r.src));
-  const rounds=rows.filter(r=>r.kind==="round"), finals=rows.filter(r=>r.kind==="final");
-  const people=[...new Set(rounds.map(r=>r.uid))];
-  const bySrc=s=>new Set(rounds.filter(r=>r.src===s).map(r=>r.uid)).size;
-  const link=(s,l)=>`<a href="?view=results&src=${s}"${want===s?' style="text-decoration:none;color:var(--mute)"':""}>${l}</a>`;
-  const scOf=id=>CONFIG.SCENARIOS.find(s=>s.id===id);
-  const wl=id=>id+(CONFIG.KO_LABELS[id]?" "+CONFIG.KO_LABELS[id]:"");
+  }catch(e){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">Can't reach the sheet.</div><div class="rsub">Check the internet connection, then reload.</div>`; return; }
+  rows=rows.map(parseRow);
+  document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R") location.reload();});
+  const pCode=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,""), pUid=(P.get("uid")||"").replace(/[^a-f0-9]/g,"");
+  if(pCode||pUid) return personView(R, rows.filter(r=>pCode?r.code===pCode:r.uid===pUid), pCode||("online · "+pUid), demo);
 
-  let html=`<div class="kicker">Research · results${demo?" · demo mode (this browser only)":""}</div>
-    <div class="rq">Four toasts</div>
-    <div class="rsub">${people.length} people · ${rounds.length} toasts · interview ${bySrc("interview")} · online ${bySrc("online")}${want.includes("test")||want==="all"?" · test "+bySrc("test"):""}<br>
+  const want=P.get("src")||"interview,online";
+  let use=want==="all"?rows:rows.filter(r=>want.split(",").includes(r.src));
+  // one person = their latest session (a restarted interview doesn't count twice)
+  const last={}; use.forEach(r=>{ if(!r.code) return; const t=tms(r); if(!last[r.code]||t>last[r.code].t) last[r.code]={uid:r.uid,t}; });
+  use=use.filter(r=>!r.code||last[r.code].uid===r.uid);
+  const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final");
+  const As=use.filter(r=>r.kind==="a"&&r.data), Cs=use.filter(r=>r.kind==="c"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data);
+  const people=[...new Set(use.map(r=>r.uid))];
+  const codes=[...new Set(use.filter(r=>r.code).map(r=>r.code))].sort();
+  const onl=[...new Set(use.filter(r=>!r.code).map(r=>r.uid))];
+  const link=(s,l)=>`<a href="?view=results&src=${s}"${want===s?' style="text-decoration:none;color:var(--mute)"':""}>${l}</a>`;
+  const nP=n=>n+(n===1?" person":" people");
+
+  let h=`<div class="kicker">Research · results${demo?" · demo mode (this browser only)":""}</div><div class="rq">Five toasts</div>
+    <div class="rsub">${nP(people.length)} · ${rounds.length} toasts · ${maps.length} table maps<br>
     Show: ${link("interview,online","interview + online")} · ${link("interview","interview")} · ${link("online","online")} · ${link("all","all incl. tests")} · press R to reload</div>
+    <h2>People</h2><div class="people">${codes.map(c=>`<a href="?view=results&p=${c}">${c}</a>`).join("")||"No interviews yet."}
+    ${onl.length?`<br><span style="color:var(--mute)">Online: </span>${onl.map((u,i)=>`<a href="?view=results&uid=${u}">#${i+1}</a>`).join("")}`:""}</div>
     <h2>Each relationship · every line is one glass</h2><div class="panels">`;
   CONFIG.RESULT_ORDER.forEach(id=>{
-    const rs=rounds.filter(r=>r.scenario===id), n=rs.length;
-    const hc={lower:0,level:0,higher:0}; rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
+    const rs=rounds.filter(r=>r.scenario===id), n=rs.length, hc={lower:0,level:0,higher:0};
+    rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
     const two=rs.filter(r=>+r.hands===2).length, first=rs.filter(r=>r.first==="you").length;
     const wc={}; rs.forEach(r=>(r.words||[]).forEach(w=>wc[w]=(wc[w]||0)+1));
-    const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([w,c])=>`${wl(w)} ${c}`).join(" · ")||"–";
-    html+=`<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg>
-      <div class="t">${esc(scOf(id).en.short)}</div>
+    const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([w,c])=>`${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")} ${c}`).join(" · ")||"–";
+    h+=`<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t">${esc(SC(id).en.short)}</div>
       <div class="s">n = <b>${n}</b><br>lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands <b>${two}</b>/${n} · picked up first <b>${first}</b>/${n}<br>${top}</div></div>`;
   });
-  html+=`</div><h2>Each person across the four · down = lower glass</h2><svg id="slope" viewBox="0 0 900 330"></svg>`;
-  html+=`<h2>Last question · “Was your toast different with the four people? Why?”</h2><div class="notes">`+
-    (finals.filter(f=>f.note).map(f=>`<div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""}${f.code?" · "+esc(f.code):""} · ${esc(f.src)}</div></div>`).join("")||`<div class="who">No answers yet.</div>`)+`</div>`;
-  R.innerHTML=html;
-
-  // traces per relationship
-  R.querySelectorAll("svg[data-sc]").forEach(svg=>{
-    const rs=rounds.filter(r=>r.scenario===svg.dataset.sc);
-    el("line",{x1:40,y1:H.y-G.h,x2:270,y2:H.y-G.h,stroke:"#d9d6ce","stroke-width":.8,"stroke-dasharray":"3 4"},svg);
-    rs.forEach(r=>{
-      if(!(r.path&&r.path.length>1)) return;
-      const ps=+r.hands===2?[offset(r.path,-1.8),offset(r.path,1.8)]:[r.path];
-      ps.forEach(q=>el("path",{d:smoothD(q),fill:"none",stroke:"#1a1a1a","stroke-width":.8,"stroke-opacity":.45,"stroke-linecap":"round"},svg));
-      const e=r.path[r.path.length-1]; place(glassShape(svg,{"stroke-width":.7,stroke:"#8a8780"}),e[0],H.y+(+r.contact||0));
-    });
-    place(glassShape(svg,{"stroke-width":2}),H.x,H.y);
+  h+=`</div><h2>Each person across the five · down = lower glass</h2><svg id="slope" class="wide" viewBox="0 0 1000 330"></svg>`;
+  h+=`<h2>Table maps · up = above me · right = more distant</h2><div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 300 330"></svg>
+    <div class="legend">${CONFIG.RESULT_ORDER.map(id=>`<i style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}`).join("")}<br>small dots = one person · big dot = average</div></div>`;
+  h+=`<h2>Test A · who is older? (A = the moving glass)</h2>`+tableA(As);
+  h+=`<h2>Test C · which drawing feels closest?</h2>`+tableC(Cs);
+  h+=`<h2>Test B · photos in order</h2>`+tableB(Bs);
+  h+=`<h2>Last question (online) · “Was your toast different with the five people? Why?”</h2><div class="notes">`+
+    (finals.filter(f=>f.note).map(f=>`<div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""} · ${esc(f.src)}</div></div>`).join("")||`<div class="who">No answers yet.</div>`)+`</div>`;
+  R.innerHTML=h;
+  R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc)));
+  drawSlope($("slope"),rounds);
+  drawMaps($("mapAll"),maps,true);
+}
+function drawTraces(svg,rs,color){
+  el("line",{x1:40,y1:H.y-G.h,x2:270,y2:H.y-G.h,stroke:"#d9d6ce","stroke-width":.8,"stroke-dasharray":"3 4"},svg);
+  rs.forEach(r=>{
+    if(!(r.path&&r.path.length>1)) return;
+    const ps=+r.hands===2?[offset(r.path,-1.8),offset(r.path,1.8)]:[r.path];
+    ps.forEach(q=>el("path",{d:smoothD(q),fill:"none",stroke:color||"#1a1a1a","stroke-width":.8,"stroke-opacity":color?.9:.45,"stroke-linecap":"round"},svg));
+    const e=r.path[r.path.length-1]; place(glassShape(svg,{"stroke-width":.7,stroke:"#8a8780"}),e[0],H.y+(+r.contact||0));
   });
-
-  // slope: one line per person, x = relationship, y = glass height at contact
-  const sv=$("slope"), xs=CONFIG.RESULT_ORDER.map((_,i)=>120+i*220), y0=170, k=2.4;
-  el("line",{x1:60,y1:y0,x2:840,y2:y0,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"4 5"},sv);
-  const z=el("text",{x:840,y:y0-6,"font-size":11,fill:"#8a8780","text-anchor":"end"},sv); z.textContent="same height as theirs";
-  CONFIG.RESULT_ORDER.forEach((id,i)=>{const t=el("text",{x:xs[i],y:22,"text-anchor":"middle","font-size":14,fill:"#1a1a1a"},sv);t.textContent=scOf(id).en.short;
-    el("line",{x1:xs[i],y1:34,x2:xs[i],y2:320,stroke:"#ece9e2","stroke-width":1},sv);});
-  people.forEach(u=>{
+  place(glassShape(svg,{"stroke-width":2}),H.x,H.y);
+}
+function drawSlope(sv,rounds){
+  const xs=CONFIG.RESULT_ORDER.map((_,i)=>190+i*180), y0=170, k=2.4;
+  el("line",{x1:14,y1:y0,x2:990,y2:y0,stroke:"#d9d6ce","stroke-width":1,"stroke-dasharray":"4 5"},sv);
+  txt(sv,14,y0-6,"same height as theirs",{size:11});
+  CONFIG.RESULT_ORDER.forEach((id,i)=>{txt(sv,xs[i],22,SC(id).en.short,{size:14,fill:"#1a1a1a",anchor:"middle"});el("line",{x1:xs[i],y1:34,x2:xs[i],y2:320,stroke:"#ece9e2","stroke-width":1},sv);});
+  [...new Set(rounds.map(r=>r.uid))].forEach(u=>{
     const pts=CONFIG.RESULT_ORDER.map((id,i)=>{const r=rounds.find(r=>r.uid===u&&r.scenario===id);return r?{x:xs[i],y:y0+Math.max(-60,Math.min(60,+r.contact||0))*k,two:+r.hands===2}:null;}).filter(Boolean);
     if(pts.length>1) el("path",{d:pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:"#1a1a1a","stroke-width":1,"stroke-opacity":.45},sv);
     pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:4,fill:p.two?"#1a1a1a":"#f8f7f3",stroke:"#1a1a1a","stroke-width":1},sv));
   });
-  const lg=el("text",{x:840,y:318,"text-anchor":"end","font-size":11,fill:"#8a8780"},sv); lg.textContent="● two hands   ○ one hand";
-  document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R") location.reload();});
+  txt(sv,990,318,"● two hands   ○ one hand",{size:11,anchor:"end"});
+}
+function drawMaps(svg,maps,avg){
+  mapBackground(svg,{me:"me",up:"above me",down:"below me",close:"close",far:"distant"});
+  const sum={};
+  maps.forEach(m=>CONFIG.RESULT_ORDER.forEach(id=>{ const v=m.data[id]; if(!v) return; const [x,y]=dataToMap(v[0],v[1]);
+    el("circle",{cx:x,cy:y,r:avg?3.2:6,fill:CONFIG.COLORS[id],"fill-opacity":avg?.55:1},svg);
+    if(!avg) txt(svg,x+(x<220?10:-10),y+4,SC(id).en.short,{size:10,fill:"#1a1a1a",anchor:x<220?"start":"end"});
+    (sum[id]=sum[id]||[]).push(v); }));
+  if(avg) Object.entries(sum).forEach(([id,vs])=>{ const d=vs.reduce((a,v)=>a+v[0],0)/vs.length, hh=vs.reduce((a,v)=>a+v[1],0)/vs.length, [x,y]=dataToMap(d,hh);
+    el("circle",{cx:x,cy:y,r:7.5,fill:CONFIG.COLORS[id],stroke:"#f8f7f3","stroke-width":1.5},svg);
+    txt(svg,x+(x<220?11:-11),y+4,SC(id).en.short,{size:10,fill:"#1a1a1a",anchor:x<220?"start":"end"}); });
+}
+function tableA(As){
+  if(!As.length) return `<div class="who">No answers yet.</div>`;
+  const cnt=id=>{const c={A:0,B:0,same:0,unsure:0};As.forEach(a=>{const v=a.data.answers&&a.data.answers[id];if(v in c)c[v]++;});return c;};
+  return `<table class="rt"><tr><th>Trace</th><th>What changes</th><th>A older</th><th>B older</th><th>Same age</th><th>Can't tell</th></tr>`+
+    CONFIG.TRACES.map(t=>{const c=cnt(t.id);return `<tr><td>${t.id}</td><td>${esc(t.desc)}</td><td>${c.A}</td><td>${c.B}</td><td>${c.same}</td><td>${c.unsure}</td></tr>`;}).join("")+`</table>`;
+}
+function tableC(Cs){
+  if(!Cs.length) return `<div class="who">No answers yet.</div>`;
+  const c={}; Cs.forEach(x=>c[x.data.choice]=(c[x.data.choice]||0)+1);
+  return `<table class="rt"><tr><th>Drawing</th><th>Chosen</th></tr>`+Object.entries(CONFIG.C_KINDS).concat([["none","None of them"]]).map(([k,l])=>`<tr><td>${esc(l)}</td><td>${c[k]||0}</td></tr>`).join("")+`</table>`;
+}
+function tableB(Bs){
+  if(!Bs.length) return `<div class="who">No answers yet. (Test B starts automatically once photos/b1.jpg … b6.jpg are in the repo.)</div>`;
+  const ids=[...new Set(Bs.flatMap(b=>b.data.order||[]))].sort();
+  const avg=id=>{const r=Bs.map(b=>(b.data.order||[]).indexOf(id)).filter(i=>i>=0);return r.length?(r.reduce((a,i)=>a+i+1,0)/r.length).toFixed(1):"–";};
+  const too=id=>Bs.filter(b=>b.data.too_much===id).length;
+  return `<table class="rt"><tr><th>Photo</th><th>Average rank (1 = most respectful)</th><th>“Too much” starts here</th></tr>`+
+    ids.map(id=>`<tr><td>${esc(id)}</td><td>${avg(id)}</td><td>${too(id)}</td></tr>`).join("")+
+    `<tr><td>none</td><td></td><td>${Bs.filter(b=>b.data.too_much==="none").length}</td></tr></table>`;
+}
+function personView(R,rows,label,demo){
+  if(!rows.length){ R.innerHTML=`<div class="kicker">Research · results</div><div class="rq">${esc(label)}</div><div class="rsub">No answers saved yet. <a href="?view=results">All results</a></div>`; return; }
+  const uids=[...new Set(rows.map(r=>r.uid))].sort((a,b)=>Math.max(...rows.filter(r=>r.uid===b).map(tms))-Math.max(...rows.filter(r=>r.uid===a).map(tms)));
+  let h=`<div class="kicker">Research · results · one person${demo?" · demo mode":""}</div><div class="rq">${esc(label)}</div>
+    <div class="rsub">${uids.length>1?`${uids.length} sessions on record, newest first. `:""}<a href="?view=results">← all results</a> · press R to reload</div>`;
+  uids.forEach((u,si)=>{
+    const rs=rows.filter(r=>r.uid===u), rounds=rs.filter(r=>r.kind==="round"), m=rs.find(r=>r.kind==="map"&&r.data);
+    const a=rs.find(r=>r.kind==="a"&&r.data), c=rs.find(r=>r.kind==="c"&&r.data), b=rs.find(r=>r.kind==="b"&&r.data), f=rs.find(r=>r.kind==="final");
+    const when=new Date(Math.max(...rs.map(tms))||Date.now());
+    h+=`<h2>Session ${uids.length-si} · ${esc(rs[0].src)} · ${when.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</h2><div class="panels">`;
+    CONFIG.RESULT_ORDER.forEach(id=>{
+      const r=rounds.filter(x=>x.scenario===id).pop();
+      h+=`<div class="panel"><svg viewBox="40 60 230 300" data-u="${u}" data-sc="${id}"></svg><div class="t">${esc(SC(id).en.short)}</div><div class="s">`+
+        (r?`glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact}) · <b>${+r.hands===2?"two hands":"one hand"}</b><br>${r.first==="you"?"picked up first":"waited"} · toast ${r.round} of 5${r.data&&r.data.redos?` · redone ${r.data.redos}×`:""}<br>${(r.words||[]).map(w=>esc(w)+" "+esc(CONFIG.KO_LABELS[w]||"")).join(" · ")}`:"not done")+`</div></div>`;
+    });
+    h+=`</div>`;
+    if(m) h+=`<h2>Their table</h2><div class="mapwrap"><svg class="wide" viewBox="0 0 300 330" data-map="${u}"></svg></div>`;
+    if(a) h+=`<h2>Test A · who is older?</h2><table class="rt"><tr><th>Trace</th><th>What changes</th><th>Answer</th><th>Replays</th></tr>`+
+      (a.data.order||[]).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id)||{desc:""};const v=a.data.answers[id];return `<tr><td>${esc(id)}</td><td>${esc(t.desc)}</td><td>${esc({A:"A older",B:"B older",same:"same age",unsure:"can't tell"}[v]||v||"–")}</td><td>${(a.data.replays||{})[id]||0}</td></tr>`;}).join("")+`</table>`;
+    if(c) h+=`<h2>Test C</h2><div class="rsub" style="color:var(--ink)">${esc(c.data.choice==="none"?"None of them":CONFIG.C_KINDS[c.data.choice]||c.data.choice)}</div>`;
+    if(b) h+=`<h2>Test B</h2><div class="rsub" style="color:var(--ink)">Order: ${(b.data.order||[]).map(esc).join(" → ")}<br>Too much from: ${esc(b.data.too_much||"–")}</div>`;
+    if(f&&(f.note||f.who)) h+=`<h2>Last question</h2><div class="notes"><div><span class="or">“${esc(f.note)}”</span>${f.note_en?`<br>“${esc(f.note_en)}”`:""}<div class="who">${esc(f.who||"")}${f.who_en?" · "+esc(f.who_en):""}</div></div></div>`;
+  });
+  R.innerHTML=h;
+  R.querySelectorAll("svg[data-u]").forEach(svg=>drawTraces(svg,rows.filter(r=>r.uid===svg.dataset.u&&r.kind==="round"&&r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc]));
+  R.querySelectorAll("svg[data-map]").forEach(svg=>{const m=rows.find(r=>r.uid===svg.dataset.map&&r.kind==="map"&&r.data); drawMaps(svg,[m],false);});
 }
 
 /* ============================================================
-   TEST A: ?mode=trace — constructed traces (not data), one per screen
-   tap / → = next · ← = back · R = replay
+   SHARE (for me): ?view=share — a QR code people can scan to take part
    ============================================================ */
-function initTrace(){
-  document.documentElement.lang="en"; document.title="Test A";
-  $("vote").style.display="none"; $("trace").style.display="block";
-  const svg=$("tfield"); let i=0, raf=null;
-  const REST=H.y+CONFIG.REST_DY, START=[S.x,S.y];
-  function pathFor(c){ // a calm, hand-like curve from the start to the contact point
-    const end=[H.x+TOUCH,H.y+c.contact], pts=[];
-    for(let t=0;t<=1.0001;t+=1/40){
-      const x=START[0]+(end[0]-START[0])*t+Math.sin(t*Math.PI)*22, y=START[1]+(end[1]-START[1])*(1-Math.pow(1-t,1.6));
-      pts.push([+x.toFixed(1),+y.toFixed(1)]);
-    }
-    pts[pts.length-1]=end; return pts;
-  }
-  function play(){
-    cancelAnimationFrame(raf); svg.innerHTML="";
-    const c=CONFIG.TRACES[i]; $("tLab").textContent=c.id+" · constructed";
-    const other=glassShape(svg,{"stroke-width":1.6}); place(other,H.x,REST);
-    const lines=[el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg)];
-    if(c.hands===2) lines.push(el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.2,"stroke-linecap":"round"},svg));
-    const me=glassShape(svg,{"stroke-width":1.6}); place(me,START[0],START[1]);
-    const full=pathFor(c), t0=performance.now(), rise=[0,550], go=c.waits?[1500,3300]:[0,1800];
-    (function frame(){
-      const t=performance.now()-t0;
-      const kr=Math.min(1,Math.max(0,(t-rise[0])/(rise[1]-rise[0]))), er=1-Math.pow(1-kr,3);
-      place(other,H.x,REST+(H.y-REST)*er);
-      const km=Math.min(1,Math.max(0,(t-go[0])/(go[1]-go[0]))), em=km<.5?2*km*km:1-Math.pow(-2*km+2,2)/2;
-      const n=Math.max(1,Math.round(em*(full.length-1))), part=full.slice(0,n+1);
-      if(c.hands===2&&part.length>1){lines[0].setAttribute("d",smoothD(offset(part,-2.2)));lines[1].setAttribute("d",smoothD(offset(part,2.2)));}
-      else lines[0].setAttribute("d",smoothD(part));
-      const p=part[part.length-1]; place(me,p[0],p[1]);
-      if(t<Math.max(rise[1],go[1])+50) raf=requestAnimationFrame(frame);
-    })();
-  }
-  const next=()=>{i=(i+1)%CONFIG.TRACES.length;play();}, prev=()=>{i=(i-1+CONFIG.TRACES.length)%CONFIG.TRACES.length;play();};
-  $("trace").addEventListener("click",next);
-  document.addEventListener("keydown",e=>{
-    if(["ArrowRight"," ","Enter","PageDown"].includes(e.key)){e.preventDefault();next();}
-    if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev();}
-    if(e.key==="r"||e.key==="R") play();
-  });
-  play();
+function initShare(){
+  document.body.style.overflow="auto"; document.body.style.touchAction="auto";
+  $("app").style.display="none"; const S2=$("share"); S2.style.display="block";
+  const en=LANG==="en", q=QR[en?"en":"ko"], url=CONFIG.BASE+(en?"?lang=en":"");
+  document.documentElement.lang=en?"en":"ko"; document.title=en?"Five toasts · take part":"다섯 번의 건배 · 참여하기";
+  let d=""; for(let r=0;r<q.n;r++) for(let c=0;c<q.n;c++) if(q.m[r*q.n+c]==="1") d+=`M${c} ${r}h1v1h-1z`;
+  S2.innerHTML=`<div class="kicker">${en?"Bachelor research · HSLU":"졸업 연구 · HSLU"}</div><div class="rq">${en?"Five toasts":"다섯 번의 건배"}</div>
+    <svg class="qr" viewBox="-2 -2 ${q.n+4} ${q.n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${q.n+4}" height="${q.n+4}" fill="#fff"/><path d="${d}" fill="#1a1a1a"/></svg>
+    <div>${en?"Scan with your phone camera to take part (about 4 minutes).":"휴대폰 카메라로 스캔해서 참여해 주세요 (약 4분)."}</div>
+    <div class="u">${esc(url)}</div>
+    <div class="tabs"><a href="?view=share">한국어</a> · <a href="?view=share&lang=en">English</a></div>`;
 }
 
 if(P.get("view")==="results") initResults();
-else if(P.get("mode")==="trace") initTrace();
+else if(P.get("view")==="share") initShare();
 else initStudy();
 </script>
 </body>
