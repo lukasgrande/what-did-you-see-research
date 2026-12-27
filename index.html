@@ -7,13 +7,14 @@
 <title>다섯 번의 건배</title>
 <style>
 /* ============================================================
-   Cultural Translation — research app v3
+   Cultural Translation — research app v4
    Separate from the Pitch 1 opener (own repo, own Google Sheet).
 
    Start page:         index.html                 (type a code, start a test run, open the results)
-   Interview:          index.html?p=P1            (step by step → traces → drawings → photos → five toasts → table map → fix my toast → last question)
+   Interview:          index.html?p=P1            (who's older → traces → five toasts → table map → photos → word path → last question)
+   Design mode:        index.html?design=1        (the word path alone, with sliders; nothing is saved)
    Test run:           index.html?p=P0&lang=en&test=1   (saved as a test; every run counts on its own)
-   Results:            index.html?view=results    (Korean participants)  ·  &src=test (tests)
+   Results:            index.html?view=results    (Korean participants) ,  &src=test (tests)
    One person:         index.html?view=results&p=P1
    Photos for test B:  upload b1.jpg … b6.jpg into the folder photos/; until there are 3, placeholders are shown
                        (the interview start screen and the results page say how many photos it found)
@@ -58,11 +59,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 .opt{font-size:16px;padding:12px 10px;border:1px solid var(--line);background:transparent;border-radius:0;min-height:50px;cursor:pointer;color:var(--ink)}
 .opt.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .opt:disabled{opacity:.3;cursor:default}
-/* test C and B fill the space between the question and the button, so nothing hides below the fold */
-.cpanels{display:flex;flex-direction:column;gap:8px;padding-top:4px;height:calc(100% - 46px);min-height:290px}
-.cpanel{flex:1 1 0;min-height:88px;border:1px solid var(--line);background:transparent;padding:4px;display:flex;cursor:pointer;border-radius:0}
-.cpanel.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.cpanel svg{display:block;width:100%;height:100%}
+/* test B fills the space between the question and the button, so nothing hides below the fold */
 .photos{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(86px,1fr);gap:8px;padding-top:4px;height:100%;min-height:280px}
 .photos.withlink{height:calc(100% - 46px)}
 .ph{position:relative;border:1px solid var(--line);padding:0;background:var(--soft);overflow:hidden;cursor:pointer;border-radius:0}
@@ -97,12 +94,36 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 @keyframes draw{to{stroke-dashoffset:0}}
 .fade{opacity:0;animation:fade .5s ease forwards}
 @keyframes fade{to{opacity:1}}
-/* fix my toast: the pens */
-.pens{display:flex;gap:8px;padding:8px 0 4px}
-.pen{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1.15;text-align:left;min-height:46px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:0;cursor:pointer;padding:6px 6px}
-.pen svg{width:28px;height:14px;flex:0 0 auto}
-.pen.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.pen.free{color:#77736b}
+/* word path: a full-screen typographic page */
+#sea{display:none;position:fixed;inset:0;background:var(--bg);z-index:6;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#sea.on{display:block}
+#seaWords{position:absolute;inset:0;pointer-events:none}
+#seaWords .w{position:absolute;left:0;top:0;white-space:nowrap;line-height:1;transform-origin:50% 50%;will-change:transform;
+  font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;transition:color .2s,opacity .6s}
+#seaWords.pick{pointer-events:auto}
+#seaWords.pick .w{cursor:pointer}
+#seaWords .w.on{color:var(--ink)!important;font-weight:800!important}
+#seaWords .w.gone{opacity:.07}
+#seaSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#seaHint{position:absolute;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));font-size:15px;line-height:1.35;color:var(--ink);background:rgba(248,247,243,.92);padding:9px 11px;transition:opacity .5s;pointer-events:none;z-index:2}
+#seaBar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:rgba(248,247,243,.94);border-top:1px solid var(--line);display:none;z-index:2}
+#seaBar.on{display:block}
+#seaBar .row{display:flex;align-items:center;gap:12px}
+#seaBar .cnt{flex:1;font-size:14px;line-height:1.35}
+#seaBar .b{flex:0 0 auto;padding:12px 22px}
+#seaCue{position:absolute;left:12px;bottom:max(8px,env(safe-area-inset-bottom));font-size:11px;color:#77736b;background:rgba(248,247,243,.92);padding:3px 6px;pointer-events:none;z-index:1}
+#seaCue:empty{display:none}
+.dpt{position:absolute;right:10px;top:max(58px,calc(env(safe-area-inset-top) + 50px));z-index:4;font-size:13px;padding:8px 12px;border:1px solid var(--ink);background:var(--bg);cursor:pointer}
+.dp{display:none;position:absolute;right:10px;top:max(98px,calc(env(safe-area-inset-top) + 90px));width:min(310px,88vw);max-height:68vh;overflow:auto;background:rgba(255,255,255,.97);border:1px solid var(--ink);padding:8px 12px 12px;font-size:12px;z-index:4;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.dp.on{display:block}
+.dp label{display:block;margin-top:7px}
+.dp label span{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
+.dp label b{color:var(--ink);font-weight:500}
+.dp input[type=range]{width:100%;margin-top:2px}
+.dph{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:12px;color:var(--ink)}
+.dpb{display:flex;gap:8px;margin-top:10px} .dpb .b{min-height:38px;padding:8px;font-size:13px}
+.dp textarea{width:100%;margin-top:8px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);padding:6px;-webkit-user-select:text;user-select:text}
+.dpn{color:var(--mute);margin-top:6px;line-height:1.4}
 
 /* ---------- results + start page (for me) ---------- */
 #results,#launch{display:none;padding:34px 5vw 90px;max-width:1280px;margin:0 auto}
@@ -152,11 +173,6 @@ section.rs{margin-top:66px}
 .bar span{display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden}
 .k1{background:#1a1a1a;color:#fff} .k2{background:#8a8780;color:#fff} .k3{background:#d9d6ce} .k4{background:repeating-linear-gradient(45deg,#fff 0 4px,#e9e5dc 4px 8px)}
 .ans{font-size:14px} .ans b{font-weight:500}
-.cres{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:22px}
-.cr .cthumb{border:1px solid var(--line);background:#fff;padding:6px}
-.cr.on .cthumb{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.cr svg{display:block;width:100%;height:auto}
-.cr .t{font-size:14px;margin-top:8px} .cr .cnt{font-size:24px;margin-top:2px} .cr .cnt span{font-size:13px;color:var(--mute)}
 .bgroup+.bgroup{margin-top:26px}
 .bh{font-size:14px;margin-bottom:10px}
 .bres{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;max-width:1100px}
@@ -166,20 +182,23 @@ section.rs{margin-top:66px}
 .br .rk{position:absolute;left:6px;top:6px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 7px}
 .br.too img{outline:3px solid var(--or);outline-offset:-3px}
 .br div.s{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5} .br b{color:var(--ink);font-weight:500}
-.lad{display:grid;grid-template-columns:repeat(4,minmax(0,230px));gap:22px}
-@media (max-width:760px){.lad{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lc .lthumb{border:1px solid var(--line);background:#fff;padding:4px}
-.lc svg{display:block;width:100%;height:auto}
-.lc .t{font-size:14px;margin:8px 0 6px} .lc .t span{color:var(--mute)}
-.lc .bar{min-width:0}
-.lc .ans{margin-top:2px}
-.fixwrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:34px;align-items:start;max-width:1100px}
-@media (max-width:800px){.fixwrap{grid-template-columns:1fr}}
-.fixwrap svg,.fc svg{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
-.stat{font-size:15px;line-height:1.9}
-.stat b{font-weight:500}
-.fixg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1100px;margin-top:30px}
-.fc .s{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5} .fc .s b{color:var(--ink);font-weight:500}
+.rsub{font-size:17px;font-weight:500;margin:38px 0 0 28px}
+.agep{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:24px}
+@media (max-width:760px){.agep{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ag svg{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.ag .t{font-size:15px;font-weight:500;margin-top:10px} .ag .t span{color:var(--mute);font-weight:400}
+.ag .s{font-size:13px;color:var(--mute);line-height:1.7;margin-top:4px} .ag .s b{color:var(--ink);font-weight:500}
+.wpwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:34px;align-items:start;max-width:1100px}
+@media (max-width:800px){.wpwrap{grid-template-columns:1fr}}
+.wpsvg svg,.wc svg{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.stat{font-size:15px;line-height:1.9} .stat b{font-weight:500}
+.wchain{font-size:18px;line-height:1.5;margin-bottom:10px}
+.wfreq{margin-top:16px;max-width:560px}
+.wf{display:grid;grid-template-columns:110px 150px 1fr 28px auto;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.wf .en{color:var(--mute);font-size:13px} .wf b{font-weight:500;text-align:right} .wf .fst{font-size:12px;color:var(--mute)}
+.wb{height:10px;background:var(--soft)} .wb i{display:block;height:100%;background:var(--ink)}
+.wpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1100px;margin-top:30px}
+.wc .s{font-size:13px;line-height:1.5;margin-top:6px} .wc .s b{font-weight:500}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .ncard{background:#fff;border:1px solid var(--line);padding:16px 18px}
 .ncard .q2{font-size:16px;line-height:1.45}
@@ -214,6 +233,8 @@ section.rs{margin-top:66px}
   <div id="cue"></div>
 </main>
 <div class="screen" id="screen"><div class="in" id="screenIn"></div></div>
+<div id="sea"><div id="seaWords"></div><svg id="seaSvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="seaHint"></div>
+  <div id="seaBar"><div class="row"><span class="cnt" id="seaCnt"></span><button class="link" id="seaNone"></button><button class="b primary" id="seaDone"></button></div></div><div id="seaCue"></div></div>
 <div id="toast"></div>
 <div id="net"></div>
 
@@ -274,8 +295,37 @@ const CONFIG = {
     {id:"A2", contact:22,  hands:1, waits:false, desc:"A lower, under B's rim"},
     {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher, above B's rim"}
   ],
-  // test C: the same moment drawn three ways. The glasses always touch.
-  C_KINDS: {height:"Lower glass, one hand", double:"Two hands, same height", both:"Lower glass and two hands"},
+  // 1, who's older? Three rounds, only the age is named (order shuffled per person)
+  AGE: ["older","same","younger"],
+
+  // 6, word path: rule words (what you are told) → toast with the partner's father → interpretation words (what it means to you)
+  // [id, Korean, English]. The ids stay fixed for the data. CHECK all Korean words with my girlfriend.
+  WORDPATH: {
+    RULE: [["two_hands","두 손으로","with both hands"],["politely","공손하게","politely"],["etiquette","예절","etiquette"],["turn_away","고개 돌리기","turning away"],
+      ["glass_low","잔은 낮게","glass lower"],["pour_first","먼저 따르기","pour first"],["elders","웃어른","elders"],["honorifics","존댓말","polite speech"],
+      ["courteous","정중하게","courteously"],["formality","격식","formality"],["order","순서","order"],["wait","기다리기","waiting"],
+      ["humility","겸손","humility"],["greeting","인사","greeting"],["elders_first","어른 먼저","elders first"],["receive","받다","to receive"],
+      ["pour","따르다","to pour"],["cheers","짠","cheers"],["one_glass","한 잔","one glass"],["soju","소주","soju"],
+      ["reverence","공경","reverence"],["manners","매너","manners"],["seat","상석","seat of honour"],["first_glass","첫 잔","the first glass"],
+      ["fill","잔 채우기","filling the glass"],["wrist","손목 받치기","supporting the wrist"],["bow","허리 숙이기","bowing"],["eyes","눈 맞추기","eye contact"],
+      ["bottoms_up","원샷","bottoms up"],["age","나이","age"],["rank","서열","rank"],["senior","선배","senior"],
+      ["junior","후배","junior"],["above_below","위아래","above and below"],["face","체면","face"],["thank_you","감사합니다","thank you"],
+      ["please_drink","드세요","please drink"],["please_take","받으세요","please take it"],["to_us","위하여","to us"],["health","건강하세요","stay healthy"],
+      ["address","호칭","forms of address"],["empty_glass","빈 잔","empty glass"],["posture","바른 자세","proper posture"],["rules","규칙","rules"],
+      ["custom","관습","custom"],["no_self_pour","자작 금지","never pour your own"],["label","라벨 가리기","covering the label"],["no_topping","첨잔 금지","no topping up"]],
+    MEANING: [["respect","존중","respect"],["gratitude","고마움","gratitude"],["burden","부담","burden"],["tension","긴장","tension"],
+      ["comfort","편안함","comfort"],["warmth","따뜻함","warmth"],["awkward","어색함","awkwardness"],["sincerity","진심","sincerity"],
+      ["jeong","정","jeong (affection)"],["closeness","친밀감","closeness"],["distance","거리감","distance"],["duty","의무","duty"],
+      ["habit","습관","habit"],["formality","형식","a formality"],["caution","조심스러움","caution"],["tested","시험받는 느낌","being tested"],
+      ["welcome","환영","welcome"],["acceptance","인정받고 싶음","wanting to be accepted"],["belonging","소속감","belonging"],["family","가족","family"],
+      ["trust","신뢰","trust"],["pressure","압박","pressure"],["joy","즐거움","joy"],["worry","걱정","worry"],
+      ["admiration","존경","admiration"],["expectation","기대","expectation"],["nunchi","눈치","nunchi"],["natural","자연스러움","naturalness"],
+      ["discomfort","불편함","discomfort"],["flutter","설렘","excitement"],["modesty","겸손함","modesty"],["connection","연결","connection"],
+      ["play","장난","playfulness"],["meaningless","아무 의미 없음","no meaning at all"]],
+    // the look of the page: tune it live with ?design=1, then paste "Copy settings" here
+    DESIGN: {inMin:13, inMax:54, outMin:20, outMax:46, outInk:48, heavy:0.3, light:0.3, ink:0, gap:0.3, lineH:1.04,
+             angle:0, tilt:0, radius:56, push:0.9, squeeze:0.42, stiff:170, smooth:55, trace:1.6}
+  },
 
   // same 18 words as the pitch opener (same ids, so the data stays comparable).
   // Positions are shuffled once per participant (against position bias); "nothing fits" stays put.
@@ -296,91 +346,82 @@ const CONFIG = {
   START: {x:212, y:318}, GLASS: {w:24, b:18, h:34}, LEVEL_TOL: 6,
 
   // what I see under each step in an interview (English, small, for me only)
-  CUE: {ladder:"For me: don't explain the lines. If they can't tell yet: “What would help?”",
-        a:"For me: ask “What told you?”", c:"For me: ask “What's missing?”", b:"For me: ask “Why this order?”",
+  CUE: {age:"For me: don't explain. Afterwards: “Why that way?”",
+        a:"For me: ask “What told you?”", b:"For me: ask “Why this order?”",
         toast:"For me: let them think out loud.", map:"For me: ask “Why there?”",
-        fix:"For me: ask “What did you change?” For grey marks: “What is this?”"},
-
-  // step by step: the same toast (A lower, under B's rim) shown four times, one layer more each time
-  LADDER: [{id:"point",name:"Point",desc:"Only where the two glasses meet"},{id:"line",name:"+ Line",desc:"The paths of the glasses"},
-           {id:"plane",name:"+ Plane",desc:"Plain shapes, no glass yet"},{id:"object",name:"+ Object",desc:"The glasses (as in test A, scene A2)"}],
-  LADDER_CONTACT: 22,
-  // fix my toast: the foreigner's toast that they correct (same height, one hand)
-  FIX_SCENARIO: "father",
+        words:"For me: let them talk while steering. Afterwards: “Why these words?”"},
 
   TEXT: {
     ko: {
       TITLE:"다섯 번의 건배",
-      PARTS:{ladder:"한 단계씩", a:"잔의 흔적", c:"그림 고르기", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", fix:"제 건배 고치기", final:"마지막 질문"},
-      I_KICKER:c=>`인터뷰 · ${c}`, I_TITLE:"몇 가지 짧은 과제",
+      PARTS:{age:"나이", a:"잔의 흔적", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", words:"단어 사이로", final:"마지막 질문"},
+      I_KICKER:c=>`인터뷰 ${c}`, I_TITLE:"몇 가지 짧은 과제",
       I_TEXT:"<p>이제 화면으로 짧은 과제 몇 가지를 해 보겠습니다. 약 20분 정도 걸립니다.</p><p>정답은 없습니다. 하시면서 떠오르는 생각을 편하게 말씀해 주세요.</p>",
       GO:"시작하기", NEXT:"다음",
       RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
       DONE_T:"이미 완료되었습니다", DONE_B:c=>`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기",
-      L_T:"A와 B, 두 사람이 건배합니다.", L_B:"<p>같은 순간을 네 번 보여 드릴게요. 매번 조금씩 더 그려집니다.</p><p>매번 누가 더 나이가 많은지 골라 주세요. 아직 모르겠다면 그것도 답입니다.</p>",
-      L_HINT:"아직 모르겠다면 그것도 답이에요.", L_OPTS:[["A","A"],["B","B"],["same","동갑이에요"],["unsure","아직 모르겠어요"]],
-      F_T:"제가 여자친구 아버님과 이렇게 건배한다고 상상해 보세요.", F_B:"<p>고쳐 주세요. 제 잔이 어떻게 움직여야 하는지 손가락으로 그려 주세요.</p><p>검은 펜: 선 하나 = 한 손, 선 두 개 = 두 손.<br>회색 펜: 선으로 나타낼 수 없는 모든 것.</p>",
-      F_Q:"제 건배를 고쳐 주세요.", F_HINT:"제 잔이 움직일 길을 그려 주세요. 회색: 선으로 나타낼 수 없는 것.",
-      PEN1:"한 손", PEN2:"두 손", PEN3:"그 밖의 것", F_MINE:"제 잔", F_UNDO:"↶ 되돌리기", F_NOTHING:"고칠 게 없어요",
+      AGE_T:"점 두 개로 건배해 보세요.", AGE_B:"<p>점 하나는 당신입니다. 다른 점은 당신보다 훨씬 나이가 많거나, 동갑이거나, 몇 살 어린 사람입니다.</p><p>당신의 점을 움직여 그 사람과 건배해 보세요. 느끼는 대로 움직이면 됩니다. 정답은 없어요.</p>",
+      AGE_Q:"당신의 점을 움직여 건배해 보세요.", AGE_HINT:"느끼는 대로 움직이세요. 상대방 점에 닿으면 건배가 됩니다.", AGE_DEMO:"이렇게 움직일 수 있어요.", AGE_GO:"이제 직접 해 보세요.",
+      AGE_REL:{older:"훨씬 나이가 많은 사람", same:"동갑인 사람", younger:"몇 살 어린 사람"}, AGE_ME:"나", AGE_GRAB:"내 점을 누른 채로 움직여 주세요", AGE_AGAIN:"↺ 다시 하기",
+      W_T:"단어 사이로 잔을 움직여 보세요.", W_B:"<p>여자친구 또는 남자친구의 아버님이 화면 한가운데에서 기다리고 계십니다.</p><p>단어 사이로 잔을 움직여 아버님과 건배해 보세요. 건배하고 나면 단어가 바뀝니다. 이 순간이 어떻게 느껴지는지에 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.</p>",
+      W_HINT1:"잔을 끌어서 아버님 잔까지 가져가 주세요.", W_HINT2:"이 건배는 당신에게 어떤 의미인가요? 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.", W_DEMO:"잔으로 단어 사이를 지나갈 수 있어요.",
+      W_CNT:n=>n?`고른 단어 ${n}개`:"아직 고른 단어가 없어요", W_NONE:"맞는 단어가 없어요", W_DONE:"다 골랐어요", W_HIS:"아버님 잔", W_MINE:"내 잔", W_GRAB:"내 잔을 누른 채로 끌어 주세요",
       A_T:"선 하나하나는 건배할 때 잔이 움직인 길입니다.", A_B:"<p>짧은 장면 세 개를 보여 드릴게요. 장면이 끝나면 누가 더 나이가 많은지 골라 주세요.</p>",
       A_Q:"누가 더 나이가 많을까요?", A_HINT:"장면이 끝나면 골라 주세요.",
       A_OPTS:[["A","A"],["B","B"],["same","동갑이에요"],["unsure","모르겠어요"]], REPLAY:"다시 보기",
-      C_T:"같은 순간을 세 가지로 그렸습니다.", C_B:"<p>여자친구 또는 남자친구의 아버님과 건배하는 순간입니다.</p><p>실제 자리에서 느껴지는 것과 가장 가까운 그림을 골라 주세요.</p>",
-      C_Q:"어떤 그림이 가장 가까운가요?", C_HINT:"하나를 눌러 주세요.", C_NONE:"맞는 그림이 없어요", C_ME:"나", C_HIM:"아버님",
       B_T:"사진의 순서를 정해 주세요.", B_B:"<p>술자리에서 찍은 손 사진입니다.</p><p>가장 공손해 보이는 사진부터 차례대로 눌러 주세요.</p>",
       B_PH:"지금은 사진 대신 짧은 설명이 적힌 예시 그림이 나옵니다.", B_PH_CAP:"사진 대신 예시",
       B_Q1:"가장 공손한 것부터 차례대로 눌러 주세요.", B_HINT1:"다시 누르면 취소돼요.",
       B_Q2:"어디서부터 '너무 과하다'고 느껴지나요?", B_HINT2:"너무 과하다고 느껴지는 첫 사진을 눌러 주세요.", B_NONE:"과한 사진이 없어요",
-      ROUND:(i,n)=>`건배 ${i} / ${n}`, HOW_Q:"이 자리에서 잔을 어떻게 드시겠어요?", PICK_ONE:"한 손으로 잔 들기", PICK_TWO:"두 손으로 잔 들기",
+      ROUND:(i,n)=>`건배 ${i} / ${n}`, TOAST_GO:"건배하기",
       ACT_Q:"건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
       T_GRAB:"내 잔을 누른 채로 끌어 주세요", T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
       NAME_Q:"이 건배는 어떤 의미인가요?", NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
       T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
       COLLECTED:"고른 단어:", NONE:"아직 고른 단어가 없어요", REDO:"다시 고르기", AGAIN:"↺ 다시 건배하기",
-      MAP_Q:"다섯 사람을 내 주변에 놓아 주세요.", MAP_HINT:"위·아래: 나보다 윗사람인지 아랫사람인지 · 가까이·멀리: 얼마나 가까운 사이인지",
+      MAP_Q:"다섯 사람을 내 주변에 놓아 주세요.", MAP_HINT:"위아래: 나보다 윗사람인지 아랫사람인지. 가까이/멀리: 얼마나 가까운 사이인지",
       MAP_ME:"나", MAP_UP:"나보다 위", MAP_DOWN:"나보다 아래", MAP_CLOSE:"가까운 사이", MAP_FAR:"먼 사이",
       MAP_DRAG:"이름을 끌어서 위에 놓아 주세요", MAP_ALL:"다섯 사람을 모두 놓아 주세요",
       NOTE_K:"마지막 질문", NOTE_Q:"다섯 사람과의 건배가 서로 달랐나요? 왜 그런가요?", NOTE_PH:"한국어나 영어로 자유롭게 적어 주세요 (선택)",
       WHO_L:"어떤 분이신가요? (선택)", WHO_PH:"예: 회사원, 42세", SEND:"보내기",
       END_T:"감사합니다!", END_B:"<p>모든 과제가 끝났습니다.</p><p>화면을 루카스에게 돌려주세요.</p>",
-      NET_SAVING:"저장 중…", NET_OFF:n=>`인터넷 연결 없음 · 답변 ${n}개가 이 기기에 저장되어 있고, 연결되면 자동으로 전송됩니다`,
+      NET_SAVING:"저장 중…", NET_OFF:n=>`인터넷 연결 없음. 답변 ${n}개가 이 기기에 저장되어 있고, 연결되면 자동으로 전송됩니다`,
       WAIT_UP:"답변을 보내는 중입니다. 잠시만 이 화면을 열어 두세요.", MORE:"아래에 더 있어요 ↓"
     },
     en: {
       TITLE:"Five toasts",
-      PARTS:{ladder:"Step by step", a:"Traces", c:"Drawings", b:"Photos", toasts:"Five toasts", map:"Your table", fix:"Fix my toast", final:"Last question"},
-      I_KICKER:c=>`Interview · ${c}`, I_TITLE:"A few short tasks",
+      PARTS:{age:"Who's older?", a:"Traces", b:"Photos", toasts:"Five toasts", map:"Your table", words:"Word path", final:"Last question"},
+      I_KICKER:c=>`Interview ${c}`, I_TITLE:"A few short tasks",
       I_TEXT:"<p>Now a few short tasks on the screen. It takes about 20 minutes.</p><p>There are no right answers. Please say whatever comes to mind while you do them.</p>",
       GO:"Start", NEXT:"Next",
       RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
       DONE_T:"Already completed", DONE_B:c=>`<p>${c} is already complete on this device.</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session",
-      L_T:"Two people, A and B, toast.", L_B:"<p>You'll see the same moment four times. Each time a little more is drawn.</p><p>Each time, pick who is older. If you can't tell yet, that's an answer too.</p>",
-      L_HINT:"Can't tell yet? That's an answer too.", L_OPTS:[["A","A"],["B","B"],["same","Same age"],["unsure","Can't tell yet"]],
-      F_T:"Imagine this is me, toasting my girlfriend's father.", F_B:"<p>Fix it: draw with your finger how my glass should move.</p><p>Black pens: one line = one hand, two lines = two hands.<br>Grey pen: anything the lines can't show.</p>",
-      F_Q:"Fix my toast.", F_HINT:"Draw the path of my glass. Grey: anything the lines can't show.",
-      PEN1:"one hand", PEN2:"two hands", PEN3:"anything else", F_MINE:"my glass", F_UNDO:"↶ Undo", F_NOTHING:"Nothing to fix",
+      AGE_T:"Toast with two dots.", AGE_B:"<p>One dot is you. The other is someone much older than you, the same age, or a few years younger.</p><p>Move your dot to toast them, the way it feels to you. There's no right way.</p>",
+      AGE_Q:"Move your dot to toast.", AGE_HINT:"Move it the way it feels. Touching their dot is the toast.", AGE_DEMO:"This is how it moves.", AGE_GO:"Your turn.",
+      AGE_REL:{older:"much older", same:"same age", younger:"a few years younger"}, AGE_ME:"you", AGE_GRAB:"Hold your dot and move it", AGE_AGAIN:"↺ Again",
+      W_T:"Steer your glass through the words.", W_B:"<p>Your girlfriend's or boyfriend's father is waiting in the middle of the screen.</p><p>Take your glass through the words and toast him. After the toast, the words change: tap the ones that fit how this moment feels to you. Tap again to remove one.</p>",
+      W_HINT1:"Drag your glass to the father's glass.", W_HINT2:"What does this toast mean to you? Tap the words that fit. Tap again to remove.", W_DEMO:"Your glass can push through the words.",
+      W_CNT:n=>n?`${n} ${n===1?"word":"words"} collected`:"Nothing collected yet", W_NONE:"Nothing fits", W_DONE:"Done", W_HIS:"father's glass", W_MINE:"your glass", W_GRAB:"Hold your glass and drag it",
       A_T:"Each line is the path of a glass during a toast.", A_B:"<p>You'll see three short scenes. When a scene has finished, pick who is older.</p>",
       A_Q:"Who is older?", A_HINT:"Choose when the scene has finished.",
       A_OPTS:[["A","A"],["B","B"],["same","Same age"],["unsure","Can't tell"]], REPLAY:"Replay",
-      C_T:"The same moment, drawn three ways.", C_B:"<p>You toast your girlfriend's or boyfriend's father.</p><p>Pick the drawing that feels closest to how it feels at the table.</p>",
-      C_Q:"Which one feels closest?", C_HINT:"Tap one.", C_NONE:"None of them", C_ME:"you", C_HIM:"father",
       B_T:"Put the photos in order.", B_B:"<p>Photos of hands at the table.</p><p>Tap them in order, starting with the one that looks most respectful.</p>",
       B_PH:"For now you'll see placeholders with a short description instead of photos.", B_PH_CAP:"placeholder for a photo",
       B_Q1:"Tap from most to least respectful.", B_HINT1:"Tap again to undo.",
       B_Q2:"Where does it become too much?", B_HINT2:"Tap the first photo that feels too much.", B_NONE:"None is too much",
-      ROUND:(i,n)=>`Toast ${i} of ${n}`, HOW_Q:"How do you pick up your glass here?", PICK_ONE:"Pick up with one hand", PICK_TWO:"Pick up with two hands",
+      ROUND:(i,n)=>`Toast ${i} of ${n}`, TOAST_GO:"Toast",
       ACT_Q:"Toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
       T_GRAB:"Hold your glass and drag it", T_REACH:"Bring it all the way to their glass",
       NAME_Q:"How do you read this toast?", NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
       T_MAX:"Up to 3 words. Tap one to remove it",
       COLLECTED:"Collected:", NONE:"Nothing collected yet", REDO:"Redo words", AGAIN:"↺ Toast again",
-      MAP_Q:"Place the five people around you.", MAP_HINT:"Up or down: above or below you · near or far: how close you are",
+      MAP_Q:"Place the five people around you.", MAP_HINT:"Up or down: above or below you. Near or far: how close you are",
       MAP_ME:"me", MAP_UP:"above me", MAP_DOWN:"below me", MAP_CLOSE:"close", MAP_FAR:"distant",
       MAP_DRAG:"Drag each name up onto the field", MAP_ALL:"Place all five people first",
       NOTE_K:"Last question", NOTE_Q:"Was your toast different with the five people? Why?", NOTE_PH:"Optional",
       WHO_L:"Who are you? (optional)", WHO_PH:"e.g. office worker, 42", SEND:"Send",
       END_T:"Thank you!", END_B:"<p>That's everything.</p><p>Please hand the screen back to Lukas.</p>",
-      NET_SAVING:"Saving…", NET_OFF:n=>`Offline · ${n} answers saved on this device, sent automatically when back online`,
+      NET_SAVING:"Saving…", NET_OFF:n=>`Offline. ${n} answers saved on this device, sent automatically when back online`,
       WAIT_UP:"Sending your answers. Please keep this page open for a moment.", MORE:"More below ↓"
     }
   }
@@ -395,7 +436,8 @@ const P=new URLSearchParams(location.search);
 const TEST=P.get("test")==="1";
 const CODE=(P.get("p")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12);
 const LANG=P.get("lang")==="en"?"en":"ko";
-const MODE=CODE?"interview":"start";   // without a code the link opens my start page
+const DESIGN_MODE=P.get("design")==="1";
+const MODE=DESIGN_MODE?"design":CODE?"interview":"start";   // without a code the link opens my start page
 const SRC=TEST?"test":"interview";
 const TX=CONFIG.TEXT[LANG];
 const H=CONFIG.HIM, G=CONFIG.GLASS, S=CONFIG.START;
@@ -473,15 +515,14 @@ setInterval(flush,8000); window.addEventListener("online",flush);
 const SKEY=`ctr2_state_${MODE}_${CODE||"web"}${TEST?"_test":""}`;
 let state=null;
 function newState(){
-  return {v:2, uid:Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join(""),
+  return {v:3, uid:Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join(""),
     order:shuffle(CONFIG.SCENARIOS.map(s=>s.id)), layout:shuffle(CONFIG.WORDS.filter(w=>!w.open).map(w=>w.id)),
-    aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), cOrder:shuffle(Object.keys(CONFIG.C_KINDS)),
-    handsOrder:shuffle([1,2]),   // which button comes first (one hand / two hands), fixed per person
+    aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), ageOrder:shuffle(CONFIG.AGE),
     done:[], round:0, finished:false, started:new Date().toISOString()};
 }
 function save(){ lsSet(SKEY,state); }
 function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":"interview"}; }
-const PLAN = ["ladder","a","c","b","toasts","map","fix","final"];
+const PLAN = ["age","a","toasts","map","b","words","final"];
 
 /* ============================================================
    building blocks: full-screen text pages, the stage, the bottom bar
@@ -542,34 +583,34 @@ function setBar(o){ // o: {top:html, link:{label,onClick}, buttons:[{label,prima
    ============================================================ */
 async function initStudy(){
   if(MODE==="start") return initLauncher();
+  if(MODE==="design") return initDesign();
   document.documentElement.lang=LANG; document.title=TX.TITLE;
   ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   setBar({}); net(); flush();
   state=lsGet(SKEY,null);
   const resultsLink=()=>CONFIG.BASE+"?view=results&"+(TEST?"uid="+state.uid:"p="+encodeURIComponent(CODE));
 
-  if(state&&state.v>=2&&state.finished&&!TEST){
+  if(state&&state.v>=3&&state.finished&&!TEST){
     const r=await screen({kicker:TX.I_KICKER(CODE), title:TX.DONE_T, body:TX.DONE_B(CODE),
       buttons:[{label:TX.OPEN_RES,primary:true,onClick:()=>{location.href=resultsLink();return false;}},
                {label:TX.NEW_RUN,confirm:TX.SURE,onClick:()=>"new"}]});
     if(r==="new") state=null; else return;
   }
-  if(state&&state.v>=2&&!state.finished&&(state.done.length||state.round)){
+  if(state&&state.v>=3&&!state.finished&&(state.done.length||state.round)){
     const at=PLAN.find(p=>!state.done.includes(p));
-    const r=await screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.RES_T, body:TX.RES_B(TX.PARTS[at]||""),
+    const r=await screen({kicker:TX.I_KICKER(CODE)+(TEST?", TEST":""), title:TX.RES_T, body:TX.RES_B(TX.PARTS[at]||""),
       buttons:[{label:TX.RES_GO,primary:true,onClick:()=>"go"},{label:TX.RES_NEW,confirm:TX.SURE,onClick:()=>"new"}]});
     if(r==="new") state=null;
   } else state=null;
 
   if(!state){
     state=newState(); save();
-    const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?" · TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
-      note:`For me: about 20 min · step by step → traces → drawings → photos → five toasts → table map → fix my toast → last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
+    const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?", TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
+      note:`For me: about 20 min. Who's older, traces, five toasts, table map, photos, word path, last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
       buttons:[{label:TX.GO,primary:true}]});
     loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
     await sp;
   }
-  if(!state.handsOrder) state.handsOrder=[1,2];
   for(const part of PLAN){
     if(state.done.includes(part)) continue;
     setProg(part);
@@ -581,34 +622,26 @@ async function initStudy(){
 }
 
 const PARTS={
-  /* ---------- step by step: how little is enough to read the toast? (point → line → plane → object) ---------- */
-  ladder: async()=>{
-    await screen({kicker:TX.PARTS.ladder, title:TX.L_T, body:TX.L_B, buttons:[{label:TX.GO,primary:true}]});
-    const L=CONFIG.LADDER, answers={}, ms={};
-    for(let i=0;i<L.length;i++){
-      const r=await new Promise(resolve=>{
-        setHead(`${TX.PARTS.ladder} · ${i+1}/${L.length}`, TX.A_Q, TX.L_HINT, "ladder");
-        const svg=resetStage("svg","0 30 300 330");
-        svg.innerHTML=ladderMarkup(i+1,true);
-        $("below").innerHTML=`<div class="opts">${TX.L_OPTS.map(([k,l])=>`<button class="opt" data-k="${k}" disabled>${esc(l)}</button>`).join("")}</div>`;
-        const opts=[...$("below").querySelectorAll(".opt")], t0=performance.now(); let choice=null;
-        const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve({choice,ms:Math.round(performance.now()-t0)})}]});
-        opts.forEach(o=>o.onclick=()=>{choice=o.dataset.k;opts.forEach(x=>x.classList.toggle("on",x===o));bar.btn[0].disabled=false;});
-        setTimeout(()=>opts.forEach(o=>o.disabled=false), i===0?600:1400);
-      });
-      answers[L[i].id]=r.choice; ms[L[i].id]=r.ms;
+  /* ---------- 1, who's older? two dots, only the age is named ---------- */
+  age: async()=>{
+    await screen({kicker:TX.PARTS.age, title:TX.AGE_T, body:TX.AGE_B, buttons:[{label:TX.GO,primary:true}]});
+    const ord=(state.ageOrder&&state.ageOrder.length===CONFIG.AGE.length)?state.ageOrder:shuffle(CONFIG.AGE), rounds={};
+    for(let i=0;i<ord.length;i++){
+      let again=-1, r;
+      do{ again++; r=await runAgeRound(ord[i],i,ord.length,i===0&&again===0); }while(r.again);
+      r.again=again; rounds[ord[i]]=r;
     }
-    post({kind:"ladder", data:{contact:CONFIG.LADDER_CONTACT, levels:L.map(l=>l.id), answers, ms}});
+    post({kind:"age", data:{order:ord, rounds}});
   },
 
-  /* ---------- A · who's older? (constructed traces) ---------- */
+  /* ---------- A, who's older? (constructed traces) ---------- */
   a: async()=>{
     await screen({kicker:TX.PARTS.a, title:TX.A_T, body:TX.A_B, buttons:[{label:TX.GO,primary:true}]});
     const answers={}, replays={}, ord=state.aOrder.filter(id=>CONFIG.TRACES.some(t=>t.id===id));
     for(let i=0;i<ord.length;i++){
       const tr=CONFIG.TRACES.find(t=>t.id===ord[i]);
       const r=await new Promise(resolve=>{
-        setHead(`${TX.PARTS.a} · ${i+1}/${ord.length}`, TX.A_Q, TX.A_HINT, "a");
+        setHead(`${TX.PARTS.a} ${i+1}/${ord.length}`, TX.A_Q, TX.A_HINT, "a");
         const svg=resetStage("svg","0 30 300 330");
         $("below").innerHTML=`<div class="opts">${TX.A_OPTS.map(([k,l])=>`<button class="opt" data-k="${k}" disabled>${esc(l)}</button>`).join("")}</div>`;
         const opts=[...$("below").querySelectorAll(".opt")]; let choice=null, rep=0;
@@ -622,25 +655,7 @@ const PARTS={
     post({kind:"a", data:{order:ord, answers, replays}});
   },
 
-  /* ---------- C · which drawing feels right? ---------- */
-  c: async()=>{
-    await screen({kicker:TX.PARTS.c, title:TX.C_T, body:TX.C_B, buttons:[{label:TX.GO,primary:true}]});
-    const order=state.cOrder.filter(k=>CONFIG.C_KINDS[k]);   // a session started on an older version may still list "distance"
-    if(order.length<3) order.splice(0,order.length,...shuffle(Object.keys(CONFIG.C_KINDS)));
-    const choice=await new Promise(resolve=>{
-      setHead(TX.PARTS.c, TX.C_Q, TX.C_HINT, "c"); resetStage("html");
-      $("below").innerHTML=`<div class="cpanels">${order.map((k,i)=>`<button class="cpanel" data-k="${k}">${drawC(k,i)}</button>`).join("")}</div>`+
-        `<button class="link" id="cNone">${esc(TX.C_NONE)}</button>`;
-      let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
-      const panels=[...$("below").querySelectorAll(".cpanel")], none=$("cNone");
-      const sel=k=>{pick=k;panels.forEach(p=>p.classList.toggle("on",p.dataset.k===k));none.style.color=k==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
-      panels.forEach(p=>p.onclick=()=>sel(p.dataset.k)); none.onclick=()=>sel("none");
-      setTimeout(moreCheck,60);
-    });
-    post({kind:"c", data:{order, choice}});
-  },
-
-  /* ---------- B · photos in order (placeholders until 3 photos are online) ---------- */
+  /* ---------- B, photos in order (placeholders until 3 photos are online) ---------- */
   b: async()=>{
     const real=await loadPhotos(), ph=real.length<3;
     const items=ph?CONFIG.B_PLACEHOLDERS.map(p=>({id:p.id,src:placeholderSrc(p.id,LANG)}))
@@ -669,18 +684,17 @@ const PARTS={
     post({kind:"b", data:{shown:shown.map(s=>s.id), order, too_much:tooMuch, placeholder:ph}});
   },
 
-  /* ---------- the five toasts: one hand or two is chosen when picking up the glass ---------- */
+  /* ---------- the five toasts (as in Pitch 1: the glass only; the hands are on the interview video) ---------- */
   toasts: async()=>{
-    const words=wordLayout(), ho=state.handsOrder||[1,2];
+    const words=wordLayout();
     for(let k=state.round;k<state.order.length;k++){
       const sc=SC(state.order[k]); let redos=-1, r;
       do{
         redos++;
-        const hands=await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, body:`<p class="mute">${esc(TX.HOW_Q)}</p>`, stack:true,
-          buttons:ho.map(n=>({label:n===2?TX.PICK_TWO:TX.PICK_ONE, onClick:()=>n}))});
-        r=await runRound(sc,k,words,hands);
+        await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, buttons:[{label:TX.TOAST_GO,primary:true}]});
+        r=await runRound(sc,k,words);
       }while(r.again);
-      post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, hands:r.hands, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos}});
+      post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos}});
       state.round=k+1; save();
     }
   },
@@ -691,11 +705,13 @@ const PARTS={
     post({kind:"map", data:placed});
   },
 
-  /* ---------- fix my toast: they redraw a foreigner's toast with the visual language ---------- */
-  fix: async()=>{
-    await screen({kicker:TX.PARTS.fix, title:TX.F_T, body:TX.F_B, buttons:[{label:TX.GO,primary:true}]});
-    const r=await runFix();
-    post({kind:"fix", data:Object.assign({scenario:CONFIG.FIX_SCENARIO}, r)});
+  /* ---------- 6, word path: through the rule words to the father, then the words that fit ---------- */
+  words: async()=>{
+    await screen({kicker:TX.PARTS.words, title:TX.W_T, body:TX.W_B, buttons:[{label:TX.GO,primary:true}]});
+    setBar({}); $("app").style.visibility="hidden";
+    const r=await runWords();
+    $("sea").classList.remove("on"); $("app").style.visibility="visible";
+    post({kind:"words", data:r});
   },
 
   /* ---------- one last question, for everyone ---------- */
@@ -708,7 +724,7 @@ const PARTS={
 
 async function ending(resultsLink){
   flush();
-  const note=`For me: saved under <b>${esc(CODE)}</b>${TEST?" as a test":""} · <a href="${resultsLink}">see the results</a><span id="upl"></span>`;
+  const note=`For me: saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}, <a href="${resultsLink}">see the results</a><span id="upl"></span>`;
   const p=screen({kicker:TX.I_KICKER(CODE), title:TX.END_T, body:TX.END_B, note,
     buttons:TEST?[{label:"Run the test again",onClick:()=>{localStorage.removeItem(SKEY);location.reload();return false;}}]:[]});
   for(let i=0;i<40&&queue.length;i++){ const u=$("upl"); if(u) u.innerHTML=`<br>${esc(i<6?TX.WAIT_UP:TX.NET_OFF(queue.length))}`; await wait(500); flush(); }
@@ -718,7 +734,7 @@ async function ending(resultsLink){
 
 
 /* ============================================================
-   A · animated constructed trace (A = moving glass, B = the other)
+   A, animated constructed trace (A = moving glass, B = the other)
    ============================================================ */
 function animateTrace(svg,c,onDone){
   stopAnim(); svg.innerHTML="";
@@ -747,21 +763,6 @@ function animateTrace(svg,c,onDone){
 }
 
 /* ============================================================
-   C · the same moment in three visual languages
-   ============================================================ */
-function drawC(kind,i,lab){ // kinds: height (lower, one hand) · double (two hands, same height) · both (lower and two hands); two hands = double path, the glass stays one line
-  lab=lab||{him:TX.C_HIM,me:TX.C_ME};
-  const fx=118, fy=70, low=kind!=="double", two=kind!=="height", you=[166,low?92:70], g=glassPath();
-  const glass=(x,y,sw)=>`<g transform="translate(${x} ${y})"><path d="${g}" fill="none" stroke="#1a1a1a" stroke-width="${sw}" stroke-linejoin="round"/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="#1a1a1a" stroke-width="${sw*.5}"/></g>`;
-  const tail=(x,y)=>{const p=[[x+46,150],[x+30,y+G.h+22],[x+6,y+G.h+4],[x,y+G.h-2]];return two?`<path d="${smoothD(offset(p,-2.6))}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/><path d="${smoothD(offset(p,2.6))}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>`:`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="1.1"/>`;};
-  const me=glass(you[0],you[1],1.8);
-  return `<svg viewBox="62 14 168 140" xmlns="${NS}"><text x="66" y="28" font-size="12" fill="#8a8780">${["①","②","③"][i]||""}</text>`+
-    glass(fx,fy,1.8)+tail(you[0],you[1])+me+
-    `<text x="${fx}" y="${fy-G.h-8}" font-size="11" fill="#8a8780" text-anchor="middle">${esc(lab.him)}</text>`+
-    `<text x="${you[0]}" y="${you[1]-G.h-8}" font-size="11" fill="#8a8780" text-anchor="middle">${esc(lab.me)}</text></svg>`;
-}
-
-/* ============================================================
    step by step: point → line → plane → object (each level adds one layer)
    ============================================================ */
 function curve(START,end,n){ // the same approach curve as test A
@@ -773,43 +774,7 @@ function plen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1]
 function glassAt(x,y,stroke,sw,cls){
   return `<g transform="translate(${x} ${y})"${cls?` class="${cls}"`:""}><path d="${glassPath()}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="${stroke}" stroke-width="${sw*.5}"/></g>`;
 }
-function ladderMarkup(level,anim){ // level 1–4; anim: the layer this level adds is drawn in
-  const a=[H.x+TOUCH,H.y+CONFIG.LADDER_CONTACT], b=[H.x,H.y], pa=curve([S.x,S.y],a), pb=[[H.x,H.y+CONFIG.REST_DY],[H.x,H.y]];
-  const add=k=>anim&&k===level, st='fill="none" stroke="#1a1a1a" stroke-width="1.3" stroke-linecap="round"';
-  let s="";
-  if(level>=2) [pb,pa].forEach(p=>s+=`<path d="${smoothD(p)}" ${st}${add(2)?` class="draw" style="--len:${plen(p)}"`:""}/>`);
-  if(level<=2) [b,a].forEach(q=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#1a1a1a"${add(1)?' class="fade"':""}/>`);
-  if(level===3) [b,a].forEach(q=>s+=`<rect x="${q[0]-19}" y="${q[1]-G.h}" width="38" height="${2*G.h}" fill="#d9d6ce"${add(3)?' class="fade"':""}/>`);
-  if(level>=4) [b,a].forEach(q=>s+=glassAt(q[0],q[1],"#1a1a1a",1.6,add(4)?"fade":""));
-  const off=level<=2?16:G.w+12;
-  s+=`<text x="${b[0]-off}" y="${b[1]+5}" font-size="14" fill="#8a8780" text-anchor="middle">B</text><text x="${a[0]+off}" y="${a[1]+5}" font-size="14" fill="#8a8780" text-anchor="middle">A</text>`;
-  return s;
-}
-
-/* ============================================================
-   fix my toast: draw how the foreigner's glass should move
-   ============================================================ */
-const FIXVB="0 20 300 370";
-function fixGhost(){ const end=[H.x+TOUCH,H.y]; return {end, path:curve([S.x,S.y],end)}; }
-function fixEnd(pts){ // where the glass sits at the end of a path: beside the father's glass, like in the toasts
-  const e=pts[pts.length-1]; let x=e[0]; const dx=x-H.x, dy=e[1]-H.y;
-  if(Math.abs(dx)<TOUCH+20&&Math.abs(dy)<G.h*1.6) x=H.x+(dx>=0?1:-1)*TOUCH;
-  return [Math.round(x),Math.round(e[1])];
-}
-function fixBase(hisLab,ghostLab,anim){ // the father's glass and the foreigner's toast (light grey)
-  const g=fixGhost(), gc="#c4bfb4";
-  return `<path d="${smoothD(g.path)}" fill="none" stroke="${gc}" stroke-width="1.3" stroke-dasharray="1 4" stroke-linecap="round"${anim?' class="fade"':""}/>`+
-    glassAt(g.end[0],g.end[1],gc,1.4,anim?"fade":"")+glassAt(H.x,H.y,"#1a1a1a",1.8)+
-    (hisLab?`<text x="${H.x-G.w-8}" y="${H.y+4}" font-size="10" fill="#8a8780" text-anchor="end">${esc(hisLab)}</text>`:"")+
-    (ghostLab?`<text x="${g.end[0]+G.w+8}" y="${g.end[1]+4}" font-size="10" fill="#b0aba0">${esc(ghostLab)}</text>`:"");
-}
-function strokeMarkup(s,o={}){ // one stroke: one = one line, two = double line, free = grey
-  const p=s.pts; if(!p||p.length<2) return "";
-  if(s.p==="free") return `<path d="${smoothD(p)}" fill="none" stroke="#9a968d" stroke-width="${o.fw||2.4}" stroke-opacity="${o.op||1}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const st=`fill="none" stroke="#1a1a1a" stroke-width="${o.w||1.4}" stroke-opacity="${o.op||1}" stroke-linecap="round" stroke-linejoin="round"`;
-  return s.p==="two"?`<path d="${smoothD(offset(p,-2.4))}" ${st}/><path d="${smoothD(offset(p,2.4))}" ${st}/>`:`<path d="${smoothD(p)}" ${st}/>`;
-}
-const lastPathStroke=ss=>{ for(let i=ss.length-1;i>=0;i--) if(ss[i].p!=="free"&&ss[i].pts.length>1) return ss[i]; return null; };
+/* small geometry helpers */
 function rdp(p,eps){ // fewer points, same shape (Ramer–Douglas–Peucker)
   if(p.length<3) return p.slice();
   const a=p[0], b=p[p.length-1], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); let dm=0, ix=0;
@@ -818,46 +783,414 @@ function rdp(p,eps){ // fewer points, same shape (Ramer–Douglas–Peucker)
   return [a,b];
 }
 const pairs=f=>{const o=[];for(let i=0;i+1<(f||[]).length;i+=2)o.push([f[i],f[i+1]]);return o;};
-const PEN_ICON={one:'<path d="M2 10 Q14 1 26 6" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"/>',
-  two:'<path d="M2 8 Q14 -1 26 4" fill="none" stroke="#1a1a1a" stroke-width="1.4" stroke-linecap="round"/><path d="M2 12.5 Q14 3.5 26 8.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" stroke-linecap="round"/>',
-  free:'<path d="M2 9 C6 2 9 13 14 7 S22 2 26 8" fill="none" stroke="#9a968d" stroke-width="2.4" stroke-linecap="round"/>'};
-function runFix(){ return new Promise(resolve=>{
-  setHead(TX.PARTS.fix, TX.F_Q, TX.F_HINT, "fix");
-  const svg=resetStage("svg",FIXVB), t0=performance.now();
-  svg.innerHTML=fixBase(SC(CONFIG.FIX_SCENARIO)[LANG].glass, TX.F_MINE, true);
-  const done=el("g",{},svg), live=el("g",{},svg), gl=el("g",{},svg);
-  let pen="one", strokes=[], cur=null;
-  $("below").innerHTML=`<div class="pens">${[["one",TX.PEN1],["two",TX.PEN2],["free",TX.PEN3]].map(([k,l])=>
-    `<button class="pen${k==="free"?" free":""}${k===pen?" on":""}" data-p="${k}"><svg viewBox="0 0 28 14">${PEN_ICON[k]}</svg>${esc(l)}</button>`).join("")}</div>`;
-  const pens=[...$("below").querySelectorAll(".pen")];
-  pens.forEach(b=>b.onclick=()=>{pen=b.dataset.p;pens.forEach(x=>x.classList.toggle("on",x===b));});
-  const bar=setBar({top:`<span></span><button class="link" id="fUndo">${esc(TX.F_UNDO)}</button>`,
-    buttons:[{label:TX.F_NOTHING,onClick:()=>{ if(strokes.length) return; resolve({nothing:true,strokes:[],end:null,n:{one:0,two:0,free:0},ms:Math.round(performance.now()-t0)}); }},
-             {label:TX.NEXT,primary:true,disabled:true,onClick:()=>{ if(strokes.length) resolve(out()); }}]});
-  const undo=$("fUndo"); undo.onclick=()=>{strokes.pop();render();};
-  function render(){ done.innerHTML=strokes.map(s=>strokeMarkup(s)).join(""); drawGlass();
-    undo.style.visibility=strokes.length?"visible":"hidden"; bar.btn[0].disabled=!!strokes.length; bar.btn[1].disabled=!strokes.length; }
-  function drawGlass(){ const s=(cur&&cur.p!=="free"&&cur.pts.length>1)?cur:lastPathStroke(strokes);
-    if(!s){gl.innerHTML="";return;} const e=fixEnd(s.pts); gl.innerHTML=glassAt(e[0],e[1],"#1a1a1a",1.6); }
-  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
-    return [Math.round(Math.max(0,Math.min(300,q.x))),Math.round(Math.max(20,Math.min(390,q.y)))];}
-  svg.onpointerdown=e=>{ if(cur) return; cur={p:pen,pts:[pt(e)],t:Math.round(performance.now()-t0),id:e.pointerId};
-    try{svg.setPointerCapture(e.pointerId);}catch(err){} };
-  svg.onpointermove=e=>{ if(!cur||e.pointerId!==cur.id) return; const q=pt(e), l=cur.pts[cur.pts.length-1];
-    if(Math.hypot(q[0]-l[0],q[1]-l[1])<3||cur.pts.length>=500) return; cur.pts.push(q); live.innerHTML=strokeMarkup(cur); drawGlass(); };
-  svg.onpointerup=svg.onpointercancel=e=>{ if(!cur||e.pointerId!==cur.id) return; const s=cur; cur=null; live.innerHTML="";
-    if(s.pts.length>=2){ delete s.id; strokes.push(s); if(navigator.vibrate) navigator.vibrate(8); } render(); };
-  function out(){
-    const lp=lastPathStroke(strokes), e=lp?fixEnd(lp.pts):null, n={one:0,two:0,free:0}; strokes.forEach(s=>n[s.p]++);
-    let tol=1.2, ss;
-    do{ ss=strokes.map(s=>({p:s.p,t:s.t,pts:rdp(s.pts,tol).flat()})); tol*=1.6; }while(JSON.stringify(ss).length>30000&&tol<40);
-    return {nothing:false, strokes:ss, end:e?{x:e[0],y:e[1],contact:e[1]-H.y,dx:e[0]-H.x,hands:lp.p==="two"?2:1}:null, n, ms:Math.round(performance.now()-t0)};
+
+/* ============================================================
+   1, who's older? two dots: the participant moves their own dot to toast the other one
+   only age is named, no relationship (that's what the five toasts and the table map are for)
+   ============================================================ */
+const AGEF={VB:"0 40 300 330", other:{x:208,y:205}, you:{x:92,y:205}, r:9, box:[12,52,288,362]};
+function ageDots(svg,rel,o={}){ // the two dots and their labels; o.faint: results thumbnails
+  const g=el("g",{},svg), O=AGEF.other, Y=AGEF.you, R=AGEF.r;
+  el("circle",{cx:O.x,cy:O.y,r:R,fill:"#1a1a1a"},g);
+  txt(g,O.x,O.y-R-10,o.relLab||TX.AGE_REL[rel],{size:12,anchor:"middle"});
+  const yl=txt(g,Y.x,Y.y+R+20,o.meLab||TX.AGE_ME,{size:12,anchor:"middle"});
+  return {g,yl};
+}
+function runAgeRound(rel,idx,n,teaser){ return new Promise(resolve=>{
+  setHead(`${TX.PARTS.age} ${idx+1}/${n}`, TX.AGE_Q, teaser?TX.AGE_DEMO:TX.AGE_HINT, "age");
+  const svg=resetStage("svg",AGEF.VB), O=AGEF.other, R=AGEF.r, B=AGEF.box;
+  setBar({top:"&nbsp;",buttons:[{label:TX.NEXT,primary:true,disabled:true}],hide:true});
+  const dots=ageDots(svg,rel);
+  const trail=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const ghostTrail=el("path",{fill:"none",stroke:"#b9b4a9","stroke-width":1.4,"stroke-dasharray":"2 4","stroke-linecap":"round"},svg);
+  const pulse=el("circle",{cx:O.x,cy:O.y,r:R,fill:"none",stroke:"#1a1a1a","stroke-width":1,opacity:0},svg);
+  const meG=el("g",{},svg);
+  let ring=el("circle",{cx:0,cy:0,r:R+9,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},meG);
+  el("circle",{cx:0,cy:0,r:R,fill:"#1a1a1a"},meG);
+  const finger=el("circle",{r:15,fill:"#1a1a1a","fill-opacity":.1,opacity:0},svg);
+  let pos={x:AGEF.you.x,y:AGEF.you.y}, pts=[], t0=null, dragging=false, lead=null, grab={dx:0,dy:0}, lifts=0, done=false, ready=!teaser;
+  const drawMe=()=>{ place(meG,pos.x,pos.y); dots.yl.setAttribute("x",pos.x); dots.yl.setAttribute("y",pos.y+R+20); dots.yl.style.opacity=pts.length>1?0:1; };
+  drawMe();
+  // the preview: shows the gesture only (touch, drag, a trace), never an answer: the dot loops back to where it started
+  if(teaser){
+    if(ring){ring.remove();ring=null;}
+    const Y=AGEF.you, loop=[[Y.x,Y.y],[Y.x+20,Y.y+34],[Y.x+52,Y.y+46],[Y.x+62,Y.y+18],[Y.x+40,Y.y-6],[Y.x+14,Y.y-10],[Y.x,Y.y]];
+    const path=[]; for(let i=0;i<loop.length-1;i++) for(let k=0;k<12;k++){ const a=loop[i],b=loop[i+1],t=k/12; path.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]); }
+    path.push(loop[loop.length-1]);
+    const T=2300, ts=performance.now(); finger.setAttribute("opacity",1);
+    (function frame(){
+      const k=Math.min(1,(performance.now()-ts)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, nidx=Math.max(1,Math.round(e*(path.length-1)));
+      const part=path.slice(0,nidx+1), p=part[part.length-1];
+      ghostTrail.setAttribute("d",smoothD(part)); pos={x:p[0],y:p[1]}; drawMe(); finger.setAttribute("cx",p[0]+6); finger.setAttribute("cy",p[1]+12);
+      if(k<1){ anim=requestAnimationFrame(frame); return; }
+      anim=null; finger.setAttribute("opacity",0);
+      setTimeout(()=>{ ghostTrail.style.transition="opacity .5s"; ghostTrail.style.opacity=0; pos={x:Y.x,y:Y.y}; drawMe();
+        ring=el("circle",{cx:0,cy:0,r:R+9,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},meG); meG.insertBefore(ring,meG.firstChild);
+        $("hint").textContent=TX.AGE_GO; ready=true; setTimeout(()=>{ if(!done) $("hint").textContent=TX.AGE_HINT; },1600); },350);
+    })();
   }
-  render();
+  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};}
+  svg.onpointerdown=e=>{
+    if(!ready||done||dragging) return;
+    const p=pt(e);
+    if(Math.hypot(p.x-pos.x,p.y-pos.y)>R+24){ toast(TX.AGE_GRAB); return; }
+    if(ring){ring.remove();ring=null;}
+    dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y}; try{svg.setPointerCapture(e.pointerId);}catch(err){}
+    if(t0===null){ t0=performance.now(); pts=[[Math.round(pos.x),Math.round(pos.y),0]]; }
+  };
+  svg.onpointermove=e=>{
+    if(!dragging||e.pointerId!==lead||done) return;
+    const p=pt(e); let x=Math.max(B[0],Math.min(B[2],p.x+grab.dx)), y=Math.max(B[1],Math.min(B[3],p.y+grab.dy));
+    const dx=x-O.x, dy=y-O.y, d=Math.hypot(dx,dy);
+    if(d<2*R){ x=O.x+dx/(d||1)*2*R; y=O.y+dy/(d||1)*2*R; }
+    pos={x,y}; drawMe();
+    const l=pts[pts.length-1];
+    if(Math.hypot(x-l[0],y-l[1])>=2 && pts.length<420){ pts.push([Math.round(x),Math.round(y),Math.round(performance.now()-t0)]); trail.setAttribute("d",smoothD(pts.map(q=>[q[0],q[1]]))); }
+    if(d<=2*R+0.5) meet();
+  };
+  svg.onpointerup=svg.onpointercancel=e=>{ if(dragging&&e.pointerId===lead){ dragging=false; if(!done) lifts++; } };
+  function meet(){
+    done=true; dragging=false;
+    const ms=Math.round(performance.now()-t0);
+    pts.push([Math.round(pos.x),Math.round(pos.y),ms]); trail.setAttribute("d",smoothD(pts.map(q=>[q[0],q[1]])));
+    if(navigator.vibrate) navigator.vibrate([20,40,20]);
+    const ts=performance.now();
+    (function p(){ const k=Math.min(1,(performance.now()-ts)/650); pulse.setAttribute("r",R+k*22); pulse.setAttribute("opacity",(1-k)*.6); if(k<1) requestAnimationFrame(p); })();
+    const res={pts:pts.flat(), ms, contact:{dx:Math.round(pos.x-O.x), dy:Math.round(pos.y-O.y)}, lifts};
+    setTimeout(()=>{
+      setBar({link:{label:TX.AGE_AGAIN,onClick:()=>resolve({again:true})},buttons:[{label:TX.NEXT,primary:true,onClick:()=>resolve(res)}]});
+    },450);
+  }
 });}
 
 /* ============================================================
-   B · photos (only the ones that exist in the repo)
+   6, word path: a typographic sea of rule words. The glass squeezes through them to the
+   father's glass in the middle. After the toast the words turn into interpretation words:
+   tap the ones that fit (tap again to remove). ?design=1 opens it alone, with sliders.
+   ============================================================ */
+const WFONT='"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+let _mctx=null;
+function measureW(text,fs,fw){ if(!_mctx) _mctx=document.createElement("canvas").getContext("2d"); _mctx.font=`${fw} ${fs}px ${WFONT}`; return _mctx.measureText(text).width; }
+function rng(seed){ let s=(seed>>>0)||7; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function wpDesign(){ const d=Object.assign({},CONFIG.WORDPATH.DESIGN); if(DESIGN_MODE) Object.assign(d,lsGet("ctr_wp_design",{})); return d; }
+
+// fills a region with words, bottom-up on a skyline (lowest free spot first), so big and small words interlock.
+// repeat=true: the list repeats until the region (and a margin past its edges) is full. repeat=false: every word once.
+function packWords(items,region,d,o){
+  const R=rng(o.seed), A=d.angle*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
+  const cw=Math.abs(region.w*ca)+Math.abs(region.h*sa), ch=Math.abs(region.w*sa)+Math.abs(region.h*ca);
+  const pad=o.repeat?o.max*o.mult*0.6:0, PW=cw+pad*2, PH=ch+pad*2, BK=3, nb=Math.ceil(PW/BK), sky=new Float32Array(nb);
+  const cx=region.x+region.w/2, cy=region.y+region.h/2, out=[];
+  const holes=(o.holes||[]).map(h=>{ const hx=(h.x0+h.x1)/2-cx, hy=(h.y0+h.y1)/2-cy, lx=hx*ca+hy*sa, ly=-hx*sa+hy*ca;
+    return {x0:lx-(h.x1-h.x0)/2+PW/2, x1:lx+(h.x1-h.x0)/2+PW/2, y0:ly-(h.y1-h.y0)/2+PH/2, y1:ly+(h.y1-h.y0)/2+PH/2}; });
+  for(let k=0,guard=0; guard<4000; k++,guard++){
+    if(!o.repeat&&k>=items.length) break;
+    const it=items[k%items.length];
+    const fs=(o.min+(o.max-o.min)*Math.pow(R(),o.pow))*o.mult*(o.scale||1);
+    const r=R(), fw=r<d.heavy?800:(r<d.heavy+d.light?300:500);
+    const tw=measureW(it.text,fs,fw), gap=d.gap*fs, bw=tw+gap, bh=fs*d.lineH, nw=Math.max(1,Math.ceil(bw/BK));
+    if(nw>nb) continue;
+    let best=1e9, bx=0;
+    for(let i=0;i+nw<=nb;i++){ let mx=0; for(let j=i;j<i+nw;j++) if(sky[j]>mx) mx=sky[j]; if(mx<best-0.5){best=mx;bx=i;} }
+    if(o.repeat&&best>PH) break;
+    const hit=holes.find(h=>bx*BK<h.x1&&bx*BK+bw>h.x0&&best<h.y1&&best+bh>h.y0);
+    if(hit){ for(let j=Math.max(0,Math.floor(hit.x0/BK));j<Math.min(nb,Math.ceil(hit.x1/BK));j++) if(sky[j]<hit.y1) sky[j]=hit.y1; k--; continue; }
+    for(let j=bx;j<bx+nw;j++) sky[j]=best+bh;
+    const lx=bx*BK+gap/2+tw/2-PW/2, ly=best+bh/2-PH/2;
+    out.push({id:it.id,text:it.text,fs,fw,tw,th:fs,cx:cx+lx*ca-ly*sa,cy:cy+lx*sa+ly*ca,rot:d.angle+(R()*2-1)*d.tilt});
+  }
+  let filled=0; for(let j=0;j<nb;j++) if(sky[j]>filled) filled=sky[j];
+  const words=o.repeat?out.filter(w=>Math.abs(w.cx-cx)<region.w/2+w.tw/2+4&&Math.abs(w.cy-cy)<region.h/2+w.th):out;
+  return {words,filled,PH};
+}
+function fitUnique(items,region,d,o){ // every word once, scaled so the words fill the region
+  let lo=0.3, hi=4, best=null;
+  for(let i=0;i<18;i++){ const m=(lo+hi)/2, r=packWords(items,region,d,Object.assign({},o,{mult:m,repeat:false}));
+    if(r.filled<=r.PH){ best=r; lo=m; } else hi=m; }
+  return best||packWords(items,region,d,Object.assign({},o,{mult:lo,repeat:false}));
+}
+
+const WP={abort:null};
+function runWords(o={}){ return new Promise(resolve=>{
+  const d=o.design||wpDesign(), WPC=CONFIG.WORDPATH, sea=$("sea"), box=$("seaWords"), svg=$("seaSvg");
+  sea.classList.add("on"); box.innerHTML=""; svg.innerHTML=""; box.classList.remove("pick");
+  const W=sea.clientWidth, Hh=sea.clientHeight, m=Math.min(W,Hh), kpx=W/390;
+  const s=Math.min(W/300, Hh/420)*0.95;            // glass units → px (same glass as in the toasts)
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
+  const HIS={x:W/2,y:Hh/2}, START={x:Math.max(G.w*s+14,W*0.15),y:Math.min(Hh-G.h*s-30,Hh*0.86)};
+  const TOP=Math.max(56,Hh*0.08), BOT=Math.max(84,Hh*0.11);
+  const hint=$("seaHint"), barEl=$("seaBar"), cue=$("seaCue");
+  hint.style.opacity=1; hint.textContent=TX.W_HINT1; barEl.classList.remove("on");
+  cue.textContent=(MODE==="interview")?CONFIG.CUE.words:"";
+  const seed=o.seed||((Math.random()*1e9)|0);
+
+  // ---------- words ----------
+  const inItems=shuffle(WPC.RULE.map(([id,ko])=>({id,text:ko})));
+  const outItems=shuffle(WPC.MEANING.map(([id,ko,en])=>({id,text:LANG==="ko"?ko:en})));
+  const ink=(p)=>`rgb(${Math.round(26+(200-26)*p/100)},${Math.round(26+(196-26)*p/100)},${Math.round(26+(187-26)*p/100)})`;
+  function makeWords(list,color){
+    return list.map(w=>{ const n=document.createElement("span"); n.className="w"; n.textContent=w.text;
+      n.style.fontSize=w.fs.toFixed(1)+"px"; n.style.fontWeight=w.fw; n.style.color=color; n.dataset.id=w.id;
+      box.appendChild(n);
+      return Object.assign(w,{el:n,ox:0,oy:0,vx:0,vy:0,sx:1,sy:1,fold:1,last:"",hx:w.cx-w.tw/2,hy:w.cy-w.th/2,maxInf:0}); });
+  }
+  const gw=G.w*s, gh=G.h*s;
+  const inHoles=[{x0:HIS.x-gw-14,x1:HIS.x+gw+14,y0:HIS.y-gh-14,y1:HIS.y+gh+30},{x0:START.x-gw-12,x1:START.x+gw+12,y0:START.y-gh-12,y1:START.y+gh+28}];
+  let words=makeWords(packWords(inItems,{x:0,y:0,w:W,h:Hh},d,{seed,min:d.inMin*kpx,max:d.inMax*kpx,pow:2.6,mult:1,repeat:true,holes:inHoles}).words, ink(d.ink));
+  let outWords=[];
+
+  // ---------- glasses, trace, chain ----------
+  const glassMark=(stroke,sw,dash)=>`<path d="${glassPath()} Z" fill="#f8f7f3" stroke="none"/><path d="${glassPath()}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"${dash?` stroke-dasharray="${dash}"`:""}/><line x1="${-G.b-2}" y1="${G.h*.3}" x2="${G.b+2}" y2="${G.h*.3}" stroke="${stroke}" stroke-width="${sw*.6}" vector-effect="non-scaling-stroke"/>`;
+  const traceH=el("path",{fill:"none",stroke:"#f8f7f3","stroke-width":d.trace+5,"stroke-opacity":.85,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const traceP=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":d.trace,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const chainH=el("path",{fill:"none",stroke:"#f8f7f3","stroke-width":6,"stroke-opacity":.85,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const chainP=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const ghostG=el("g",{opacity:0},svg); ghostG.innerHTML=glassMark("#b9b4a9",1.6,"3 3");
+  const fingerC=el("circle",{r:16,fill:"#1a1a1a","fill-opacity":.1,opacity:0},svg);
+  const hisG=el("g",{transform:`translate(${HIS.x} ${HIS.y}) scale(${s})`},svg); hisG.innerHTML=glassMark("#1a1a1a",1.8);
+  const hisLab=txt(svg,HIS.x,HIS.y+G.h*s+16,TX.W_HIS,{size:12,anchor:"middle"});
+  const clinkG=el("g",{opacity:0},svg);
+  const meWrap=el("g",{},svg);
+  let ring=null;
+  const meG=el("g",{},meWrap); meG.innerHTML=glassMark("#1a1a1a",1.8);
+  const meLab=txt(svg,START.x,START.y+G.h*s+16,TX.W_MINE,{size:12,anchor:"middle"});
+  const placeG=(g,x,y)=>g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`);
+
+  // ---------- state ----------
+  let phase=o.noTeaser?"idle":"teaser", me={x:START.x,y:START.y}, target={x:START.x,y:START.y}, ghost=null;
+  let dragging=false, lead=null, grab={dx:0,dy:0}, snapped=false, t0=null, lifts=0, trace=[], tToast=null, contact=null, side=null;
+  let passedIds=[], picked=[], taps=0, untaps=0, tPick=null, flipStart=null, ended=false, rafId=null, lastT=performance.now();
+  const TOUCHPX=TOUCH*s;
+  placeG(meG,me.x,me.y);
+  function showRing(){ if(ring) return; ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring","vector-effect":"non-scaling-stroke"},meG); meG.insertBefore(ring,meG.firstChild); }
+  function hideRing(){ if(ring){ring.remove();ring=null;} }
+
+  // ---------- teaser: a grey glass glides partway in and pushes the words aside, then fades ----------
+  const teaser={t0:performance.now(),T:2400};
+  if(phase==="teaser"){ hint.textContent=TX.W_DEMO; meWrap.setAttribute("opacity",0); meLab.style.opacity=0; }
+  else { showRing(); }
+  function teaserStep(now){
+    const k=Math.min(1,(now-teaser.t0)/teaser.T), mv=Math.min(1,k/0.72), e=mv<.5?2*mv*mv:1-Math.pow(-2*mv+2,2)/2;
+    const dx=HIS.x-START.x, dy=HIS.y-START.y, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L, bump=Math.sin(e*Math.PI)*L*0.08;
+    ghost={x:START.x+dx*0.4*e+nx*bump, y:START.y+dy*0.4*e+ny*bump};
+    placeG(ghostG,ghost.x,ghost.y);
+    const fade=k<0.08?k/0.08:(k>0.8?Math.max(0,1-(k-0.8)/0.2):1);
+    ghostG.setAttribute("opacity",fade); fingerC.setAttribute("opacity",fade*(k<0.72?1:0));
+    fingerC.setAttribute("cx",ghost.x+8*s); fingerC.setAttribute("cy",ghost.y+G.h*s*0.5);
+    if(k>=1){ ghost=null; ghostG.setAttribute("opacity",0); fingerC.setAttribute("opacity",0); phase="idle";
+      meWrap.setAttribute("opacity",1); meLab.style.opacity=1; showRing(); hint.textContent=TX.W_HINT1; }
+  }
+
+  // ---------- physics: the words make way and spring back; squeezed along the push ----------
+  const R0=d.radius*kpx, GHW=G.w*s, GHH=G.h*s;
+  function sources(){
+    const S=[];   // the father stands in a clearing (a hole in the layout); only a moving glass pushes words
+    if(phase==="idle"||phase==="drag"||phase==="toasted") S.push({x:me.x,y:me.y,r:R0,hw:GHW,hh:GHH});
+    if(ghost) S.push({x:ghost.x,y:ghost.y,r:R0,hw:GHW,hh:GHH});
+    return S;
+  }
+  function physics(list,dt,S,track){
+    const k=d.stiff, c=2*Math.sqrt(k)*0.72, sqk=1-Math.exp(-dt*16);
+    for(const w of list){
+      let tx=0,ty=0,sxT=1,syT=1,best=0;
+      for(const q of S){
+        const dx=w.cx-q.x, dy=w.cy-q.y;
+        const gx=Math.max(0,Math.abs(dx)-w.tw/2-q.hw), gy=Math.max(0,Math.abs(dy)-w.th/2-q.hh), gap=Math.hypot(gx,gy);
+        if(gap<q.r){ const inf=Math.pow(1-gap/q.r,1.4), L=Math.hypot(dx,dy)||1; let nx=dx/L, ny=dy/L;
+          if(Math.abs(dx)<w.tw/2){ nx*=0.35; const l2=Math.hypot(nx,ny)||1; nx/=l2; ny/=l2; }   // the glass is under a long word: it moves up or down
+          tx+=nx*inf*q.r*d.push; ty+=ny*inf*q.r*d.push;
+          if(inf>best){ best=inf; sxT=1-d.squeeze*inf*nx*nx; syT=1-d.squeeze*inf*ny*ny; } }
+      }
+      if(track&&best>w.maxInf) w.maxInf=best;
+      w.vx+=(k*(tx-w.ox)-c*w.vx)*dt; w.vy+=(k*(ty-w.oy)-c*w.vy)*dt; w.ox+=w.vx*dt; w.oy+=w.vy*dt;
+      w.sx+=(sxT-w.sx)*sqk; w.sy+=(syT-w.sy)*sqk;
+      const fx=Math.max(0.0001,Math.abs(Math.cos(Math.PI*(1-w.fold)/2)));
+      const tf=`translate3d(${(w.hx+w.ox).toFixed(1)}px,${(w.hy+w.oy).toFixed(1)}px,0) scale(${(w.sx*fx).toFixed(3)},${w.sy.toFixed(3)}) rotate(${w.rot.toFixed(1)}deg)`;
+      if(tf!==w.last){ w.el.style.transform=tf; w.last=tf; }
+    }
+  }
+
+  // ---------- the glass follows the finger smoothly (a short lag, so it glides instead of jittering) ----------
+  function moveGlass(dt){
+    const a=1-Math.exp(-dt*1000/Math.max(8,d.smooth));
+    me.x+=(target.x-me.x)*a; me.y+=(target.y-me.y)*a;
+    placeG(meG,me.x,me.y); meLab.setAttribute("x",me.x); meLab.setAttribute("y",me.y+G.h*s+16);
+    if(t0!==null){ const l=trace[trace.length-1];
+      if(!l||Math.hypot(me.x-l[0],me.y-l[1])>=2.5){ trace.push([me.x,me.y,Math.round(performance.now()-t0)]); const dd=smoothD(trace.map(q=>[q[0],q[1]])); traceP.setAttribute("d",dd); traceH.setAttribute("d",dd); } }
+    const atSnap=snapped&&Math.hypot(me.x-target.x,me.y-target.y)<1.2;
+    showClink(atSnap);
+    if(atSnap&&!dragging&&phase==="drag") doToast();
+  }
+  function showClink(on){
+    if(!on){ clinkG.setAttribute("opacity",0); return; }
+    if(clinkG.getAttribute("opacity")==="1") return;
+    clinkG.innerHTML=""; const cx=(me.x+HIS.x)/2, cy=Math.min(me.y,HIS.y)-G.h*s-6;
+    [[-8,-10],[0,-13],[8,-10]].forEach(([dx,dy])=>el("line",{x1:cx+dx*.4,y1:cy+dy*.3,x2:cx+dx,y2:cy+dy,stroke:"#1a1a1a","stroke-width":1.4,"stroke-linecap":"round"},clinkG));
+    clinkG.setAttribute("opacity",1); if(navigator.vibrate) navigator.vibrate(15);
+  }
+
+  // ---------- input ----------
+  function pxy(e){ const r=sea.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  sea.onpointerdown=e=>{
+    if(e.target.closest("#seaBar,#dp,#dpt")) return;
+    const p=pxy(e);
+    if(phase==="idle"||phase==="drag"){
+      if(dragging) return;
+      if(Math.abs(p.x-me.x)>G.w*s+30||Math.abs(p.y-me.y)>G.h*s+30){ toast(TX.W_GRAB); return; }
+      hideRing(); dragging=true; lead=e.pointerId; grab={dx:me.x-p.x,dy:me.y-p.y};
+      try{sea.setPointerCapture(e.pointerId);}catch(err){}
+      if(t0===null){ t0=performance.now(); trace=[[me.x,me.y,0]]; hint.style.opacity=0; }
+      if(phase==="idle") phase="drag";
+      e.preventDefault();
+    } else if(phase==="pick") tapAt(p,e);
+  };
+  sea.onpointermove=e=>{
+    if(!dragging||e.pointerId!==lead) return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e], q=pxy(evs[evs.length-1]||e);
+    let x=Math.max(G.w*s,Math.min(W-G.w*s,q.x+grab.dx)), y=Math.max(G.h*s+4,Math.min(Hh-G.h*s-4,q.y+grab.dy));
+    const dx=x-HIS.x, dy=y-HIS.y;
+    if(Math.abs(dx)<TOUCHPX+16*s&&Math.abs(dy)<G.h*s*1.6){ const sd=dx>=0?1:-1; x=HIS.x+sd*TOUCHPX; y=Math.max(HIS.y-G.h*s*1.5,Math.min(HIS.y+G.h*s*1.5,y)); snapped=true; }
+    else snapped=false;
+    target={x,y};
+  };
+  sea.onpointerup=sea.onpointercancel=e=>{
+    if(dragging&&e.pointerId===lead){ dragging=false; if(!snapped){ lifts++; } }
+  };
+
+  // ---------- the toast, then the words turn around ----------
+  function doToast(){
+    phase="toasted"; tToast=performance.now();
+    passedIds=words.filter(w=>w.maxInf>0.25).map(w=>w.id).filter((v,i,a)=>a.indexOf(v)===i);
+    contact=Math.round((me.y-HIS.y)/s); side=me.x>=HIS.x?"right":"left";
+    if(navigator.vibrate) navigator.vibrate([20,40,20]);
+    trace.push([me.x,me.y,Math.round(tToast-t0)]);
+    hisLab.style.opacity=0; meLab.style.opacity=0;
+    setTimeout(startFlip,520);
+  }
+  function startFlip(){
+    const region={x:8,y:TOP,w:W-16,h:Hh-TOP-BOT};
+    const outHoles=[{x0:HIS.x-TOUCHPX-gw-16,x1:HIS.x+TOUCHPX+gw+16,y0:HIS.y-gh-40,y1:HIS.y+gh*1.6+12}];
+    const lay=fitUnique(outItems,region,d,{seed:seed+1,min:d.outMin*kpx,max:d.outMax*kpx,pow:1.6,holes:outHoles});
+    outWords=makeWords(lay.words,ink(d.outInk)); outWords.forEach(w=>w.fold=0);
+    const maxD=Math.hypot(W,Hh)/2; flipStart=performance.now();
+    words.forEach(w=>w.delay=Math.hypot(w.cx-HIS.x,w.cy-HIS.y)/maxD*650);
+    outWords.forEach(w=>w.delay=Math.hypot(w.cx-HIS.x,w.cy-HIS.y)/maxD*650+200);
+    phase="flip";
+  }
+  function flipStep(now){
+    const t=now-flipStart, F=230; let allDone=true;
+    for(const w of words){ const k=Math.min(1,Math.max(0,(t-w.delay)/F)); w.fold=1-k; if(k<1) allDone=false; }
+    for(const w of outWords){ const k=Math.min(1,Math.max(0,(t-w.delay)/F)); w.fold=k; if(k<1) allDone=false; }
+    if(allDone){ words.forEach(w=>w.el.remove()); words=[]; phase="pick"; tPick=performance.now(); toPick(); }
+  }
+  function toPick(){
+    box.classList.add("pick"); hint.textContent=TX.W_HINT2; hint.style.opacity=1; traceP.setAttribute("stroke-opacity",.35); traceH.setAttribute("stroke-opacity",0);
+    barEl.classList.add("on"); updBar();
+    $("seaDone").onclick=()=>finish(false); $("seaNone").onclick=()=>finish(true);
+  }
+  function tapAt(p,e){
+    let w=outWords.find(x=>x.el===e.target||x.el.contains(e.target));
+    if(!w){ let bd=1e9; for(const x of outWords){ const dd=Math.hypot(x.cx+x.ox-p.x,x.cy+x.oy-p.y)-Math.max(x.tw,x.th)/2; if(dd<bd){bd=dd;w=x;} } if(bd>14) w=null; }
+    if(!w) return;
+    taps++;
+    if(picked.includes(w.id)){ picked=picked.filter(i=>i!==w.id); untaps++; }
+    else { picked.push(w.id); if(navigator.vibrate) navigator.vibrate(10); }
+    outWords.forEach(x=>x.el.classList.toggle("on",picked.includes(x.id)));
+    updBar();
+  }
+  function updBar(){ $("seaCnt").textContent=TX.W_CNT(picked.length); $("seaDone").disabled=!picked.length; $("seaNone").textContent=TX.W_NONE; $("seaDone").textContent=TX.W_DONE; }
+  function drawChain(){
+    if(phase!=="pick"&&phase!=="end"){ if(chainP.getAttribute("d")){chainP.setAttribute("d","");chainH.setAttribute("d","");} return; }
+    const a=[(me.x+HIS.x)/2,Math.min(me.y,HIS.y)-G.h*s];
+    const stops=[a,...picked.map(id=>{const w=outWords.find(x=>x.id===id); return w?[w.cx+w.ox,w.cy+w.oy+w.th*0.62]:null;}).filter(Boolean)];
+    let dd=""; for(let i=1;i<stops.length;i++) dd+=seg(stops[i-1],stops[i],i);
+    chainP.setAttribute("d",dd); chainH.setAttribute("d",dd);
+  }
+  function finish(none){
+    if(ended) return; ended=true; phase="end";
+    const msOut=Math.round(performance.now()-tPick);
+    barEl.classList.remove("on"); hint.style.opacity=0; box.classList.remove("pick");
+    outWords.forEach(w=>{ if(!picked.includes(w.id)) w.el.classList.add("gone"); });
+    const nm=v=>+((v)/m).toFixed(3);
+    let tr=trace; if(tr.length>450){ const st=Math.ceil(tr.length/450); tr=tr.filter((_,i)=>i%st===0||i===tr.length-1); }
+    const data={v:1, scenario:"father", W:Math.round(W), H:Math.round(Hh), s:+s.toFixed(3), m:Math.round(m),
+      start:[nm(START.x-HIS.x),nm(START.y-HIS.y)], pts:tr.flatMap(q=>[nm(q[0]-HIS.x),nm(q[1]-HIS.y),q[2]]),
+      ms_in:Math.round(tToast-t0), lifts, contact, side,
+      passed:passedIds, picked:none?[]:picked.slice(), none:!!none, taps, untaps, ms_out:msOut, design:d};
+    setTimeout(()=>{
+      barEl.classList.add("on"); $("seaCnt").textContent=none?TX.W_NONE:picked.map(id=>{const w=WPC.MEANING.find(x=>x[0]===id);return w?(LANG==="ko"?w[1]:w[2]):id;}).join(", ");
+      $("seaNone").textContent=""; $("seaDone").disabled=false; $("seaDone").textContent=o.design?"↺":TX.NEXT;
+      $("seaDone").onclick=()=>{ stop(); resolve(data); };
+    },900);
+  }
+
+  // ---------- the loop ----------
+  function frame(now){
+    if(abort.flag) return;
+    const dt=Math.min(0.05,Math.max(0.001,(now-lastT)/1000)); lastT=now;
+    if(phase==="teaser") teaserStep(now);
+    if(phase==="drag"||phase==="idle") moveGlass(dt);
+    if(phase==="flip") flipStep(now);
+    const S=sources();
+    physics(words,dt,S,phase==="drag");
+    if(outWords.length) physics(outWords,dt,S,false);
+    drawChain();
+    rafId=requestAnimationFrame(frame);
+  }
+  const abort={flag:false}; WP.abort=abort;
+  function stop(){ abort.flag=true; cancelAnimationFrame(rafId); sea.onpointerdown=sea.onpointermove=sea.onpointerup=sea.onpointercancel=null; }
+  WP.stop=()=>{ stop(); resolve({aborted:true}); };
+  WP.flipNow=()=>{ if(phase==="teaser"||phase==="idle"||phase==="drag"){ ghost=null; ghostG.setAttribute("opacity",0); fingerC.setAttribute("opacity",0); meWrap.setAttribute("opacity",1);
+    snapped=true; target={x:HIS.x+TOUCHPX,y:HIS.y}; me={...target}; placeG(meG,me.x,me.y); hideRing(); if(t0===null){t0=performance.now();trace=[[START.x,START.y,0],[me.x,me.y,1]];} doToast(); } };
+  rafId=requestAnimationFrame(frame);
+});}
+
+/* ---------- design mode: the word path alone, with sliders (nothing is saved) ---------- */
+const DP_FIELDS=[
+  ["Words in (rule words)"],
+  ["inMin","size min",6,40,1],["inMax","size max",10,120,1],
+  ["Words out (after the toast)"],
+  ["outMin","size min",8,60,1],["outMax","size max",10,120,1],["outInk","grey of unpicked words (%)",0,90,1],
+  ["Type"],
+  ["heavy","share of heavy words",0,1,0.05],["light","share of light words",0,1,0.05],["ink","grey of words in (%)",0,90,1],
+  ["gap","space between words (em)",0,1.2,0.02],["lineH","line height",0.7,1.6,0.02],
+  ["Neigung"],
+  ["angle","angle of the whole page (°)",-45,45,1],["tilt","tilt of single words (± °)",0,45,1],
+  ["Movement"],
+  ["radius","how far words make way (px)",20,160,1],["push","how strongly they move aside",0,1.5,0.02],
+  ["squeeze","squeeze",0,0.9,0.02],["stiff","spring (low = soft, slow)",30,500,5],
+  ["smooth","glass lag (ms)",0,200,5],["trace","line weight (px)",0.4,5,0.1]
+];
+async function initDesign(){
+  document.documentElement.lang=LANG; document.title="Word path, design";
+  $("app").style.display="none";
+  const sea=$("sea"); sea.classList.add("on");
+  let d=wpDesign();
+  const panel=document.createElement("div"); panel.id="dp"; panel.className="dp";
+  const tog=document.createElement("button"); tog.id="dpt"; tog.className="dpt"; tog.textContent="Design";
+  sea.appendChild(tog); sea.appendChild(panel);
+  tog.onclick=()=>panel.classList.toggle("on");
+  const restart=(noTeaser)=>{ lsSet("ctr_wp_design",d); if(WP.stop) WP.stop(); setTimeout(()=>loop(noTeaser),30); };
+  panel.innerHTML=DP_FIELDS.map(f=>f.length===1?`<div class="dph">${f[0]}</div>`:
+    `<label><span>${f[1]} <b id="v_${f[0]}">${d[f[0]]}</b></span><input type="range" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${d[f[0]]}" data-k="${f[0]}"></label>`).join("")+
+    `<div class="dpb"><button class="b" id="dpFlip">Flip now</button><button class="b" id="dpAgain">Again</button></div>
+     <div class="dpb"><button class="b" id="dpCopy">Copy settings</button><button class="b" id="dpReset">Reset</button></div>
+     <textarea id="dpOut" rows="3" readonly></textarea><p class="dpn">Changes apply when you let go of a slider. Nothing in design mode is saved to the sheet. When you like it: Copy settings and send them to me.</p>`;
+  panel.querySelectorAll("input[type=range]").forEach(inp=>{
+    inp.oninput=()=>{ $("v_"+inp.dataset.k).textContent=inp.value; };
+    inp.onchange=()=>{ d[inp.dataset.k]=+inp.value; restart(true); };
+  });
+  $("dpFlip").onclick=()=>WP.flipNow&&WP.flipNow();
+  $("dpAgain").onclick=()=>restart(false);
+  $("dpReset").onclick=()=>{ d=Object.assign({},CONFIG.WORDPATH.DESIGN); lsSet("ctr_wp_design",d); location.reload(); };
+  $("dpCopy").onclick=async()=>{ const s=JSON.stringify(d); $("dpOut").value=s; try{ await navigator.clipboard.writeText(s); toast("Settings copied"); }catch(e){ $("dpOut").select(); toast("Select the text and copy it"); } };
+  let rz=null; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>restart(true),300); });
+  async function loop(noTeaser){ const r=await runWords({design:d,noTeaser}); if(r&&!r.aborted) loop(false); }
+  loop(false);
+}
+
+/* ============================================================
+   B, photos (only the ones that exist in the repo)
    ============================================================ */
 async function loadPhotos(){ // tries b1 … b6 with each file ending; returns the paths that load
   const one=n=>new Promise(r=>{let i=0;const next=()=>{if(i>=CONFIG.PHOTO_EXT.length) return r(null);
@@ -889,7 +1222,7 @@ function wordLayout(){
   const fixed=CONFIG.WORDS.filter(w=>!w.open);
   return fixed.map((w,i)=>({id:state.layout[i],x:w.x,y:w.y})).concat(CONFIG.WORDS.filter(w=>w.open).map(w=>({...w})));
 }
-function runRound(sc,idx,words,hands){ return new Promise(resolve=>{ // hands: 1 or 2, chosen when picking up the glass
+function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; // one line; the hands themselves are on the interview video
   words.forEach(w=>delete w._r);
   setHead(TX.ROUND(idx+1,state.order.length), TX.ACT_Q, TX.ACT_HINT, "toast");
   const svg=resetStage("svg","0 0 300 400");
@@ -980,7 +1313,7 @@ function runRound(sc,idx,words,hands){ return new Promise(resolve=>{ // hands: 1
                {label:TX.NEXT,primary:true,disabled:true,onClick:()=>{
                  bar.btn[1].disabled=true;
                  const first=firstTouch!==null&&raisedAt!==null&&firstTouch<=raisedAt+1?"you":"other";
-                 resolve({contact,hands,first,lead_ms:Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER)),words:picked,path:pts});}}]});
+                 resolve({contact,first,lead_ms:Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER)),words:picked,path:pts});}}]});
     updateBar();
     anchor.setAttribute("cx",pos.x); anchor.setAttribute("cy",pos.y-G.h); anchor.setAttribute("opacity",1);
   }
@@ -1001,7 +1334,7 @@ function runRound(sc,idx,words,hands){ return new Promise(resolve=>{ // hands: 1
     }
   }
   function updateBar(){
-    const c=$("coll"); if(c) c.innerHTML=picked.length?esc(TX.COLLECTED)+" <b>"+picked.map(wordLab).map(esc).join(" · ")+"</b>":"<span style='color:#8a8780'>"+esc(TX.NONE)+"</span>";
+    const c=$("coll"); if(c) c.innerHTML=picked.length?esc(TX.COLLECTED)+" <b>"+picked.map(wordLab).map(esc).join(", ")+"</b>":"<span style='color:#8a8780'>"+esc(TX.NONE)+"</span>";
     if(bar) bar.btn[1].disabled=!picked.length;
   }
 });}
@@ -1080,18 +1413,19 @@ function runMap(){ return new Promise(resolve=>{
    START PAGE (for me): the plain link without a code
    ============================================================ */
 function initLauncher(){
-  document.documentElement.lang="en"; document.title="Five toasts · research app";
+  document.documentElement.lang="en"; document.title="Five toasts, research app";
   document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
   $("app").style.display="none"; const L=$("launch"); L.style.display="block";
-  L.innerHTML=`<div class="kicker">Research app · HSLU</div><div class="rtitle">Five toasts</div>
+  L.innerHTML=`<div class="kicker">Research app, HSLU</div><div class="rtitle">Five toasts</div>
     <form id="lf" class="lrow"><input id="lc" placeholder="Participant code, e.g. P1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b primary" type="submit">Start</button></form>
     <div class="lnote">Starts the interview in Korean, saved under this code. Each participant's own link is also at the top of their page in Notion (02 Interviews).</div>
-    <div class="lbtns"><a class="b" href="?p=P0&lang=en&test=1">Test run in English</a><a class="b" href="?view=results">Results</a></div>`;
+    <div class="lbtns"><a class="b" href="?p=P0&lang=en&test=1">Test run in English</a><a class="b" href="?view=results">Results</a></div>
+    <div class="lbtns" style="margin-top:10px"><a class="b" href="?design=1">Word path, design mode</a></div>`;
   $("lf").onsubmit=e=>{e.preventDefault(); const c=$("lc").value.toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,12); if(!c){$("lc").focus();return;} location.href="?p="+encodeURIComponent(c);};
 }
 
 /* ============================================================
-   RESULTS (for me): ?view=results = Korean participants · &src=test = tests · &p=P1 or &uid=… = one person
+   RESULTS (for me): ?view=results = Korean participants, &src=test = tests, &p=P1 or &uid=… = one person
    ============================================================ */
 function parseRow(r){ if(r.data&&typeof r.data==="string"){try{r.data=JSON.parse(r.data);}catch(e){r.data=null;}} r.time=r.t||r.ts||r.time||""; return r; }
 function tms(r){ const t=Date.parse(r.time); return isNaN(t)?0:t; }
@@ -1102,7 +1436,7 @@ function sessions(rows){ // one entry per run of the app (uid)
   return Object.values(m);
 }
 function rhead(active){
-  return `<div class="rtop"><div class="kicker">Research app · Five toasts</div>
+  return `<div class="rtop"><div class="kicker">Research app, five toasts</div>
     <div class="rtabs"><a href="?view=results" class="${active==="ko"?"on":""}">Korean participants</a><a href="?view=results&src=test" class="${active==="test"?"on":""}">Tests</a></div>
     <button class="rrel" onclick="location.reload()">↻ Reload</button></div>`;
 }
@@ -1111,7 +1445,7 @@ const nothing=t=>`<p class="how" style="margin-left:0">${t||"No answers yet."}</
 
 async function initResults(){
   document.body.style.overflow="auto"; document.body.style.touchAction="auto"; document.body.style.userSelect="text";
-  document.documentElement.lang="en"; document.title="Five toasts · results";
+  document.documentElement.lang="en"; document.title="Five toasts, results";
   $("app").style.display="none"; const R=$("results"); R.style.display="block";
   const tests=P.get("src")==="test";
   R.innerHTML=rhead(tests?"test":"ko")+`<div class="rsum" style="margin-top:30px">Loading…</div>`;
@@ -1129,31 +1463,29 @@ async function initResults(){
   let ss=sessions(rows.filter(r=>tests?r.src==="test":r.src!=="test"));
   if(!tests){ const last={}; ss.forEach(s=>{const k=s.code||s.uid; if(!last[k]||s.t>last[k].t) last[k]=s;}); ss=Object.values(last); }
   ss.sort((a,b)=>tests?a.t-b.t:String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
-  const label=s=>tests?`${s.code||"run"} · ${fmtTime(s.t)}`:(s.code||"no code");
+  const label=s=>tests?`${s.code||"run"}, ${fmtTime(s.t)}`:(s.code||"no code");
   ss.forEach(s=>s.rows.forEach(r=>r._label=label(s)));
   const use=ss.flatMap(s=>s.rows);
   const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final"&&(r.note||r.who));
-  const As=use.filter(r=>r.kind==="a"&&r.data), Cs=use.filter(r=>r.kind==="c"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data);
-  const Fs=use.filter(r=>r.kind==="fix"&&r.data), Ls=use.filter(r=>r.kind==="ladder"&&r.data);
+  const Ages=use.filter(r=>r.kind==="age"&&r.data), As=use.filter(r=>r.kind==="a"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data), Ws=use.filter(r=>r.kind==="words"&&r.data);
 
   let h=rhead(tests?"test":"ko")+`<div class="rtitle">${tests?"Tests":"Korean participants"}</div>`;
   if(!ss.length){
     R.innerHTML=h+`<div class="rsum">${tests?"No test runs yet. They appear here as soon as the first step of a test link (…&test=1) is saved.":"No interviews yet. They appear here as soon as the first step is saved."}</div>`; return;
   }
-  h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")} · ${rounds.length} toasts${demo?" · demo mode (this browser only)":""}</div>
+  h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")}, ${rounds.length} toasts${demo?", demo mode (this browser only)":""}</div>
     <div class="chips"><span>${tests?"Runs:":"People:"}</span>${ss.map(s=>`<a href="?view=results&${tests?"uid="+s.uid:"p="+encodeURIComponent(s.code)}">${esc(label(s))}</a>`).join("")}</div>`;
-  h+=sec(1,"Glass height across the five","Each line is one person. Below the dashed line = their glass lower than the other person's glass. <b>Filled dot = two hands</b>, empty dot = one hand.",
-    `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`);
-  h+=sec(2,"Every toast, by relationship","Every thin line is one glass moving towards the other person's glass (bold). A double line = two hands.",
+  h+=sec(1,"Who's older? Two dots",AGE_HOW,ageAll(Ages));
+  h+=sec(2,"Traces: who is older?","The same question, now with glasses. A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
+  h+=sec(3,"Five toasts","Glass height across the five. Each line is one person. Below the dashed line = their glass lower than the other person's glass.",
+    `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
+    `<h3 class="rsub">Every toast, by relationship</h3><p class="how">Every thin line is one glass moving towards the other person's glass (bold).</p>`+
     `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>panelAll(id,rounds.filter(r=>r.scenario===id))).join("")}</div>`);
-  h+=sec(3,"Where they place the five people","Up = above me, down = below me, right = more distant. Small dots = one person each, numbered dots = the average.",
+  h+=sec(4,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant. Small dots = one person each, numbered dots = the average.",
     `<div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`);
-  h+=sec(4,"Fix my toast","How they redrew a foreigner's toast with the partner's father. Grey dotted: the foreigner's toast (same height, one hand). Black: one line = one hand, two lines = two hands. <b>Grey: the free pen</b>, anything my lines can't show.",fixAll(Fs));
-  h+=sec(5,"Step by step · when does the toast become readable?","The same toast (A's glass lower, under B's rim) shown four times, one layer more each time: point, line, plane, object. Each bar shows how people answered at that level.",tableLadder(Ls));
-  h+=sec(6,"Test A · Who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
-  h+=sec(7,"Test C · Which drawing feels closest?","The toast with the partner's father, drawn three ways. The glasses always touch.",tableC(Cs));
-  h+=sec(8,"Test B · Hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
-  h+=sec(9,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
+  h+=sec(5,"Photos: hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
+  h+=sec(6,"Word path",WP_HOW,wpAll(Ws));
+  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
   R.innerHTML=h;
   drawSlope($("slope"),rounds,true);
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc),CONFIG.COLORS[svg.dataset.sc],.55));
@@ -1162,14 +1494,15 @@ async function initResults(){
     if(Bs.length) $("bres").innerHTML=tableB(Bs,ph); });
 }
 
+
 function panelAll(id,rs){
   const n=rs.length, hc={lower:0,level:0,higher:0}; rs.forEach(r=>hc[heightClass(+r.contact||0)]++);
-  const two=rs.filter(r=>+r.hands===2).length, first=rs.filter(r=>r.first==="you").length;
+  const first=rs.filter(r=>r.first==="you").length;
   const wc={}; rs.forEach(r=>(r.words||[]).forEach(w=>wc[w]=(wc[w]||0)+1));
   const top=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,4);
   return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg>
     <div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>
-    <div class="s">${n?`glass lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands <b>${two}</b> of ${n} · started first <b>${first}</b> of ${n}`:"no toasts yet"}</div>
+    <div class="s">${n?`glass lower <b>${hc.lower}</b>, same <b>${hc.level}</b>, higher <b>${hc.higher}</b><br>started first <b>${first}</b> of ${n}`:"no toasts yet"}</div>
     <div class="tags">${top.map(([w,c])=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")} <b>${c}</b></span>`).join("")}</div></div>`;
 }
 function drawTraces(svg,rs,color,op){
@@ -1197,14 +1530,12 @@ function drawSlope(sv,rounds,labels){
     const pts=CONFIG.RESULT_ORDER.map((id,i)=>{const r=rounds.filter(r=>r.uid===u&&r.scenario===id).pop();
       return r?{x:xs[i],y:y0+clamp(r.contact)*k,two:+r.hands===2,id,c:+r.contact||0,lab:r._label||""}:null;}).filter(Boolean);
     if(pts.length>1) el("path",{d:pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "),fill:"none",stroke:"#1a1a1a","stroke-width":1.3,"stroke-opacity":.3},sv);
-    pts.forEach(p=>{ const c=el("circle",{cx:p.x,cy:p.y,r:7,fill:p.two?CONFIG.COLORS[p.id]:"#f8f7f3",stroke:CONFIG.COLORS[p.id],"stroke-width":2.2},sv);
-      el("title",{},c).textContent=`${p.lab} · ${SC(p.id).en.short}: ${heightClass(p.c)} (${p.c>0?"+":""}${p.c}) · ${p.two?"two hands":"one hand"}`; });
+    pts.forEach(p=>{ const c=el("circle",{cx:p.x,cy:p.y,r:7,fill:CONFIG.COLORS[p.id],stroke:CONFIG.COLORS[p.id],"stroke-width":2.2},sv);
+      el("title",{},c).textContent=`${p.lab}, ${SC(p.id).en.short}: ${heightClass(p.c)} (${p.c>0?"+":""}${p.c})`; });
     if(labels&&pts.length) ends.push({y:pts[pts.length-1].y,lab:pts[0].lab});
   });
   ends.sort((a,b)=>a.y-b.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<15) ends[i].y=ends[i-1].y+15;
   ends.forEach(e=>txt(sv,xs[4]+22,e.y+4,e.lab,{size:12,fill:"#1a1a1a"}));
-  el("circle",{cx:720,cy:381,r:6,fill:"#8a8780",stroke:"#8a8780","stroke-width":2},sv); txt(sv,732,385,"two hands",{size:12});
-  el("circle",{cx:830,cy:381,r:6,fill:"#f8f7f3",stroke:"#8a8780","stroke-width":2},sv); txt(sv,842,385,"one hand",{size:12});
 }
 function mapLegend(){
   return `<div class="legend">${CONFIG.RESULT_ORDER.map((id,i)=>`<span><i class="num" style="background:${CONFIG.COLORS[id]}">${i+1}</i>${esc(SC(id).en.short)}</span>`).join("")}</div>`;
@@ -1219,12 +1550,12 @@ function drawResultMap(svg,maps,avg){
   el("circle",{cx:MX,cy:MY,r:8,fill:"#1a1a1a"},svg); txt(svg,MX,MY+24,"me",{size:11,fill:"#1a1a1a",anchor:"middle"});
   const sum={};
   maps.forEach(m=>CONFIG.RESULT_ORDER.forEach((id,i)=>{ const v=m.data&&m.data[id]; if(!v) return; const [x,y]=at(v[0],v[1]);
-    if(avg){ const c=el("circle",{cx:x,cy:y,r:4.5,fill:CONFIG.COLORS[id],"fill-opacity":.45},svg); el("title",{},c).textContent=`${m._label||""} · ${SC(id).en.short}`; }
+    if(avg){ const c=el("circle",{cx:x,cy:y,r:4.5,fill:CONFIG.COLORS[id],"fill-opacity":.45},svg); el("title",{},c).textContent=`${m._label||""}, ${SC(id).en.short}`; }
     else numDot(svg,x,y,i+1,CONFIG.COLORS[id],SC(id).en.short);
     (sum[id]=sum[id]||[]).push(v); }));
   if(avg) CONFIG.RESULT_ORDER.forEach((id,i)=>{ const vs=sum[id]; if(!vs) return;
     const d=vs.reduce((a,v)=>a+v[0],0)/vs.length, hh=vs.reduce((a,v)=>a+v[1],0)/vs.length, [x,y]=at(d,hh);
-    numDot(svg,x,y,i+1,CONFIG.COLORS[id],`${SC(id).en.short} · average of ${vs.length}`); });
+    numDot(svg,x,y,i+1,CONFIG.COLORS[id],`${SC(id).en.short}, average of ${vs.length}`); });
 }
 function numDot(svg,x,y,n,color,title){
   const g=el("g",{},svg); el("circle",{cx:x,cy:y,r:11,fill:color,stroke:"#f8f7f3","stroke-width":2},g);
@@ -1247,13 +1578,6 @@ function tableA(As){
     CONFIG.TRACES.map(t=>{const c=cnt(t.id), n=A_KEYS.reduce((a,[k])=>a+c[k],0);
       return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td><div class="bar">${A_KEYS.map(([k,l,cl])=>c[k]?`<span class="${cl}" style="flex:${c[k]}" title="${l}: ${c[k]}">${c[k]}</span>`:"").join("")||`<span style="flex:1;color:var(--mute)">–</span>`}</div></td><td style="width:60px;color:var(--mute);font-size:13px">n = ${n}</td></tr>`;}).join("")+`</table>`;
 }
-function tableC(Cs){
-  if(!Cs.length) return nothing();
-  const c={}; Cs.forEach(x=>c[x.data.choice]=(c[x.data.choice]||0)+1);
-  const kinds=Object.keys(CONFIG.C_KINDS), other=Object.keys(c).filter(k=>k!=="none"&&!kinds.includes(k));
-  return `<div class="cres">${kinds.map((k,i)=>`<div class="cr"><div class="cthumb">${drawC(k,i,{him:"father",me:"you"})}</div><div class="t">${esc(CONFIG.C_KINDS[k])}</div><div class="cnt">${c[k]||0} <span>of ${Cs.length}</span></div></div>`).join("")}</div>
-    <p class="how" style="margin-left:0;margin-top:14px">None of them: <b>${c.none||0}</b>${other.length?` · from an older version of the test: ${other.map(k=>`${esc(k)} <b>${c[k]}</b>`).join(", ")}`:""}</p>`;
-}
 function tableB(Bs,realPhotos){
   const real={}; (realPhotos||[]).forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
   const groups=[["With the real photos",Bs.filter(b=>!b.data.placeholder),false],["With placeholders",Bs.filter(b=>b.data.placeholder),true]].filter(g=>g[1].length);
@@ -1262,61 +1586,79 @@ function tableB(Bs,realPhotos){
     const avg=id=>{const r=bs.map(b=>(b.data.order||[]).indexOf(id)).filter(i=>i>=0);return r.length?r.reduce((a,i)=>a+i+1,0)/r.length:99;};
     const too=id=>bs.filter(b=>b.data.too_much===id).length;
     ids.sort((a,b)=>avg(a)-avg(b));
-    return `<div class="bgroup"><div class="bh">${name} · ${bs.length} ${bs.length===1?"answer":"answers"}</div><div class="bres">`+
+    return `<div class="bgroup"><div class="bh">${name}, ${bs.length} ${bs.length===1?"answer":"answers"}</div><div class="bres">`+
       ids.map((id,i)=>`<div class="br"><img src="${esc(ph||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span>
-        <div class="s">${esc(id)} · average rank <b>${avg(id).toFixed(1)}</b><br>“too much” from here: <b>${too(id)}</b></div></div>`).join("")+
+        <div class="s">${esc(id)}, average rank <b>${avg(id).toFixed(1)}</b><br>“too much” from here: <b>${too(id)}</b></div></div>`).join("")+
       `</div><p class="how" style="margin-left:0;margin-top:10px">Nothing too much: <b>${bs.filter(b=>b.data.too_much==="none").length}</b></p></div>`;
   }).join("");
 }
-const L_KEYS=[["A","A older","k1"],["B","B older","k2"],["same","same age","k3"],["unsure","can't tell yet","k4"]];
-function readsFrom(ans){ // the level from which their answer stays the same until the end (null = not even with the glasses)
-  const L=CONFIG.LADDER.map(l=>l.id), last=ans&&ans[L[L.length-1]];
-  if(!last||last==="unsure") return null;
-  let i=L.length-1; while(i>0&&ans[L[i-1]]===last) i--; return L[i];
-}
-const ladderThumb=level=>`<svg viewBox="96 78 160 180" xmlns="${NS}">${ladderMarkup(level,false)}</svg>`;
-function tableLadder(Ls){
-  if(!Ls.length) return nothing();
-  const L=CONFIG.LADDER, rf={}; let never=0;
-  Ls.forEach(r=>{const f=readsFrom(r.data.answers); if(f) rf[f]=(rf[f]||0)+1; else never++;});
-  return `<div class="akey">${L_KEYS.map(([,l,c])=>`<span><i class="${c}"></i>${l}</span>`).join("")}</div><div class="lad">`+
-    L.map((l,i)=>{ const c={A:0,B:0,same:0,unsure:0}; Ls.forEach(r=>{const v=r.data.answers&&r.data.answers[l.id]; if(v in c) c[v]++;});
-      return `<div class="lc"><div class="lthumb">${ladderThumb(i+1)}</div><div class="t">${i+1} · ${esc(l.name)} <span>· ${esc(l.desc)}</span></div>`+
-        `<div class="bar">${L_KEYS.map(([k,lab,cl])=>c[k]?`<span class="${cl}" style="flex:${c[k]}" title="${lab}: ${c[k]}">${c[k]}</span>`:"").join("")||`<span style="flex:1;color:var(--mute)">–</span>`}</div>`+
-        `<div style="font-size:13px;color:var(--mute);margin-top:6px">read it from here on: <b style="color:var(--ink);font-weight:500">${rf[l.id]||0}</b></div></div>`; }).join("")+
-    `</div><p class="how" style="margin-left:0;margin-top:14px">“Read it from here on” = from this level to the last one, their answer stayed the same. Could not tell even with the glasses: <b>${never}</b> of ${Ls.length}.</p>`;
-}
-function ladderPerson(d){
-  const L=CONFIG.LADDER, f=readsFrom(d.answers), fi=L.findIndex(x=>x.id===f);
-  return `<div class="lad">${L.map((l,i)=>{const v=(d.answers||{})[l.id], k=L_KEYS.find(x=>x[0]===v);
-    return `<div class="lc"><div class="lthumb">${ladderThumb(i+1)}</div><div class="t">${i+1} · ${esc(l.name)}</div><div class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b style="color:var(--ink);font-weight:500">${esc(k?k[1]:"–")}</b></span></div></div>`;}).join("")}</div>`+
-    `<p class="how" style="margin-left:0;margin-top:14px">${f?`Reads it from level <b>${fi+1} · ${esc(L[fi].name)}</b> on.`:"Could not tell, even with the glasses."}</p>`;
-}
-function fixDrawing(d,o={}){ // one person's drawing; their glass sits at the end of their last path
-  if(!d||d.nothing) return "";
-  const ss=(d.strokes||[]).map(s=>({p:s.p,pts:pairs(s.pts)})), lp=lastPathStroke(ss);
-  let m=ss.map(s=>strokeMarkup(s,o)).join("");
-  if(lp){ const e=fixEnd(lp.pts); m+=glassAt(e[0],e[1],o.gc||"#1a1a1a",o.gw||1.6); }
-  return m;
-}
-function fixSummary(d){
-  if(!d) return "–"; if(d.nothing) return "<b>Nothing to fix</b>";
-  const e=d.end, n=d.n||{};
-  return (e?`glass <b>${heightClass(e.contact)}</b> (${e.contact>0?"+":""}${e.contact}) · <b>${e.hands===2?"two hands":"one hand"}</b>`:"only grey marks")+(n.free?` · grey marks <b>${n.free}</b>`:"");
-}
-function fixAll(Fs){
-  if(!Fs.length) return nothing();
-  const drawn=Fs.filter(f=>!f.data.nothing), hc={lower:0,level:0,higher:0}; let two=0, free=0;
-  drawn.forEach(f=>{const e=f.data.end; if(e){hc[heightClass(e.contact)]++; if(e.hands===2) two++;} if((f.data.n||{}).free) free++;});
-  const ov=fixBase("father's glass","before",false)+drawn.map(f=>fixDrawing(f.data,{op:.5,gc:"#8a8780",gw:1})).join("");
-  return `<div class="fixwrap"><svg viewBox="${FIXVB}">${ov}</svg><div class="stat">${Fs.length} ${Fs.length===1?"drawing":"drawings"} · nothing to fix <b>${Fs.length-drawn.length}</b><br>`+
-    `their glass lower <b>${hc.lower}</b> · same <b>${hc.level}</b> · higher <b>${hc.higher}</b><br>two hands on the path <b>${two}</b> of ${drawn.length}<br>used the grey pen <b>${free}</b> of ${drawn.length}`+
-    `<p class="how" style="margin:14px 0 0">The grey pen shows what my lines can't say yet. What each grey mark means is in the interview (I ask “What is this?”).</p></div></div>`+
-    `<div class="fixg">${Fs.map(f=>`<div class="fc"><svg viewBox="${FIXVB}">${fixBase("","",false)}${fixDrawing(f.data)}</svg><div class="s"><b>${esc(f._label||f.code||"")}</b><br>${fixSummary(f.data)}</div></div>`).join("")}</div>`;
-}
 function notesHTML(fs){
   if(!fs.length) return nothing();
-  return `<div class="notes">${fs.map(f=>`<div class="ncard"><div class="q2">“${esc(f.note||"–")}”</div>${f.note_en?`<div class="en">“${esc(f.note_en)}”</div>`:""}<div class="who">${esc(f._label||f.code||"")}${f.who?" · "+esc(f.who):""}${f.who_en?" · "+esc(f.who_en):""}</div></div>`).join("")}</div>`;
+  return `<div class="notes">${fs.map(f=>`<div class="ncard"><div class="q2">“${esc(f.note||"–")}”</div>${f.note_en?`<div class="en">“${esc(f.note_en)}”</div>`:""}<div class="who">${esc(f._label||f.code||"")}${f.who?", "+esc(f.who):""}${f.who_en?", "+esc(f.who_en):""}</div></div>`).join("")}</div>`;
+}
+
+/* ---------- results: who's older? (two dots) ---------- */
+const AGE_HOW="Each line is one person moving their own dot from the start (hollow) to toast the other dot. Only the age was named, no relationship. End dot: <b style=\"color:#9C454B\">red</b> = met lower than the other dot, <b style=\"color:#8a8780\">grey</b> = level, <b style=\"color:#5d7a92\">blue</b> = met higher.";
+const AGE_COL={lower:"#9C454B",level:"#8a8780",higher:"#5d7a92"}, AGE_EN={older:"much older",same:"same age",younger:"a few years younger"};
+const agePts=d=>{const p=[];for(let i=0;i+2<(d.pts||[]).length;i+=3)p.push([d.pts[i],d.pts[i+1]]);return p;};
+function ageThumb(list,rel,one){ // list: round data objects for this rel
+  const O=AGEF.other, Y=AGEF.you, R=AGEF.r;
+  let s=`<svg viewBox="${AGEF.VB}" xmlns="${NS}"><line x1="12" y1="${O.y}" x2="288" y2="${O.y}" stroke="#d9d6ce" stroke-width=".8" stroke-dasharray="3 4"/>`;
+  list.forEach(d=>{ const p=agePts(d); if(p.length>1) s+=`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="${one?1.6:1}" stroke-opacity="${one?.95:.45}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const e=p[p.length-1]; if(e) s+=`<circle cx="${e[0]}" cy="${e[1]}" r="${one?5:3.4}" fill="${AGE_COL[heightClass(d.contact?d.contact.dy:0)]}"/>`; });
+  s+=`<circle cx="${Y.x}" cy="${Y.y}" r="${R}" fill="#f8f7f3" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="${O.x}" cy="${O.y}" r="${R}" fill="#1a1a1a"/>`+
+    `<text x="${O.x}" y="${O.y-R-10}" font-size="13" fill="#8a8780" text-anchor="middle">${esc(AGE_EN[rel])}</text></svg>`;
+  return s;
+}
+const median=a=>{ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y), k=Math.floor(b.length/2); return b.length%2?b[k]:(b[k-1]+b[k])/2; };
+function ageAll(Ages){
+  if(!Ages.length) return nothing();
+  return `<div class="agep">${CONFIG.AGE.map(rel=>{
+    const list=Ages.map(a=>a.data.rounds&&a.data.rounds[rel]).filter(Boolean), hc={lower:0,level:0,higher:0};
+    list.forEach(d=>hc[heightClass(d.contact?d.contact.dy:0)]++);
+    return `<div class="ag">${ageThumb(list,rel,false)}<div class="t">${esc(AGE_EN[rel])}</div>`+
+      `<div class="s">met lower <b>${hc.lower}</b>, level <b>${hc.level}</b>, higher <b>${hc.higher}</b><br>median <b>${(median(list.map(d=>d.ms||0))/1000).toFixed(1)} s</b>, lifted the finger <b>${list.filter(d=>d.lifts).length}</b> of ${list.length}${list.some(d=>d.again)?`, redone <b>${list.filter(d=>d.again).length}</b>`:""}</div></div>`;
+  }).join("")}</div>`;
+}
+function agePerson(a){
+  return `<div class="agep">${(a.data.order||CONFIG.AGE).map((rel,i)=>{ const d=a.data.rounds&&a.data.rounds[rel];
+    return `<div class="ag">${ageThumb(d?[d]:[],rel,true)}<div class="t">${esc(AGE_EN[rel])} <span> round ${i+1}</span></div>`+
+      (d?`<div class="s">met <b>${heightClass(d.contact?d.contact.dy:0)}</b> (${d.contact&&d.contact.dy>0?"+":""}${d.contact?d.contact.dy:0}), took <b>${((d.ms||0)/1000).toFixed(1)} s</b>${d.lifts?`, lifted <b>${d.lifts}×</b>`:""}${d.again?`, redone <b>${d.again}×</b>`:""}</div>`:`<div class="s">not done</div>`)+`</div>`; }).join("")}</div>`;
+}
+
+/* ---------- results: word path ---------- */
+const WP_HOW="The way in through the rule words to the partner's father (bold glass in the middle), then the interpretation words they tapped after the toast. Positions are centred on the father's glass and scaled to the screen width, so different phones overlay.";
+const wpWord=id=>{ const w=CONFIG.WORDPATH.MEANING.find(x=>x[0]===id); return w?{ko:w[1],en:w[2]}:{ko:id,en:id}; };
+function wpSvg(list,one){ // normalised coordinates × 1000 (the smoothing rounds to 0.1)
+  const g=list[0]||{}, sc=((g.s&&g.m)?g.s/g.m:0.0032)*1000;
+  let s=`<svg viewBox="-560 -1100 1120 2200" xmlns="${NS}"><rect x="-560" y="-1100" width="1120" height="2200" fill="#fff"/>`;
+  list.forEach(d=>{ const p=[]; for(let i=0;i+2<(d.pts||[]).length;i+=3) p.push([Math.round(d.pts[i]*1000),Math.round(d.pts[i+1]*1000)]);
+    if(p.length>1) s+=`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="${one?1.6:1}" stroke-opacity="${one?.9:.4}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    if(d.start) s+=`<circle cx="${Math.round(d.start[0]*1000)}" cy="${Math.round(d.start[1]*1000)}" r="14" fill="none" stroke="#8a8780" stroke-width="1" vector-effect="non-scaling-stroke"/>`; });
+  s+=`<g transform="scale(${sc.toFixed(3)})"><path d="${glassPath()}" fill="none" stroke="#1a1a1a" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg>`;
+  return s;
+}
+function wpAll(Ws){
+  if(!Ws.length) return nothing();
+  const list=Ws.map(w=>w.data), cnt={}, first={}; let none=0;
+  list.forEach(d=>{ if(d.none||!(d.picked||[]).length){none++;return;} d.picked.forEach((id,i)=>{cnt[id]=(cnt[id]||0)+1; if(!i) first[id]=(first[id]||0)+1;}); });
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]), mx=top.length?top[0][1]:1, hc={lower:0,level:0,higher:0};
+  list.forEach(d=>hc[heightClass(+d.contact||0)]++);
+  return `<div class="wpwrap"><div class="wpsvg">${wpSvg(list,false)}</div><div>`+
+    `<div class="stat">${list.length} ${list.length===1?"person":"people"}, toast with the father: glass lower <b>${hc.lower}</b>, same <b>${hc.level}</b>, higher <b>${hc.higher}</b><br>median <b>${(median(list.map(d=>d.ms_in||0))/1000).toFixed(1)} s</b> to the toast, <b>${(median(list.map(d=>d.ms_out||0))/1000).toFixed(1)} s</b> choosing words</div>`+
+    `<div class="wfreq">${top.map(([id,c])=>{const w=wpWord(id); return `<div class="wf"><span class="ko">${esc(w.ko)}</span><span class="en">${esc(w.en)}</span><span class="wb"><i style="width:${Math.round(c/mx*100)}%"></i></span><b>${c}</b>${first[id]?`<span class="fst">first ${first[id]}</span>`:""}</div>`;}).join("")}</div>`+
+    `<p class="how" style="margin:12px 0 0">Nothing fits: <b>${none}</b></p></div></div>`+
+    `<div class="wpg">${Ws.map(w=>`<div class="wc">${wpSvg([w.data],true)}<div class="s"><b>${esc(w._label||w.code||"")}</b><br>${wpChain(w.data)}</div></div>`).join("")}</div>`;
+}
+function wpChain(d){ return d.none||!(d.picked||[]).length?"Nothing fits":d.picked.map(id=>{const w=wpWord(id);return `${esc(w.ko)} <span style="color:var(--mute)">${esc(w.en)}</span>`;}).join(" → "); }
+function wpPerson(w){
+  const d=w.data;
+  return `<div class="wpwrap"><div class="wpsvg">${wpSvg([d],true)}</div><div class="stat">`+
+    `<div class="wchain">${wpChain(d)}</div>`+
+    `toast with the father: glass <b>${heightClass(+d.contact||0)}</b> (${+d.contact>0?"+":""}${d.contact}), from the <b>${esc(d.side||"–")}</b><br>`+
+    `<b>${((d.ms_in||0)/1000).toFixed(1)} s</b> to the toast${d.lifts?`, lifted the finger <b>${d.lifts}×</b>`:""}<br>`+
+    `<b>${((d.ms_out||0)/1000).toFixed(1)} s</b> choosing, ${d.taps||0} taps${d.untaps?`, <b>${d.untaps}</b> taken back`:""}<br>`+
+    `<span style="color:var(--mute);font-size:13px">Rule words the glass pushed through: ${(d.passed||[]).length}</span></div></div>`;
 }
 
 /* ---------- one person (their newest session; older sessions are linked) ---------- */
@@ -1329,33 +1671,29 @@ function personView(R,all,pCode,pUid){
   const s=ss[0], lab=s.code||"no code"; s.rows.forEach(r=>r._label=lab);
   const others=pUid?sessions(all.filter(r=>r.code&&r.code===s.code&&r.uid!==s.uid)).sort((a,b)=>b.t-a.t):ss.slice(1);
   const rounds=s.rows.filter(r=>r.kind==="round"), m=s.rows.find(r=>r.kind==="map"&&r.data);
-  const a=s.rows.find(r=>r.kind==="a"&&r.data), c=s.rows.find(r=>r.kind==="c"&&r.data), b=s.rows.find(r=>r.kind==="b"&&r.data), f=s.rows.find(r=>r.kind==="final");
-  const fx=s.rows.filter(r=>r.kind==="fix"&&r.data).pop(), ld=s.rows.filter(r=>r.kind==="ladder"&&r.data).pop();
-  h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"} · ${fmtTime(s.t)} · <a href="${back}">← back to all</a></div>`;
-  if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?" · test":""}</a>`).join("")}</div>`;
-  h+=sec(1,"Glass height across the five","Below the dashed line = their glass lower than the other person's glass. <b>Filled dot = two hands</b>, empty dot = one hand.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`);
-  h+=sec(2,"Their five toasts","Their glass moving towards the other person's glass (bold), in the order they did them: see “toast 1 of 5”.",
+  const ag=s.rows.filter(r=>r.kind==="age"&&r.data).pop(), a=s.rows.find(r=>r.kind==="a"&&r.data), b=s.rows.find(r=>r.kind==="b"&&r.data),
+        wp=s.rows.filter(r=>r.kind==="words"&&r.data).pop(), f=s.rows.find(r=>r.kind==="final");
+  h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"}, ${fmtTime(s.t)}, <a href="${back}">← back to all</a></div>`;
+  if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?", test":""}</a>`).join("")}</div>`;
+  h+=sec(1,"Who's older? Two dots","Their own dot moving from the start (hollow) to toast the other dot, in the order they did the rounds. Only the age was named.",ag?agePerson(ag):nothing("Not done."));
+  h+=sec(2,"Traces: who is older?","The same question, now with glasses. A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
+      return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
+  h+=sec(3,"Five toasts","Glass height across the five. Below the dashed line = their glass lower than the other person's glass.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
+    `<h3 class="rsub">Their five toasts</h3><p class="how">Their glass moving towards the other person's glass (bold). “Toast 1 of 5” = the order they did them in.</p>`+
     `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>{const r=rounds.filter(x=>x.scenario===id).pop();
       return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>`+
-        (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact}) · <b>${+r.hands===2?"two hands":"one hand"}</b><br>${r.first==="you"?"started first":"waited"} · toast ${r.round} of 5${r.data&&r.data.redos?` · redone ${r.data.redos}×`:""}</div>
+        (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact})${+r.hands===2?", <b>two hands</b>":""}<br>${r.first==="you"?"started first":"waited"}, toast ${r.round} of 5${r.data&&r.data.redos?`, redone ${r.data.redos}×`:""}</div>
           <div class="tags">${(r.words||[]).map(w=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")}</span>`).join("")}</div>`:`<div class="s">not done</div>`)+`</div>`;}).join("")}</div>`);
-  h+=sec(3,"Where they place the five people","Up = above me, down = below me, right = more distant.",m?`<div class="mapwrap"><svg id="mapOne" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`:nothing("Not done."));
-  h+=sec(4,"Fix my toast","Their redrawing of a foreigner's toast with the partner's father. Grey dotted: the foreigner's toast. Grey: the free pen.",
-    fx?`<div class="fixwrap"><svg viewBox="${FIXVB}">${fixBase("father's glass","before",false)}${fixDrawing(fx.data)}</svg><div class="stat">${fixSummary(fx.data)}${fx.data.n&&!fx.data.nothing?`<br>strokes: one hand <b>${fx.data.n.one}</b> · two hands <b>${fx.data.n.two}</b> · grey <b>${fx.data.n.free}</b>`:""}${fx.data.ms?`<br>took ${Math.round(fx.data.ms/1000)} s`:""}</div></div>`:nothing("Not done."));
-  h+=sec(5,"Step by step","The same toast, one layer more each time: point, line, plane, object.",ld?ladderPerson(ld.data):nothing("Not done."));
-  h+=sec(6,"Test A · Who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
-      return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
-  h+=sec(7,"Test C · Which drawing feels closest?","The toast with the partner's father, drawn three ways.",c?(c.data.choice==="none"?`<p class="how" style="margin-left:0"><b>None of them.</b></p>`:
-      `<div class="cres">${Object.keys(CONFIG.C_KINDS).map((k,i)=>`<div class="cr${c.data.choice===k?" on":""}" style="${c.data.choice===k?"":"opacity:.35"}"><div class="cthumb">${drawC(k,i,{him:"father",me:"you"})}</div><div class="t">${esc(CONFIG.C_KINDS[k])}${c.data.choice===k?" · <b>chosen</b>":""}</div></div>`).join("")}</div>`+
-      (CONFIG.C_KINDS[c.data.choice]?"":`<p class="how" style="margin-left:0">Chosen in an older version: ${esc(c.data.choice)}</p>`)):nothing("Not done."));
-  h+=sec(8,"Test B · Hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
-  h+=sec(9,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
+  h+=sec(4,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant.",m?`<div class="mapwrap"><svg id="mapOne" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`:nothing("Not done."));
+  h+=sec(5,"Photos: hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
+  h+=sec(6,"Word path","Their way in through the rule words to the partner's father, and the interpretation words they tapped after the toast, in the order they tapped them.",wp?wpPerson(wp):nothing("Not done."));
+  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
   R.innerHTML=h;
   drawSlope($("slope"),rounds,false);
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc],.95));
   if(m){ m._label=lab; drawResultMap($("mapOne"),[m],false); }
   if(b) loadPhotos().then(ph=>{ const real={}; ph.forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
-    $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br${b.data.too_much===id?" too":""}"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}${b.data.too_much===id?" · <b>too much from here</b>":""}</div></div>`).join("")}</div>`+
+    $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br${b.data.too_much===id?" too":""}"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}${b.data.too_much===id?", <b>too much from here</b>":""}</div></div>`).join("")}</div>`+
       (b.data.too_much==="none"?`<p class="how" style="margin-left:0;margin-top:10px">Nothing felt too much.</p>`:""); });
 }
 
