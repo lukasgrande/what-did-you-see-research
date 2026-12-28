@@ -376,10 +376,10 @@ const CONFIG = {
       GO:"시작하기", NEXT:"다음",
       RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
       DONE_T:"이미 완료되었습니다", DONE_B:c=>`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기",
-      SHAPE_T:"점 하나로 사람을 표현해 보세요.", SHAPE_B:"<p>왼쪽의 검은 점은 당신입니다. 오른쪽 점은 다른 사람입니다. 애인의 아버님, 친한 동갑 친구, 친한 후배가 차례로 나옵니다.</p><p>그 사람에게 맞다고 느껴질 때까지 오른쪽 점을 바꿔 보세요. 크기, 차갑거나 따뜻한 느낌, 점 둘레의 고리, 두 점 사이의 선을 바꿀 수 있어요. 그대로 두셔도 됩니다. 정답은 없어요.</p>",
-      SHAPE_Q:w=>{const c=w.charCodeAt(w.length-1)-0xAC00; return `${w}${c>=0&&c<11172&&c%28?"을":"를"} 점으로 표현해 보세요.`;}, SHAPE_HINT:"느껴지는 대로 바꿔 보세요. 점을 손가락으로 당겨서 크기를 바꿀 수도 있어요.",
+      SHAPE_T:"점 하나로 사람을 표현해 보세요.", SHAPE_B:"<p>왼쪽의 검은 점은 당신입니다. 오른쪽 점은 다른 사람입니다. 애인의 아버님, 친한 동갑 친구, 친한 후배가 차례로 나옵니다.</p><p>그 사람에게 맞다고 느껴질 때까지 바꿔 보세요. 오른쪽 점의 크기, 차갑거나 따뜻한 느낌, 점 둘레의 고리, 두 점 사이의 선을 바꿀 수 있고, 당신의 점을 옮겨서 그 사람과의 거리도 바꿀 수 있어요. 그대로 두셔도 됩니다. 정답은 없어요.</p>",
+      SHAPE_Q:w=>{const c=w.charCodeAt(w.length-1)-0xAC00; return `${w}${c>=0&&c<11172&&c%28?"을":"를"} 점으로 표현해 보세요.`;}, SHAPE_HINT:"느껴지는 대로 바꿔 보세요. 점을 손가락으로 당겨서 크기를 바꿀 수도 있고, ‘나’를 끌어서 더 가까이 또는 더 멀리 옮길 수도 있어요.",
       SHAPE_WHO:{father:"애인의 아버님", friend:"친한 동갑 친구", hubae:"친한 후배"}, SHAPE_ME:"나", SHAPE_SMALL:"작게", SHAPE_BIG:"크게", SHAPE_SIZE:"크기",
-      SHAPE_COLD:"차갑게", SHAPE_WARM:"따뜻하게", SHAPE_WARMTH:"온도", SHAPE_RINGS:"고리", SHAPE_LINE:"선", SHAPE_LINES:["선 없음","점선","가는 선","굵은 선"], SHAPE_RESET:"↺ 처음으로",
+      SHAPE_COLD:"차갑게", SHAPE_WARM:"따뜻하게", SHAPE_WARMTH:"온도", SHAPE_RINGS:"고리", SHAPE_LINE:"선", SHAPE_LINES:["선 없음","점선","가는 선","굵은 선"], SHAPE_NONE:"없음", SHAPE_FAR:"멀게", SHAPE_NEAR:"가깝게", SHAPE_DIST:"거리", SHAPE_RESET:"↺ 처음으로",
       W_T:"단어 사이로 잔을 움직여 보세요.", W_B:"<p>여자친구 또는 남자친구의 아버님이 화면 한가운데에서 기다리고 계십니다.</p><p>단어 사이로 잔을 움직여 아버님과 건배해 보세요. 건배하고 나면 단어가 바뀝니다. 이 순간이 어떻게 느껴지는지에 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.</p>",
       W_HINT1:"잔을 끌어서 아버님 잔까지 가져가 주세요.", W_HINT2:"이 건배는 당신에게 어떤 의미인가요? 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.", W_DEMO:"잔으로 단어 사이를 지나갈 수 있어요.",
       W_CNT:n=>n?`고른 단어 ${n}개`:"아직 고른 단어가 없어요", W_NONE:"맞는 단어가 없어요", W_DONE:"다 골랐어요", W_HIS:"아버님 잔", W_MINE:"내 잔", W_GRAB:"내 잔을 누른 채로 끌어 주세요",
@@ -413,10 +413,10 @@ const CONFIG = {
       GO:"Start", NEXT:"Next",
       RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
       DONE_T:"Already completed", DONE_B:c=>`<p>${c} is already complete on this device.</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session",
-      SHAPE_T:"Show a person as a dot.", SHAPE_B:"<p>The black dot on the left is you. The dot on the right is someone else: your partner's father, a close friend of the same age, and a close 후배 who is a few years younger, one after the other.</p><p>Change the right dot until it feels right for that person: its size, how cold or warm it feels, rings around it, and the line between you. You can also leave it as it is. There's no right way.</p>",
-      SHAPE_Q:w=>`Show ${w} as a dot.`, SHAPE_HINT:"Change it the way it feels. You can also pull the dot bigger or smaller with a finger.",
+      SHAPE_T:"Show a person as a dot.", SHAPE_B:"<p>The black dot on the left is you. The dot on the right is someone else: your partner's father, a close friend of the same age, and a close 후배 who is a few years younger, one after the other.</p><p>Change it until it feels right for that person: the size of the right dot, how cold or warm it feels, rings around it, the line between you, and how close you are (move your own dot). You can also leave it as it is. There's no right way.</p>",
+      SHAPE_Q:w=>`Show ${w} as a dot.`, SHAPE_HINT:"Change it the way it feels. You can also pull the dot bigger or smaller with a finger, and drag your own dot closer or further away.",
       SHAPE_WHO:{father:"your partner's father", friend:"a close friend (same age)", hubae:"a close 후배 (younger)"}, SHAPE_ME:"you", SHAPE_SMALL:"Small", SHAPE_BIG:"Big", SHAPE_SIZE:"Size",
-      SHAPE_COLD:"Cold", SHAPE_WARM:"Warm", SHAPE_WARMTH:"Cold or warm", SHAPE_RINGS:"Rings", SHAPE_LINE:"Line", SHAPE_LINES:["No line","Dashed","Thin","Thick"], SHAPE_RESET:"↺ Start over",
+      SHAPE_COLD:"Cold", SHAPE_WARM:"Warm", SHAPE_WARMTH:"Cold or warm", SHAPE_RINGS:"Rings", SHAPE_LINE:"Line", SHAPE_LINES:["No line","Dashed","Thin","Thick"], SHAPE_NONE:"None", SHAPE_FAR:"Far", SHAPE_NEAR:"Near", SHAPE_DIST:"Distance", SHAPE_RESET:"↺ Start over",
       W_T:"Steer your glass through the words.", W_B:"<p>Your girlfriend's or boyfriend's father is waiting in the middle of the screen.</p><p>Take your glass through the words and toast him. After the toast, the words change: tap the ones that fit how this moment feels to you. Tap again to remove one.</p>",
       W_HINT1:"Drag your glass to the father's glass.", W_HINT2:"What does this toast mean to you? Tap the words that fit. Tap again to remove.", W_DEMO:"Your glass can push through the words.",
       W_CNT:n=>n?`${n} ${n===1?"word":"words"} collected`:"Nothing collected yet", W_NONE:"Nothing fits", W_DONE:"Done", W_HIS:"father's glass", W_MINE:"your glass", W_GRAB:"Hold your glass and drag it",
@@ -790,17 +790,23 @@ const pairs=f=>{const o=[];for(let i=0;i+1<(f||[]).length;i+=2)o.push([f[i],f[i+
 
 /* ============================================================
    1, shape the person: which visual elements carry a relationship?
-   Their own dot stays as it is. They shape the other dot for three people:
-   size, cold or warm, rings around it, the line between them. Position is fixed on purpose
-   (the table map measures position). Every change is saved, so I can see which elements people use.
+   They shape the other dot for three people: size, cold or warm, rings around it, the line
+   between them. Their own dot keeps its size and colour, but they can move it closer or further away.
+   Up and down is fixed on purpose (the table map measures it). Every change is saved, so I can see
+   which elements people use.
    ============================================================ */
-const SHP={VB:"0 40 300 250", me:{x:78,y:165}, other:{x:208,y:165}, rMe:10,
+const SHP={VB:"0 80 300 152", me:{x:78,y:165}, other:{x:208,y:165}, rMe:10, GMIN:12, GMAX:170, XMIN:18,
   COLD:[61,110,158], INK:[26,26,26], WARM:[180,71,60], LINES:["none","dashed","thin","thick"]};
 const shpR=size=>+(10*Math.pow(2,(size-50)/25)).toFixed(2);                 // 50 = the same size as their own dot
 const shpCol=w=>{ const t=Math.abs(w)/50, to=w<0?SHP.COLD:SHP.WARM, c=SHP.INK.map((v,i)=>Math.round(v+(to[i]-v)*t)); return `rgb(${c.join(",")})`; };
-const SHP_DEF={size:50, warmth:0, rings:0, line:"none"};
+const SHP_DEF={size:50, warmth:0, rings:0, line:"none", dist:50};
+// distance = the empty space between their dot and the other person's outer ring. 0 = as close as it goes, 100 = as far as it goes.
+const shpOut=v=>shpR(v.size)+v.rings*7;
+const shpMeX=v=>v.dist==null?SHP.me.x:Math.max(SHP.XMIN, SHP.other.x-shpOut(v)-SHP.rMe-(SHP.GMIN+v.dist/100*(SHP.GMAX-SHP.GMIN)));
+const shpGap=v=>+(SHP.other.x-shpOut(v)-SHP.rMe-shpMeX(v)).toFixed(1);
+const shpDistOf=gap=>Math.max(0,Math.min(100,Math.round((gap-SHP.GMIN)/(SHP.GMAX-SHP.GMIN)*100)));
 function shapeMarkup(v,o={}){ // the two dots as one picture (also used for the results)
-  const M=SHP.me, O=SHP.other, r=shpR(v.size), col=shpCol(v.warmth), out=r+v.rings*7;
+  const M={x:shpMeX(v),y:SHP.me.y}, O=SHP.other, r=shpR(v.size), col=shpCol(v.warmth), out=r+v.rings*7;
   let s="";
   if(v.line&&v.line!=="none"){ const x1=M.x+SHP.rMe+3, x2=O.x-out-3;
     if(x2>x1) s+=`<line x1="${x1}" y1="${M.y}" x2="${x2}" y2="${O.y}" stroke="#1a1a1a" stroke-width="${v.line==="thick"?4:1.4}"${v.line==="dashed"?' stroke-dasharray="4 4"':""} stroke-linecap="round"/>`; }
@@ -816,36 +822,46 @@ function shapeMarkup(v,o={}){ // the two dots as one picture (also used for the 
 function runShapeRound(rel,idx,n){ return new Promise(resolve=>{
   setHead(`${TX.PARTS.shape} ${idx+1}/${n}`, TX.SHAPE_Q(TX.SHAPE_WHO[rel]), TX.SHAPE_HINT, "shape");
   const svg=resetStage("svg",SHP.VB), O=SHP.other;
-  const v=Object.assign({},SHP_DEF), t0=performance.now(), nCh={size:0,warmth:0,rings:0,line:0}, touched=[];
+  const v=Object.assign({},SHP_DEF), t0=performance.now(), nCh={size:0,warmth:0,dist:0,rings:0,line:0}, touched=[];
   let resets=0;
   const g=el("g",{},svg);
   const draw=()=>{ g.innerHTML=shapeMarkup(v,{who:TX.SHAPE_WHO[rel]}); };
   const touch=k=>{ nCh[k]++; if(!touched.includes(k)) touched.push(k); };
   const segBtns=(id,vals,lab)=>`<div class="seg" id="${id}">${vals.map((x,i)=>`<button type="button" data-v="${x}" aria-label="${esc(lab[i])}">${lab[i]}</button>`).join("")}</div>`;
-  const lineIcon=k=>k==="none"?`<span class="li">–</span>`:`<svg width="34" height="10" viewBox="0 0 34 10"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="${k==="thick"?4:1.4}"${k==="dashed"?' stroke-dasharray="4 4"':""} stroke-linecap="round"/></svg>`;
+  const lineIcon=k=>k==="none"?`<span class="li">${esc(TX.SHAPE_NONE)}</span>`:`<svg width="34" height="10" viewBox="0 0 34 10"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="${k==="thick"?4:1.4}"${k==="dashed"?' stroke-dasharray="4 4"':""} stroke-linecap="round"/></svg>`;
   $("below").innerHTML=`<div class="shp">
     <div class="shr"><span class="shl">${esc(TX.SHAPE_SMALL)}</span><input type="range" id="sSize" min="0" max="100" step="1" value="${v.size}" aria-label="${esc(TX.SHAPE_SIZE)}"><span class="shl r">${esc(TX.SHAPE_BIG)}</span></div>
     <div class="shr"><span class="shl">${esc(TX.SHAPE_COLD)}</span><input type="range" id="sWarm" min="-50" max="50" step="1" value="${v.warmth}" aria-label="${esc(TX.SHAPE_WARMTH)}"><span class="shl r">${esc(TX.SHAPE_WARM)}</span></div>
+    <div class="shr"><span class="shl">${esc(TX.SHAPE_FAR)}</span><input type="range" id="sDist" min="0" max="100" step="1" value="${100-v.dist}" aria-label="${esc(TX.SHAPE_DIST)}"><span class="shl r">${esc(TX.SHAPE_NEAR)}</span></div>
     <div class="shr"><span class="shl">${esc(TX.SHAPE_RINGS)}</span>${segBtns("sRings",[0,1,2,3],["0","1","2","3"])}</div>
     <div class="shr"><span class="shl">${esc(TX.SHAPE_LINE)}</span><div class="seg" id="sLine">${SHP.LINES.map((k,i)=>`<button type="button" data-v="${k}" aria-label="${esc(TX.SHAPE_LINES[i])}">${lineIcon(k)}</button>`).join("")}</div></div>
   </div>`;
-  const sSize=$("sSize"), sWarm=$("sWarm"), rings=[...$("sRings").children], lines=[...$("sLine").children];
-  const sync=()=>{ sSize.value=v.size; sWarm.value=v.warmth; rings.forEach(b=>b.classList.toggle("on",+b.dataset.v===v.rings)); lines.forEach(b=>b.classList.toggle("on",b.dataset.v===v.line)); draw(); };
+  const sSize=$("sSize"), sWarm=$("sWarm"), sDist=$("sDist"), rings=[...$("sRings").children], lines=[...$("sLine").children];
+  const sync=()=>{ sSize.value=v.size; sWarm.value=v.warmth; sDist.value=100-v.dist; rings.forEach(b=>b.classList.toggle("on",+b.dataset.v===v.rings)); lines.forEach(b=>b.classList.toggle("on",b.dataset.v===v.line)); draw(); };
   sSize.oninput=()=>{ v.size=+sSize.value; draw(); }; sSize.onchange=()=>touch("size");
   sWarm.oninput=()=>{ v.warmth=+sWarm.value; draw(); }; sWarm.onchange=()=>touch("warmth");
+  sDist.oninput=()=>{ v.dist=100-(+sDist.value); draw(); }; sDist.onchange=()=>touch("dist");   // slider right = their dot moves right, towards the other
   rings.forEach(b=>b.onclick=()=>{ v.rings=+b.dataset.v; touch("rings"); sync(); });
   lines.forEach(b=>b.onclick=()=>{ v.line=b.dataset.v; touch("line"); sync(); });
-  // the dot itself can also be pulled bigger or smaller with a finger
-  let pulling=false;
+  // fingers: drag their own dot closer or further away, or pull the other dot bigger or smaller
+  let mode=null, r0=10, d0=10, grab=0;
   const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};};
-  svg.onpointerdown=e=>{ const p=pt(e), d=Math.hypot(p.x-O.x,p.y-O.y); if(d<=shpR(v.size)+18){ pulling=true; try{svg.setPointerCapture(e.pointerId);}catch(er){} } };
-  svg.onpointermove=e=>{ if(!pulling) return; const p=pt(e), d=Math.max(2.5,Math.min(40,Math.hypot(p.x-O.x,p.y-O.y)));
-    v.size=Math.max(0,Math.min(100,Math.round(50+25*Math.log2(d/10)))); sSize.value=v.size; draw(); };
-  svg.onpointerup=svg.onpointercancel=()=>{ if(pulling){ pulling=false; touch("size"); } };
+  svg.onpointerdown=e=>{ const p=pt(e), mx=shpMeX(v), dMe=Math.hypot(p.x-mx,p.y-SHP.me.y), dO=Math.hypot(p.x-O.x,p.y-O.y);
+    if(dMe<=SHP.rMe+16&&dMe<dO){ mode="move"; grab=p.x-mx; }
+    else if(dO<=Math.max(shpR(v.size)+18,shpOut(v)+8)){ mode="pull"; r0=shpR(v.size); d0=Math.max(dO,6); }
+    else return;
+    try{svg.setPointerCapture(e.pointerId);}catch(er){} };
+  svg.onpointermove=e=>{ if(!mode) return; const p=pt(e);
+    if(mode==="move"){ const x=Math.max(SHP.XMIN,Math.min(O.x-shpOut(v)-SHP.rMe-SHP.GMIN,p.x-grab));
+      v.dist=shpDistOf(O.x-shpOut(v)-SHP.rMe-x); sDist.value=100-v.dist; }
+    else { const r=Math.max(2.5,Math.min(40,r0*Math.hypot(p.x-O.x,p.y-O.y)/d0));
+      v.size=Math.max(0,Math.min(100,Math.round(50+25*Math.log2(r/10)))); sSize.value=v.size; }
+    draw(); };
+  svg.onpointerup=svg.onpointercancel=()=>{ if(mode){ touch(mode==="move"?"dist":"size"); mode=null; } };
   sync();
   setTimeout(moreCheck,60);
   setBar({link:{label:TX.SHAPE_RESET,onClick:()=>{ Object.assign(v,SHP_DEF); resets++; sync(); }},
-          buttons:[{label:TX.NEXT,primary:true,onClick:()=>resolve({size:v.size, r:shpR(v.size), warmth:v.warmth, rings:v.rings, line:v.line,
+          buttons:[{label:TX.NEXT,primary:true,onClick:()=>resolve({size:v.size, r:shpR(v.size), warmth:v.warmth, rings:v.rings, line:v.line, dist:shpDistOf(shpGap(v)), gap:shpGap(v),
             touched, first:touched[0]||null, n:nCh, resets, ms:Math.round(performance.now()-t0)})}]});
 });}
 
@@ -1461,7 +1477,7 @@ async function initResults(){
   }
   h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")}, ${rounds.length} toasts${demo?", demo mode (this browser only)":""}</div>
     <div class="chips"><span>${tests?"Runs:":"People:"}</span>${ss.map(s=>`<a href="?view=results&${tests?"uid="+s.uid:"p="+encodeURIComponent(s.code)}">${esc(label(s))}</a>`).join("")}</div>`;
-  h+=sec(1,"Shape the person: which elements carry a relationship?",SHAPE_HOW,shapeAll(Shapes));
+  h+=sec(1,"Shape the person: which elements carry a relationship?",SHAPE_HOW,shapeAll(Shapes,maps));
   h+=sec(2,"Traces: who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
   h+=sec(3,"Five toasts","Glass height across the five. Each line is one person. Below the dashed line = their glass lower than the other person's glass.",
     `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
@@ -1583,20 +1599,27 @@ function notesHTML(fs){
 }
 
 /* ---------- results: shape the person ---------- */
-const SHAPE_HOW="Their own dot (left) stays the same. They shaped the other dot for three people: size, cold or warm, rings, the line between them. Position is fixed on purpose, because the table map measures it. The table shows for each element how many people used it, whether it differed between the three people, and whether they agree who gets the most of it.";
+// also used by the word path results
+const median=a=>{ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y), k=Math.floor(b.length/2); return b.length%2?b[k]:(b[k-1]+b[k])/2; };
+const SHAPE_HOW="They shaped the other dot for three people: size, cold or warm, rings, the line between them. Their own dot keeps its size and colour, but they could move it closer or further away. Up and down is fixed on purpose, because the table map measures it. The table shows for each element how many people used it, whether it differed between the three people, whether they agree who gets the most of it, and whether that matches what I expected before the interviews.";
 const SHAPE_EN={father:"partner's father", friend:"close friend", hubae:"close 후배"}, LINE_V={none:0,dashed:1,thin:2,thick:3};
 const SHAPE_EL=[
   {k:"size", name:"Size", top:"biggest", bot:"smallest", val:d=>d.size, neutral:50, eps:6},
   {k:"warmth", name:"Cold or warm", top:"warmest", bot:"coldest", val:d=>d.warmth, neutral:0, eps:6},
+  {k:"dist", name:"Distance", top:"farthest", bot:"closest", val:d=>d.dist==null?null:d.dist, neutral:50, eps:6},
   {k:"rings", name:"Rings", top:"most rings", bot:"fewest rings", val:d=>d.rings, neutral:0, eps:0.5},
   {k:"line", name:"Line", top:"strongest line", bot:"weakest line", val:d=>LINE_V[d.line]||0, neutral:0, eps:0.5}];
+// what I expected before the first interview (also written in Notion, 03 Visual Tests)
+const SHAPE_GUESS={size:{top:"father",bot:"hubae"}, warmth:{top:"friend",bot:"father"}, dist:{top:"father",bot:"friend"},
+  rings:{top:"father",bot:"friend"}, line:{top:"friend",bot:"father"}};
 const shapeThumb=(d,who)=>`<svg viewBox="${SHP.VB}" xmlns="${NS}">${shapeMarkup(d||SHP_DEF,{who:who||"",me:"you",labels:who!==undefined})}</svg>`;
 function shapeStats(list){ // list: one entry per person, {rounds}
   const n=list.length, R=CONFIG.SHAPE;
   return SHAPE_EL.map(E=>{
-    let used=0, differs=0; const topC={}, botC={}, sums={}, cnts={}, seen={};
+    let used=0, differs=0, had=0; const topC={}, botC={}, sums={}, cnts={}, seen={};
     list.forEach(p=>{
       const vals=R.map(rel=>p.rounds[rel]?E.val(p.rounds[rel]):null), ok=vals.filter(x=>x!==null);
+      if(ok.length) had++;
       if(ok.some(x=>Math.abs(x-E.neutral)>E.eps)) used++;
       if(ok.length>1&&Math.max(...ok)-Math.min(...ok)>E.eps){
         differs++;
@@ -1604,36 +1627,64 @@ function shapeStats(list){ // list: one entry per person, {rounds}
         if(ix[0][0]-ix[1][0]>E.eps){ const k=R[ix[0][1]]; topC[k]=(topC[k]||0)+1; }
         if(ix[L-2][0]-ix[L-1][0]>E.eps){ const k=R[ix[L-1][1]]; botC[k]=(botC[k]||0)+1; }
       }
-      R.forEach(rel=>{ const d=p.rounds[rel]; if(d){ const v=E.val(d); sums[rel]=(sums[rel]||0)+v; cnts[rel]=(cnts[rel]||0)+1; (seen[rel]=seen[rel]||[]).push(v); } });
+      R.forEach(rel=>{ const d=p.rounds[rel]; if(!d) return; const v=E.val(d); if(v===null) return;
+        sums[rel]=(sums[rel]||0)+v; cnts[rel]=(cnts[rel]||0)+1; (seen[rel]=seen[rel]||[]).push(v); });
     });
     const best=o=>{ const e=Object.entries(o).sort((a,b)=>b[1]-a[1]); return e.length?e[0]:null; };
-    const tp=best(topC), bt=best(botC), need=Math.max(2,Math.ceil(n*0.6));
+    const tp=best(topC), bt=best(botC), m=had, need=Math.max(2,Math.ceil(m*0.6));
     let verdict="mixed";
-    if(used<Math.max(1,Math.ceil(n*0.4))) verdict="rarely used";
+    if(!m) verdict="no data";
+    else if(used<Math.max(1,Math.ceil(m*0.4))) verdict="rarely used";
     else if(differs>=need&&tp&&tp[1]>=Math.max(2,Math.ceil(differs*0.6))) verdict="works";
     const mode=rel=>{ const c={}; (seen[rel]||[]).forEach(v=>c[v]=(c[v]||0)+1); const e=Object.entries(c).sort((a,b)=>b[1]-a[1]); return e.length?+e[0][0]:null; };
-    return {E,used,differs,tp,bt,verdict,avg:rel=>E.k==="line"?mode(rel):(cnts[rel]?sums[rel]/cnts[rel]:null)};
+    return {E,n:m,used,differs,tp,bt,verdict,avg:rel=>E.k==="line"?mode(rel):(cnts[rel]?sums[rel]/cnts[rel]:null)};
   });
 }
-function shapeAll(Ss){
+function shapeGuessCell(s){
+  const G=SHAPE_GUESS[s.E.k]; if(!G) return "–";
+  const st=(got,want)=>!got?`<span>open</span>`:got[0]===want?`<b style="color:#3B6D11">matches</b>`:`<b style="color:#9C454B">doesn't match</b>`;
+  return `${s.E.top}: ${esc(SHAPE_EN[G.top])}, ${st(s.tp,G.top)}<br><span>${s.E.bot}: ${esc(SHAPE_EN[G.bot])}, </span>${st(s.bt,G.bot)}`;
+}
+function shapeVsMap(list){ // the same three people: distance here vs distance on the table map (0 = right next to me, 100 = far)
+  const R=CONFIG.SHAPE, both=list.filter(p=>p.map&&R.some(r=>p.rounds[r]&&p.rounds[r].dist!=null));
+  if(!both.length) return `<p class="how" style="margin:24px 0 0">Distance compared with the table map: appears as soon as someone has done both.</p>`;
+  const avg=f=>R.map(rel=>{ const v=both.map(p=>f(p,rel)).filter(x=>x!=null); return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null; });
+  const sh=(p,rel)=>p.rounds[rel]&&p.rounds[rel].dist!=null?p.rounds[rel].dist:null, mp=(p,rel)=>p.map[rel]?Math.round(p.map[rel][0]*100):null;
+  const ext=(p,f,dir)=>{ const v=R.map(rel=>[f(p,rel),rel]).filter(a=>a[0]!=null); if(v.length<3) return null; v.sort((a,b)=>dir*(b[0]-a[0]));
+    return Math.abs(v[0][0]-v[1][0])>6?v[0][1]:null; };
+  let cf=0,sf=0,cc=0,sc=0;
+  both.forEach(p=>{ const a=ext(p,sh,1), b=ext(p,mp,1); if(a&&b){cf++; if(a===b) sf++;} const c=ext(p,sh,-1), d=ext(p,mp,-1); if(c&&d){cc++; if(c===d) sc++;} });
+  const A=avg(sh), B=avg(mp);
+  return `<h3 class="rsub">Distance here and on the table map</h3><p class="how">The same three people. 0 = right next to them, 100 = as far as it goes. If both agree, distance means the same thing in the dots and on the table.</p>`+
+    `<table class="shs" style="max-width:760px"><tr><th></th>${R.map(r=>`<th>${esc(SHAPE_EN[r])}</th>`).join("")}<th>Same person farthest</th><th>Same person closest</th></tr>`+
+    `<tr><td><b>Shape the person</b><br><span>average distance</span></td>${A.map(x=>`<td>${x==null?"–":x}</td>`).join("")}<td rowspan="2">${cf?`${sf} of ${cf}`:"–"}</td><td rowspan="2">${cc?`${sc} of ${cc}`:"–"}</td></tr>`+
+    `<tr><td><b>Table map</b><br><span>average distance</span></td>${B.map(x=>`<td>${x==null?"–":x}</td>`).join("")}</tr></table>`;
+}
+function shapeAll(Ss,maps){
   if(!Ss.length) return nothing();
-  const list=Ss.map(s=>({label:s._label||s.code||"", rounds:(s.data&&s.data.rounds)||{}})), n=list.length, st=shapeStats(list);
-  const fmt=(E,x)=>x===null?"–":E.k==="size"?(shpR(x)/10).toFixed(1)+"×":E.k==="warmth"?(x>0?"+":"")+Math.round(x):E.k==="rings"?x.toFixed(1):SHP.LINES[Math.round(x)];
-  const vcol={"works":"#3B6D11","mixed":"#8a8780","rarely used":"#9C454B"}, first={};
+  const mapOf=uid=>{ const m=(maps||[]).filter(r=>r.uid===uid&&r.data).pop(); return m?m.data:null; };
+  const list=Ss.map(s=>({label:s._label||s.code||"", rounds:(s.data&&s.data.rounds)||{}, map:mapOf(s.uid)})), n=list.length, st=shapeStats(list);
+  const fmt=(E,x)=>x===null?"–":E.k==="size"?(shpR(x)/10).toFixed(1)+"×":E.k==="warmth"?(x>0?"+":"")+Math.round(x):E.k==="dist"?Math.round(x):E.k==="rings"?x.toFixed(1):SHP.LINES[Math.round(x)];
+  const vcol={"works":"#3B6D11","mixed":"#8a8780","rarely used":"#9C454B","no data":"#8a8780"}, first={};
   list.forEach(p=>CONFIG.SHAPE.forEach(rel=>{ const f=p.rounds[rel]&&p.rounds[rel].first; if(f) first[f]=(first[f]||0)+1; }));
-  return `<table class="shs"><tr><th>Element</th><th>Used<br><span>changed at all</span></th><th>Differs<br><span>between the three</span></th><th>Who gets the most</th>${CONFIG.SHAPE.map(r=>`<th>${esc(SHAPE_EN[r])}<br><span>average (line: most common)</span></th>`).join("")}<th>Touched first<br><span>in a round</span></th><th>Verdict</th></tr>`+
-    st.map(s=>`<tr><td><b>${s.E.name}</b></td><td>${s.used} of ${n}</td><td>${s.differs} of ${n}</td>`+
-      `<td>${s.tp?`${s.E.top}: ${esc(SHAPE_EN[s.tp[0]])} (${s.tp[1]})`:"–"}${s.bt?`<br><span>${s.E.bot}: ${esc(SHAPE_EN[s.bt[0]])} (${s.bt[1]})</span>`:""}</td>`+
-      CONFIG.SHAPE.map(r=>`<td>${fmt(s.E,s.avg(r))}</td>`).join("")+`<td>${first[s.E.k]||0}</td><td><b style="color:${vcol[s.verdict]}">${s.verdict}</b></td></tr>`).join("")+`</table>`+
-    `<p class="how" style="margin:12px 0 0">How the verdict is made: <b>works</b> = at least ${Math.max(2,Math.ceil(n*0.6))} of ${n} people made it differ between the three people, and most of them agree who gets the most. <b>Rarely used</b> = fewer than ${Math.max(1,Math.ceil(n*0.4))} of ${n} changed it at all. Everything else is <b>mixed</b>. Size is shown compared with their own dot (1.0× = the same). With so few people these are tendencies, not statistics.</p>`+
-    `<div class="shg"><div class="shgh"><span></span>${CONFIG.SHAPE.map(r=>`<span>${esc(SHAPE_EN[r])}</span>`).join("")}</div>`+
+  return `<div style="overflow-x:auto"><table class="shs"><tr><th>Element</th><th>Used<br><span>changed at all</span></th><th>Differs<br><span>between the three</span></th><th>Who gets the most</th><th>My guess<br><span>before the interviews</span></th>${CONFIG.SHAPE.map(r=>`<th>${esc(SHAPE_EN[r])}<br><span>average</span></th>`).join("")}<th>Touched first<br><span>in a round</span></th><th>Verdict</th></tr>`+
+    st.map(s=>`<tr><td><b>${s.E.name}</b></td><td>${s.used} of ${s.n}</td><td>${s.differs} of ${s.n}</td>`+
+      `<td>${s.tp?`${s.E.top}: ${esc(SHAPE_EN[s.tp[0]])} (${s.tp[1]})`:"–"}${s.bt?`<br><span>${s.E.bot}: ${esc(SHAPE_EN[s.bt[0]])} (${s.bt[1]})</span>`:""}</td><td>${shapeGuessCell(s)}</td>`+
+      CONFIG.SHAPE.map(r=>`<td>${fmt(s.E,s.avg(r))}</td>`).join("")+`<td>${first[s.E.k]||0}</td><td><b style="color:${vcol[s.verdict]}">${s.verdict}</b></td></tr>`).join("")+`</table></div>`+
+    `<p class="how" style="margin:12px 0 0">How the verdict is made: <b>works</b> = at least 60% of the people (and at least 2) made it differ between the three people, and most of them agree who gets the most. <b>Rarely used</b> = fewer than 40% changed it at all. Everything else is <b>mixed</b>. Size is compared with their own dot (1.0× = the same). Distance: 0 = as close as it goes, 50 = where it starts, 100 = as far as it goes. Line shows the most common choice. Distance was added on 28 Dec, so earlier runs count as “no data” there. With so few people these are tendencies, not statistics.</p>`+
+    shapeVsMap(list)+
+    `<h3 class="rsub">Every person's three dots</h3><div class="shg"><div class="shgh"><span></span>${CONFIG.SHAPE.map(r=>`<span>${esc(SHAPE_EN[r])}</span>`).join("")}</div>`+
     list.map(p=>`<div class="shgr"><span class="lab">${esc(p.label)}</span>${CONFIG.SHAPE.map(r=>`<div class="th">${shapeThumb(p.rounds[r])}</div>`).join("")}</div>`).join("")+`</div>`;
 }
-function shapePerson(s){
-  const d=s.data||{};
+function shapePerson(s,mapRow){
+  const d=s.data||{}, mp=mapRow&&mapRow.data, NM={size:"size",warmth:"cold or warm",dist:"distance",rings:"rings",line:"line"};
   return `<div class="agep">${(d.order||CONFIG.SHAPE).map((rel,i)=>{ const x=d.rounds&&d.rounds[rel];
+    const ch=x&&x.touched&&x.touched.length?x.touched.map(k=>`${NM[k]||k}${x.n&&x.n[k]>1?` (${x.n[k]}×)`:""}`).join(", "):"nothing";
     return `<div class="ag">${shapeThumb(x,SHAPE_EN[rel])}<div class="t">${esc(SHAPE_EN[rel])} <span>round ${i+1}</span></div>`+
-      (x?`<div class="s">size <b>${(x.r/10).toFixed(1)}×</b> their own dot, ${x.warmth===0?"neither cold nor warm":x.warmth>0?`warm <b>+${x.warmth}</b>`:`cold <b>${x.warmth}</b>`}, rings <b>${x.rings}</b>, line <b>${x.line}</b><br>changed: ${x.touched&&x.touched.length?x.touched.join(", "):"nothing"}${x.resets?`, started over ${x.resets}×`:""}, <b>${Math.round((x.ms||0)/1000)} s</b></div>`:`<div class="s">not done</div>`)+`</div>`; }).join("")}</div>`;
+      (x?`<div class="s">size <b>${(x.r/10).toFixed(1)}×</b> their own dot, ${x.warmth===0?"neither cold nor warm":x.warmth>0?`warm <b>+${x.warmth}</b>`:`cold <b>${x.warmth}</b>`}, rings <b>${x.rings}</b>, line <b>${x.line}</b>`+
+        `${x.dist!=null?`, distance <b>${x.dist}</b>`:""}${mp&&mp[rel]?` (table map: ${Math.round(mp[rel][0]*100)})`:""}`+
+        `<br>changed: ${ch}${x.first?`, first: ${NM[x.first]||x.first}`:""}${x.resets?`, started over ${x.resets}×`:""}, <b>${Math.round((x.ms||0)/1000)} s</b></div>`:`<div class="s">not done</div>`)+`</div>`; }).join("")}</div>`+
+    `<p class="how" style="margin:10px 0 0">Distance: 0 = as close as it goes, 50 = where it starts, 100 = as far as it goes. Table map in brackets on the same scale.</p>`;
 }
 
 /* ---------- results: word path ---------- */
@@ -1685,7 +1736,7 @@ function personView(R,all,pCode,pUid){
         wp=s.rows.filter(r=>r.kind==="words"&&r.data).pop(), f=s.rows.find(r=>r.kind==="final");
   h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"}, ${fmtTime(s.t)}, <a href="${back}">← back to all</a></div>`;
   if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?", test":""}</a>`).join("")}</div>`;
-  h+=sec(1,"Shape the person","How they shaped the other dot for each of the three people, in the order they did them. Their own dot stays the same.",sh?shapePerson(sh):nothing("Not done."));
+  h+=sec(1,"Shape the person","How they shaped the other dot for each of the three people, in the order they did them. Their own dot keeps its size and colour; they could move it closer or further away.",sh?shapePerson(sh,m):nothing("Not done."));
   h+=sec(2,"Traces: who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
       return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
   h+=sec(3,"Five toasts","Glass height across the five. Below the dashed line = their glass lower than the other person's glass.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
