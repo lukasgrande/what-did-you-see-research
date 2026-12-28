@@ -316,7 +316,7 @@ const CONFIG = {
 
   // 6, word path: rule words (what you are told) → toast with the partner's father → interpretation words (what it means to you)
   // [id, Korean, English]. The ids stay fixed for the data. CHECK all Korean words with my girlfriend.
-  WORDPATH: {
+  WORDPATH: { OUT_MIN_PX:13,
     RULE: [["two_hands","두 손으로","with both hands"],["politely","공손하게","politely"],["etiquette","예절","etiquette"],["turn_away","고개 돌리기","turning away"],
       ["glass_low","잔은 낮게","glass lower"],["pour_first","먼저 따르기","pour first"],["elders","웃어른","elders"],["honorifics","존댓말","polite speech"],
       ["courteous","정중하게","courteously"],["formality","격식","formality"],["order","순서","order"],["wait","기다리기","waiting"],
@@ -339,8 +339,8 @@ const CONFIG = {
       ["discomfort","불편함","discomfort"],["flutter","설렘","excitement"],["modesty","겸손함","modesty"],["connection","연결","connection"],
       ["play","장난","playfulness"],["meaningless","아무 의미 없음","no meaning at all"]],
     // the look of the page: tune it live with ?design=1, then paste "Copy settings" here
-    DESIGN: {inMin:13, inMax:54, outMin:20, outMax:46, outInk:48, heavy:0.3, light:0.3, ink:0, gap:0.3, lineH:1.04,
-             angle:0, tilt:0, radius:56, push:0.9, squeeze:0.42, stiff:170, smooth:55, trace:1.6}
+    DESIGN: {inMin:6, inMax:10, outMin:8, outMax:10, outInk:40, heavy:0.1, light:0.3, ink:10, gap:0, lineH:0.84,
+             angle:0, tilt:6, radius:20, push:0.4, squeeze:0.52, stiff:190, smooth:55, trace:2}
   },
 
   // same 18 words as the pitch opener (same ids, so the data stays comparable).
@@ -881,11 +881,11 @@ function wpDesign(){ const d=Object.assign({},CONFIG.WORDPATH.DESIGN); if(DESIGN
 function packWords(items,region,d,o){
   const R=rng(o.seed), A=d.angle*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
   const cw=Math.abs(region.w*ca)+Math.abs(region.h*sa), ch=Math.abs(region.w*sa)+Math.abs(region.h*ca);
-  const pad=o.repeat?o.max*o.mult*0.6:0, PW=cw+pad*2, PH=ch+pad*2, BK=3, nb=Math.ceil(PW/BK), sky=new Float32Array(nb);
+  const pad=o.repeat?o.max*o.mult*0.6:0, PW=cw+pad*2, PH=ch+pad*2, BK=3, nb=Math.ceil(PW/BK), sky=new Float64Array(nb);
   const cx=region.x+region.w/2, cy=region.y+region.h/2, out=[];
   const holes=(o.holes||[]).map(h=>{ const hx=(h.x0+h.x1)/2-cx, hy=(h.y0+h.y1)/2-cy, lx=hx*ca+hy*sa, ly=-hx*sa+hy*ca;
     return {x0:lx-(h.x1-h.x0)/2+PW/2, x1:lx+(h.x1-h.x0)/2+PW/2, y0:ly-(h.y1-h.y0)/2+PH/2, y1:ly+(h.y1-h.y0)/2+PH/2}; });
-  for(let k=0,guard=0; guard<4000; k++,guard++){
+  for(let k=0,guard=0; guard<40000; k++,guard++){
     if(!o.repeat&&k>=items.length) break;
     const it=items[k%items.length];
     const fs=(o.min+(o.max-o.min)*Math.pow(R(),o.pow))*o.mult*(o.scale||1);
@@ -895,7 +895,7 @@ function packWords(items,region,d,o){
     let best=1e9, bx=0;
     for(let i=0;i+nw<=nb;i++){ let mx=0; for(let j=i;j<i+nw;j++) if(sky[j]>mx) mx=sky[j]; if(mx<best-0.5){best=mx;bx=i;} }
     if(o.repeat&&best>PH) break;
-    const hit=holes.find(h=>bx*BK<h.x1&&bx*BK+bw>h.x0&&best<h.y1&&best+bh>h.y0);
+    const hit=holes.find(h=>bx*BK<h.x1&&bx*BK+bw>h.x0&&best<h.y1-0.5&&best+bh>h.y0+0.5);
     if(hit){ for(let j=Math.max(0,Math.floor(hit.x0/BK));j<Math.min(nb,Math.ceil(hit.x1/BK));j++) if(sky[j]<hit.y1) sky[j]=hit.y1; k--; continue; }
     for(let j=bx;j<bx+nw;j++) sky[j]=best+bh;
     const lx=bx*BK+gap/2+tw/2-PW/2, ly=best+bh/2-PH/2;
@@ -961,7 +961,7 @@ function runWords(o={}){ return new Promise(resolve=>{
   // ---------- state ----------
   let phase=o.noTeaser?"idle":"teaser", me={x:START.x,y:START.y}, target={x:START.x,y:START.y}, ghost=null;
   let dragging=false, lead=null, grab={dx:0,dy:0}, snapped=false, t0=null, lifts=0, trace=[], tToast=null, contact=null, side=null;
-  let passedIds=[], picked=[], taps=0, untaps=0, tPick=null, flipStart=null, ended=false, rafId=null, lastT=performance.now();
+  let passedIds=[], picked=[], pickW={}, taps=0, untaps=0, tPick=null, flipStart=null, ended=false, rafId=null, lastT=performance.now();
   const TOUCHPX=TOUCH*s;
   placeG(meG,me.x,me.y);
   function showRing(){ if(ring) return; ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring","vector-effect":"non-scaling-stroke"},meG); meG.insertBefore(ring,meG.firstChild); }
@@ -1070,9 +1070,10 @@ function runWords(o={}){ return new Promise(resolve=>{
     setTimeout(startFlip,520);
   }
   function startFlip(){
-    const region={x:8,y:TOP,w:W-16,h:Hh-TOP-BOT};
+    // the interpretation words fill the whole screen like the rule words did: the list repeats, every word appears several times
     const outHoles=[{x0:HIS.x-TOUCHPX-gw-16,x1:HIS.x+TOUCHPX+gw+16,y0:HIS.y-gh-40,y1:HIS.y+gh*1.6+12}];
-    const lay=fitUnique(outItems,region,d,{seed:seed+1,min:d.outMin*kpx,max:d.outMax*kpx,pow:1.6,holes:outHoles});
+    const oMin=Math.max(d.outMin*kpx,WPC.OUT_MIN_PX), oMax=Math.max(d.outMax*kpx,oMin*1.25);   // never too small to read and tap on a phone
+    const lay=packWords(outItems,{x:0,y:0,w:W,h:Hh},d,{seed:seed+1,min:oMin,max:oMax,pow:1.6,mult:1,repeat:true,holes:outHoles});
     outWords=makeWords(lay.words,ink(d.outInk)); outWords.forEach(w=>w.fold=0);
     const maxD=Math.hypot(W,Hh)/2; flipStart=performance.now();
     words.forEach(w=>w.delay=Math.hypot(w.cx-HIS.x,w.cy-HIS.y)/maxD*650);
@@ -1095,16 +1096,19 @@ function runWords(o={}){ return new Promise(resolve=>{
     if(!w){ let bd=1e9; for(const x of outWords){ const dd=Math.hypot(x.cx+x.ox-p.x,x.cy+x.oy-p.y)-Math.max(x.tw,x.th)/2; if(dd<bd){bd=dd;w=x;} } if(bd>14) w=null; }
     if(!w) return;
     taps++;
-    if(picked.includes(w.id)){ picked=picked.filter(i=>i!==w.id); untaps++; }
-    else { picked.push(w.id); if(navigator.vibrate) navigator.vibrate(10); }
-    outWords.forEach(x=>x.el.classList.toggle("on",picked.includes(x.id)));
+    // every word appears several times: only the copy they tapped turns dark. Tapping it again removes it,
+    // tapping another copy of a word they already picked moves the pick there (not counted as taking it back).
+    if(pickW[w.id]===w){ picked=picked.filter(i=>i!==w.id); delete pickW[w.id]; untaps++; }
+    else if(picked.includes(w.id)){ pickW[w.id]=w; }
+    else { picked.push(w.id); pickW[w.id]=w; if(navigator.vibrate) navigator.vibrate(10); }
+    outWords.forEach(x=>x.el.classList.toggle("on",pickW[x.id]===x));
     updBar();
   }
   function updBar(){ $("seaCnt").textContent=TX.W_CNT(picked.length); $("seaDone").disabled=!picked.length; $("seaNone").textContent=TX.W_NONE; $("seaDone").textContent=TX.W_DONE; }
   function drawChain(){
     if(phase!=="pick"&&phase!=="end"){ if(chainP.getAttribute("d")){chainP.setAttribute("d","");chainH.setAttribute("d","");} return; }
     const a=[(me.x+HIS.x)/2,Math.min(me.y,HIS.y)-G.h*s];
-    const stops=[a,...picked.map(id=>{const w=outWords.find(x=>x.id===id); return w?[w.cx+w.ox,w.cy+w.oy+w.th*0.62]:null;}).filter(Boolean)];
+    const stops=[a,...picked.map(id=>{const w=pickW[id]||outWords.find(x=>x.id===id); return w?[w.cx+w.ox,w.cy+w.oy+w.th*0.62]:null;}).filter(Boolean)];
     let dd=""; for(let i=1;i<stops.length;i++) dd+=seg(stops[i-1],stops[i],i);
     chainP.setAttribute("d",dd); chainH.setAttribute("d",dd);
   }
@@ -1112,7 +1116,7 @@ function runWords(o={}){ return new Promise(resolve=>{
     if(ended) return; ended=true; phase="end";
     const msOut=Math.round(performance.now()-tPick);
     barEl.classList.remove("on"); hint.style.opacity=0; box.classList.remove("pick");
-    outWords.forEach(w=>{ if(!picked.includes(w.id)) w.el.classList.add("gone"); });
+    outWords.forEach(w=>{ if(pickW[w.id]!==w||none) w.el.classList.add("gone"); });   // only the word they tapped stays, not its repeats
     const nm=v=>+((v)/m).toFixed(3);
     let tr=trace; if(tr.length>450){ const st=Math.ceil(tr.length/450); tr=tr.filter((_,i)=>i%st===0||i===tr.length-1); }
     const data={v:1, scenario:"father", W:Math.round(W), H:Math.round(Hh), s:+s.toFixed(3), m:Math.round(m),
