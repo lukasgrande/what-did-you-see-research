@@ -316,7 +316,7 @@ const CONFIG = {
 
   // 6, word path: rule words (what you are told) → toast with the partner's father → interpretation words (what it means to you)
   // [id, Korean, English]. The ids stay fixed for the data. CHECK all Korean words with my girlfriend.
-  WORDPATH: { PHONE_IN:1.5, PHONE_OUT:2, OUT_MIN_PX:16,
+  WORDPATH: { ARM:90, PHONE_IN:1.5, PHONE_OUT:2, OUT_MIN_PX:16,
     RULE: [["two_hands","두 손으로","with both hands"],["politely","공손하게","politely"],["etiquette","예절","etiquette"],["turn_away","고개 돌리기","turning away"],
       ["glass_low","잔은 낮게","glass lower"],["pour_first","먼저 따르기","pour first"],["elders","웃어른","elders"],["honorifics","존댓말","polite speech"],
       ["courteous","정중하게","courteously"],["formality","격식","formality"],["order","순서","order"],["wait","기다리기","waiting"],
@@ -359,12 +359,12 @@ const CONFIG = {
 
   // ---------- glasses ----------
   HIM: {x:150, y:140}, REST_DY: 50, RAISE_AFTER: 2000,
-  START: {x:212, y:318}, GLASS: {w:24, b:18, h:34}, LEVEL_TOL: 6,
+  START: {x:196, y:292}, GLASS: {w:24, b:18, h:34}, LEVEL_TOL: 6,
 
   // what I see under each step in an interview (English, small, for me only)
   CUE: {shape:"For me: don't explain. Afterwards: “Why like this?” and “Was anything missing?”",
         a:"For me: ask “What told you?”", b:"For me: ask “Why this order?”",
-        toast:"For me: let them think out loud.", map:"For me: ask “Why there?”",
+        toast:"For me: let them think out loud.", hand:"For me: don't say where the hand could go.", map:"For me: ask “Why there?”",
         words:"For me: let them talk while steering. Afterwards: “Why these words?”"},
 
   TEXT: {
@@ -391,7 +391,7 @@ const CONFIG = {
       B_Q1:"가장 공손한 것부터 차례대로 눌러 주세요.", B_HINT1:"다시 누르면 취소돼요.",
       B_Q2:"어디서부터 '너무 과하다'고 느껴지나요?", B_HINT2:"너무 과하다고 느껴지는 첫 사진을 눌러 주세요.", B_NONE:"과한 사진이 없어요",
       ROUND:(i,n)=>`건배 ${i} / ${n}`, TOAST_GO:"건배하기",
-      ACT_Q:"건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
+      HAND_Q:"다른 손은 어디에 두시나요?", HAND_HINT:"손을 끌어서 놓아 주세요. 필요 없으면 그대로 두세요. 그다음 ‘준비됐어요’를 누르세요.", HAND_DONE:"준비됐어요", ACT_Q:"건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
       T_GRAB:"내 잔을 누른 채로 끌어 주세요", T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
       NAME_Q:"이 건배는 어떤 의미인가요?", NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
       T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
@@ -428,7 +428,7 @@ const CONFIG = {
       B_Q1:"Tap from most to least respectful.", B_HINT1:"Tap again to undo.",
       B_Q2:"Where does it become too much?", B_HINT2:"Tap the first photo that feels too much.", B_NONE:"None is too much",
       ROUND:(i,n)=>`Toast ${i} of ${n}`, TOAST_GO:"Toast",
-      ACT_Q:"Toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
+      HAND_Q:"Where does your other hand go?", HAND_HINT:"Drag it there, or leave it where it is. Then tap Ready.", HAND_DONE:"Ready", ACT_Q:"Toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
       T_GRAB:"Hold your glass and drag it", T_REACH:"Bring it all the way to their glass",
       NAME_Q:"How do you read this toast?", NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
       T_MAX:"Up to 3 words. Tap one to remove it",
@@ -540,7 +540,7 @@ function newState(){
 }
 function save(){ lsSet(SKEY,state); }
 function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":"interview"}; }
-const PLAN = ["shape","a","toasts","map","b","words","final"];
+const PLAN = ["shape","map","a","toasts","b","words","final"];
 
 /* ============================================================
    building blocks: full-screen text pages, the stage, the bottom bar
@@ -624,7 +624,7 @@ async function initStudy(){
   if(!state){
     state=newState(); save();
     const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?", TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
-      note:`For me: about 20 min. Shape the person, traces, five toasts, table map, photos, word path, last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
+      note:`For me: about 20 min. Shape the person, table map, traces, five toasts (with the second hand), photos, word path, last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
       buttons:[{label:TX.GO,primary:true}]});
     loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
     await sp;
@@ -698,8 +698,8 @@ const PARTS={
         await screen({kicker:TX.ROUND(k+1,state.order.length), title:sc[LANG].text, buttons:[{label:TX.TOAST_GO,primary:true}]});
         r=await runRound(sc,k,words);
       }while(r.again);
-      post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos}});
-      state.round=k+1; save();
+      post({kind:"round", round:k+1, scenario:sc.id, contact:r.contact, first:r.first, lead_ms:r.lead_ms, words:r.words, path:r.path, data:{redos, hand2:r.hand2, hand2_moves:r.hand2_moves, hand2_ms:r.hand2_ms}});
+      state.hand2=Object.assign({},state.hand2,{[sc.id]:r.hand2}); state.round=k+1; save();
     }
   },
 
@@ -787,6 +787,55 @@ function rdp(p,eps){ // fewer points, same shape (Ramer–Douglas–Peucker)
   return [a,b];
 }
 const pairs=f=>{const o=[];for(let i=0;i+1<(f||[]).length;i+=2)o.push([f[i],f[i+1]]);return o;};
+
+/* ============================================================
+   hands: simple outline hands built from a few parts (palm, finger bars, thumb, forearm).
+   One line weight, page-coloured fill, so a hand covers what is behind it.
+   Units: the glass units of the toasts (glass centred on 0,0: top half-width 24, bottom 18, half-height 34).
+   The main hand holds the glass from the right; the second hand is the one they place themselves.
+   ============================================================ */
+const HND={ink:"#1a1a1a", bg:"#f8f7f3", sw:1.3,
+  // where the second hand can go, as glass-relative points (fingertips) and the direction of the fingers (degrees)
+  POSE:{
+    glass:  {x:12, y:44,  ang:-6},    // fingertips under the glass
+    wrist:  {x:56, y:38,  ang:-42},   // under the wrist of the hand that holds the glass
+    forearm:{x:98, y:48,  ang:-66},   // on the forearm
+    chest:  {x:-58,y:70,  ang:-58, body:true}    // flat on the chest
+  },
+  KINDS:["glass","wrist","forearm","chest"]};
+function hAttr(){ return `fill="${HND.bg}" stroke="${HND.ink}" stroke-width="${HND.sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"`; }
+function hBar(x0,y,x1,h){ return `<rect x="${x0.toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${h}" rx="${h/2}" ${hAttr()}/>`; }
+function hArm(x,y,ang,w,len){ // a forearm leaving (x,y) in direction ang; the far end stays open
+  const a=ang*Math.PI/180, dx=Math.cos(a), dy=Math.sin(a), nx=-dy, ny=dx, h=w/2;
+  const p1=[x+nx*h,y+ny*h], p2=[x-nx*h,y-ny*h], q1=[p1[0]+dx*len,p1[1]+dy*len], q2=[p2[0]+dx*len,p2[1]+dy*len];
+  const f=v=>v.map(n=>n.toFixed(1)).join(" ");
+  return `<path d="M${f(p1)} L${f(q1)} L${f(q2)} L${f(p2)} Z" fill="${HND.bg}" stroke="none"/>`+
+    `<path d="M${f(p1)} L${f(q1)} M${f(p2)} L${f(q2)}" fill="none" stroke="${HND.ink}" stroke-width="${HND.sw}" vector-effect="non-scaling-stroke"/>`;
+}
+// the hand that holds the glass: fingers wrap around the front of the glass, the arm leaves to the lower right
+function gripHand(armLen){
+  armLen=armLen||320;
+  let s=hArm(40,20,38,22,armLen);
+  s+=`<rect x="16" y="-16" width="30" height="44" rx="10" ${hAttr()}/>`;                       // palm
+  s+=`<g transform="rotate(-58 26 -12)">${hBar(14,-12,40,9)}</g>`;                              // thumb
+  [[-21,-7],[-23,3],[-22,13],[-17,23]].forEach(([x0,y])=>{ s+=hBar(x0,y,34,9.4); });            // four fingers across the glass
+  return s;
+}
+// a flat hand whose fingertips end at (x,y), fingers pointing in direction ang
+function flatHand(x,y,ang,armLen){
+  armLen=armLen||320;
+  let s=hArm(-20,0,180,24,armLen);
+  s+=`<rect x="-22" y="-14" width="24" height="28" rx="8" ${hAttr()}/>`;                         // palm
+  s+=`<g transform="rotate(38 -8 12)">${hBar(-8,12,10,7.5)}</g>`;                                // thumb
+  [[-10.5,22],[-3.5,26],[3.5,25],[10.5,20]].forEach(([yy,L])=>{ s+=hBar(-2,yy,L,7); });          // four fingers
+  // the group is drawn with the fingertip of the middle finger at the origin
+  return `<g transform="translate(${x} ${y}) rotate(${ang}) translate(-26 0)">${s}</g>`;
+}
+// the chest: one soft line for the body, so a hand there reads as "on the chest"
+function chestLine(){ return `<path d="M-150 12 Q-70 18 -30 170" fill="none" stroke="${HND.ink}" stroke-width="${HND.sw}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`; }
+function hand2Markup(kind,armLen){ const P=HND.POSE[kind]; return P?(P.body?chestLine():"")+flatHand(P.x,P.y,P.ang,armLen):""; }
+// the resting second hand, before it is placed (open hand, fingers up)
+function restHand(x,y,armLen){ return flatHand(x,y,-90,armLen||320); }
 
 /* ============================================================
    1, shape the person: which visual elements carry a relationship?
@@ -969,7 +1018,7 @@ function runWords(o={}){ return new Promise(resolve=>{
   const clinkG=el("g",{opacity:0},svg);
   const meWrap=el("g",{},svg);
   let ring=null;
-  const meG=el("g",{},meWrap); meG.innerHTML=glassMark("#1a1a1a",1.8);
+  const meG=el("g",{},meWrap); meG.innerHTML=glassMark("#1a1a1a",1.8)+gripHand(WPC.ARM)+hand2Markup((((typeof state!=="undefined"&&state&&state.hand2)||{}).father)||"none",WPC.ARM);   // the hand as they set it for the father in the five toasts
   const meLab=txt(svg,START.x,START.y+G.h*s+16,TX.W_MINE,{size:12,anchor:"middle"});
   const placeG=(g,x,y)=>g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`);
 
@@ -1246,7 +1295,7 @@ function wordLayout(){
 }
 function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; // one line; the hands themselves are on the interview video
   words.forEach(w=>delete w._r);
-  setHead(TX.ROUND(idx+1,state.order.length), TX.ACT_Q, TX.ACT_HINT, "toast");
+  setHead(TX.ROUND(idx+1,state.order.length), TX.HAND_Q, TX.HAND_HINT, "hand");
   const svg=resetStage("svg","0 0 300 400");
   setBar({top:"&nbsp;",buttons:[{label:TX.REDO,disabled:true},{label:TX.NEXT,primary:true,disabled:true}],hide:true});
   const scene=el("g",{id:"scene"},svg);
@@ -1257,25 +1306,63 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; //
   const clink=el("g",{opacity:0},scene), mineWrap=el("g",{},scene);
   let ring=el("circle",{cx:0,cy:0,r:G.w+8,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},mineWrap);
   const mine=glassShape(mineWrap,{class:"nudge"});
+  const mineHand=el("g",{},mineWrap); mineHand.innerHTML=gripHand(); const hand2G=el("g",{},mineWrap);
   const stopHint=()=>{ if(ring){ring.remove();ring=null;} mine.classList.remove("nudge"); };
   const myLab=txt(scene,0,0,TX.MINE,{anchor:"middle"});
   const wordsG=el("g",{},svg), wlines=el("g",{},svg); svg.insertBefore(wlines,wordsG);
   const anchor=el("circle",{r:3.5,fill:"#1a1a1a",opacity:0},svg);
-  let pos={x:S.x,y:S.y}, phase="act", dragging=false, grab={dx:0,dy:0}, snapped=false, pts=[], contact=null;
+  let pos={x:S.x,y:S.y}, phase="hand", dragging=false, grab={dx:0,dy:0}, snapped=false, pts=[], contact=null;
   let lead=null, picked=[];
-  const t0=performance.now(); let raisedAt=null, firstTouch=null;
+  let t0=performance.now(); let raisedAt=null, firstTouch=null;
   function raise(){
     if(raisedAt!==null) return; raisedAt=performance.now();
     const from=hisY, t1=performance.now();
     (function step(){const k=Math.min(1,(performance.now()-t1)/550), e=1-Math.pow(1-k,3);
       hisY=from+(H.y-from)*e; place(his,H.x,hisY); hisLab.setAttribute("y",hisY+G.h+16); if(k<1) requestAnimationFrame(step);})();
   }
-  const raiseTimer=setTimeout(raise,CONFIG.RAISE_AFTER);
+  let raiseTimer=null;
   function drawTrail(){ if(hands===2&&pts.length>1){trail.setAttribute("d",smoothD(offset(pts,-2.2)));trail2.setAttribute("d",smoothD(offset(pts,2.2)));} else {trail.setAttribute("d",smoothD(pts));trail2.setAttribute("d","");} }
-  function drawMine(){place(mineWrap,pos.x,pos.y); myLab.setAttribute("x",pos.x); myLab.setAttribute("y",pos.y+G.h+16); myLab.style.opacity=(pos.x===S.x&&pos.y===S.y)?1:0; hisLab.style.opacity=snapped?0:1;}
+  function drawMine(){place(mineWrap,pos.x,pos.y); myLab.setAttribute("x",pos.x); myLab.setAttribute("y",pos.y+G.h+16); myLab.style.opacity=0; /* the hand on the glass already says whose glass it is */ hisLab.style.opacity=snapped?0:1;}
   drawMine();
   function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};}
   function onGlass(p){return Math.abs(p.x-pos.x)<=G.w+14 && Math.abs(p.y-pos.y)<=G.h+14;}
+  // ---------- first the second hand: they drag it where it goes, or leave it resting ----------
+  const REST={x:44,y:356};
+  let hand2="none", h2moves=0, h2drag=null, h2ms=0; const h2t0=performance.now();
+  const anchG=el("g",{},scene), restG=el("g",{},scene), dragG=el("g",{},scene);
+  const anchorPt=k=>({x:pos.x+HND.POSE[k].x, y:pos.y+HND.POSE[k].y});
+  function drawHand2(){ hand2G.innerHTML=hand2==="none"?"":hand2Markup(hand2); restG.innerHTML=(hand2==="none"&&phase==="hand")?restHand(REST.x,REST.y):""; }
+  function drawAnchors(on){ anchG.innerHTML=on?HND.KINDS.map(k=>{const a=anchorPt(k);return `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="9" fill="none" stroke="#8a8780" stroke-width="1" stroke-dasharray="2 3"/>`;}).join(""):""; }
+  function nearestAnchor(p,max){ let best=null,bd=max; HND.KINDS.forEach(k=>{const a=anchorPt(k), d=Math.hypot(p.x-a.x,p.y-a.y); if(d<bd){bd=d;best=k;}}); return best; }
+  function onRest(p){ return hand2==="none"&&Math.abs(p.x-REST.x)<26&&p.y>REST.y-12&&p.y<REST.y+60; }
+  function handDown(p,e){
+    const tap=nearestAnchor(p,14);
+    if(onRest(p)||(hand2!=="none"&&nearestAnchor(p,32)===hand2)){
+      const from=hand2==="none"?REST:anchorPt(hand2);
+      h2drag={id:e.pointerId,dx:from.x-p.x,dy:from.y-p.y,k:hand2==="none"?null:hand2};
+      try{svg.setPointerCapture(e.pointerId);}catch(err){} restG.innerHTML=""; hand2G.innerHTML=""; handMove(e); }
+    else if(tap){ hand2=tap; h2moves++; drawHand2(); if(navigator.vibrate) navigator.vibrate(10); }
+  }
+  function handMove(e){
+    if(!h2drag||e.pointerId!==h2drag.id) return;
+    const q=pt(e), p={x:q.x+h2drag.dx,y:q.y+h2drag.dy}, k=nearestAnchor(p,40);
+    if(k){ hand2G.innerHTML=hand2Markup(k); dragG.innerHTML=""; } else { hand2G.innerHTML=""; dragG.innerHTML=restHand(p.x,p.y); }
+    h2drag.k=k;
+  }
+  function handUp(e){
+    if(!h2drag||e.pointerId!==h2drag.id) return;
+    const k=h2drag.k; h2drag=null; dragG.innerHTML=""; hand2=k||"none"; h2moves++; drawHand2();
+    if(k&&navigator.vibrate) navigator.vibrate(10);
+  }
+  function startAct(){
+    if(phase!=="hand") return;
+    h2ms=Math.round(performance.now()-h2t0); phase="act"; drawAnchors(false); drawHand2();
+    setHead(TX.ROUND(idx+1,state.order.length), TX.ACT_Q, TX.ACT_HINT, "toast");
+    setBar({top:"&nbsp;",buttons:[{label:TX.REDO,disabled:true},{label:TX.NEXT,primary:true,disabled:true}],hide:true});
+    t0=performance.now(); raiseTimer=setTimeout(raise,CONFIG.RAISE_AFTER);
+  }
+  drawAnchors(true); drawHand2();
+  setBar({buttons:[{label:TX.HAND_DONE,primary:true,onClick:startAct}]});
   function showClink(on){
     clink.innerHTML="";
     if(!on){clink.setAttribute("opacity",0);return;}
@@ -1285,6 +1372,7 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; //
   }
   svg.onpointerdown=e=>{
     const p=pt(e);
+    if(phase==="hand"){ handDown(p,e); return; }
     if(phase==="act"){
       if(dragging) return;
       if(!onGlass(p)){toast(TX.T_GRAB);return;}
@@ -1295,6 +1383,7 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; //
     } else if(phase==="name") tapWord(p);
   };
   svg.onpointermove=e=>{
+    if(phase==="hand"){ handMove(e); return; }
     if(!(dragging&&e.pointerId===lead)) return;
     const p=pt(e);
     let x=p.x+grab.dx, y=p.y+grab.dy;
@@ -1310,6 +1399,7 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; //
     if(Math.hypot(x-l[0],y-l[1])>3 && pts.length<200){pts.push([Math.round(x),Math.round(y)]);drawTrail();}
   };
   svg.onpointerup=svg.onpointercancel=e=>{
+    if(phase==="hand"){ handUp(e); return; }
     if(dragging&&e.pointerId===lead){
       dragging=false;
       if(snapped){
@@ -1335,7 +1425,7 @@ function runRound(sc,idx,words){ return new Promise(resolve=>{ const hands=1; //
                {label:TX.NEXT,primary:true,disabled:true,onClick:()=>{
                  bar.btn[1].disabled=true;
                  const first=firstTouch!==null&&raisedAt!==null&&firstTouch<=raisedAt+1?"you":"other";
-                 resolve({contact,first,lead_ms:Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER)),words:picked,path:pts});}}]});
+                 resolve({contact,first,lead_ms:Math.round((firstTouch||0)-(t0+CONFIG.RAISE_AFTER)),words:picked,path:pts,hand2,hand2_moves:h2moves,hand2_ms:h2ms});}}]});
     updateBar();
     anchor.setAttribute("cx",pos.x); anchor.setAttribute("cy",pos.y-G.h); anchor.setAttribute("opacity",1);
   }
@@ -1498,13 +1588,13 @@ async function initResults(){
   h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")}, ${rounds.length} toasts${demo?", demo mode (this browser only)":""}</div>
     <div class="chips"><span>${tests?"Runs:":"People:"}</span>${ss.map(s=>`<a href="?view=results&${tests?"uid="+s.uid:"p="+encodeURIComponent(s.code)}">${esc(label(s))}</a>`).join("")}</div>`;
   h+=sec(1,"Shape the person: which elements carry a relationship?",SHAPE_HOW,shapeAll(Shapes,maps));
-  h+=sec(2,"Traces: who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
-  h+=sec(3,"Five toasts","Glass height across the five. Each line is one person. Below the dashed line = their glass lower than the other person's glass.",
+  h+=sec(2,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant. Small dots = one person each, numbered dots = the average.",
+    `<div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`);
+  h+=sec(3,"Traces: who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
+  h+=sec(4,"Five toasts","Glass height across the five. Each line is one person. Below the dashed line = their glass lower than the other person's glass.",
     `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
     `<h3 class="rsub">Every toast, by relationship</h3><p class="how">Every thin line is one glass moving towards the other person's glass (bold).</p>`+
-    `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>panelAll(id,rounds.filter(r=>r.scenario===id))).join("")}</div>`);
-  h+=sec(4,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant. Small dots = one person each, numbered dots = the average.",
-    `<div class="mapwrap"><svg id="mapAll" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`);
+    `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>panelAll(id,rounds.filter(r=>r.scenario===id))).join("")}</div>`+hand2Table(rounds));
   h+=sec(5,"Photos: hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
   h+=sec(6,"Word path",WP_HOW,wpAll(Ws));
   h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
@@ -1757,15 +1847,15 @@ function personView(R,all,pCode,pUid){
   h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"}, ${fmtTime(s.t)}, <a href="${back}">← back to all</a></div>`;
   if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?", test":""}</a>`).join("")}</div>`;
   h+=sec(1,"Shape the person","How they shaped the other dot for each of the three people, in the order they did them. Their own dot keeps its size and colour; they could move it closer or further away.",sh?shapePerson(sh,m):nothing("Not done."));
-  h+=sec(2,"Traces: who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
+  h+=sec(2,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant.",m?`<div class="mapwrap"><svg id="mapOne" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`:nothing("Not done."));
+  h+=sec(3,"Traces: who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
       return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
-  h+=sec(3,"Five toasts","Glass height across the five. Below the dashed line = their glass lower than the other person's glass.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
+  h+=sec(4,"Five toasts","Glass height across the five. Below the dashed line = their glass lower than the other person's glass.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
     `<h3 class="rsub">Their five toasts</h3><p class="how">Their glass moving towards the other person's glass (bold). “Toast 1 of 5” = the order they did them in.</p>`+
     `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>{const r=rounds.filter(x=>x.scenario===id).pop();
       return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>`+
-        (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact})${+r.hands===2?", <b>two hands</b>":""}<br>${r.first==="you"?"started first":"waited"}, toast ${r.round} of 5${r.data&&r.data.redos?`, redone ${r.data.redos}×`:""}</div>
+        (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact})${r.data&&r.data.hand2?`, second hand <b>${esc(HAND2_EN[r.data.hand2]||r.data.hand2)}</b>`:""}<br>${r.first==="you"?"started first":"waited"}, toast ${r.round} of 5${r.data&&r.data.redos?`, redone ${r.data.redos}×`:""}</div>
           <div class="tags">${(r.words||[]).map(w=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")}</span>`).join("")}</div>`:`<div class="s">not done</div>`)+`</div>`;}).join("")}</div>`);
-  h+=sec(4,"Table map","Where they place the five people. Up = above me, down = below me, right = more distant.",m?`<div class="mapwrap"><svg id="mapOne" class="wide" viewBox="0 0 360 340"></svg>${mapLegend()}</div>`:nothing("Not done."));
   h+=sec(5,"Photos: hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
   h+=sec(6,"Word path","Their way in through the rule words to the partner's father, and the interpretation words they tapped after the toast, in the order they tapped them.",wp?wpPerson(wp):nothing("Not done."));
   h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
@@ -1775,6 +1865,17 @@ function personView(R,all,pCode,pUid){
   if(m){ m._label=lab; drawResultMap($("mapOne"),[m],false); }
   if(b) loadPhotos().then(ph=>{ const real={}; ph.forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
     $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}</div></div>`).join("")}</div>`; });
+}
+
+/* ---------- results: the second hand in the five toasts ---------- */
+const HAND2_EN={none:"no second hand", glass:"under the glass", wrist:"under the wrist", forearm:"on the forearm", chest:"on the chest"};
+function hand2Table(rounds){
+  const K=["glass","wrist","forearm","chest","none"], rs=rounds.filter(r=>r.data&&r.data.hand2);
+  const head=`<h3 class="rsub">The second hand, by relationship</h3><p class="how">Before each toast they placed their other hand, or left it. The real hands are on the video of “show me”.</p>`;
+  if(!rs.length) return head+nothing("No toasts with the second hand yet (added on 28 Dec).");
+  const row=id=>{ const c={}; rs.filter(r=>r.scenario===id).forEach(r=>c[r.data.hand2]=(c[r.data.hand2]||0)+1); const n=Object.values(c).reduce((a,b)=>a+b,0);
+    return `<tr><td><b>${esc(shortName(id))}</b></td>${K.map(k=>`<td>${c[k]?`<b>${c[k]}</b>`:"–"}</td>`).join("")}<td>${n}</td></tr>`; };
+  return head+`<table class="shs" style="max-width:820px"><tr><th></th>${K.map(k=>`<th>${HAND2_EN[k]}</th>`).join("")}<th>toasts</th></tr>${CONFIG.RESULT_ORDER.map(row).join("")}</table>`;
 }
 
 if(P.get("view")==="results") initResults();
