@@ -316,7 +316,7 @@ const CONFIG = {
 
   // 6, word path: rule words (what you are told) → toast with the partner's father → interpretation words (what it means to you)
   // [id, Korean, English]. The ids stay fixed for the data. CHECK all Korean words with my girlfriend.
-  WORDPATH: { OUT_MIN_PX:13,
+  WORDPATH: { PHONE_IN:1.5, PHONE_OUT:2, OUT_MIN_PX:16,
     RULE: [["two_hands","두 손으로","with both hands"],["politely","공손하게","politely"],["etiquette","예절","etiquette"],["turn_away","고개 돌리기","turning away"],
       ["glass_low","잔은 낮게","glass lower"],["pour_first","먼저 따르기","pour first"],["elders","웃어른","elders"],["honorifics","존댓말","polite speech"],
       ["courteous","정중하게","courteously"],["formality","격식","formality"],["order","순서","order"],["wait","기다리기","waiting"],
@@ -917,6 +917,7 @@ function runWords(o={}){ return new Promise(resolve=>{
   const d=o.design||wpDesign(), WPC=CONFIG.WORDPATH, sea=$("sea"), box=$("seaWords"), svg=$("seaSvg");
   sea.classList.add("on"); box.innerHTML=""; svg.innerHTML=""; box.classList.remove("pick");
   const W=sea.clientWidth, Hh=sea.clientHeight, m=Math.min(W,Hh), kpx=W/390;
+  const PHONE=W<700, kIn=PHONE?kpx*WPC.PHONE_IN:kpx;   // on phones the words are a bit bigger than the design scale, so they can be read
   const s=Math.min(W/300, Hh/420)*0.95;            // glass units → px (same glass as in the toasts)
   svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
   const HIS={x:W/2,y:Hh/2}, START={x:Math.max(G.w*s+14,W*0.15),y:Math.min(Hh-G.h*s-30,Hh*0.86)};
@@ -939,8 +940,20 @@ function runWords(o={}){ return new Promise(resolve=>{
       return Object.assign(w,{el:n,ox:0,oy:0,vx:0,vy:0,sx:1,sy:1,fold:1,last:"",hx:w.cx-w.tw/2,hy:w.cy-w.th/2,maxInf:0}); });
   }
   const gw=G.w*s, gh=G.h*s;
-  const inHoles=[{x0:HIS.x-gw-14,x1:HIS.x+gw+14,y0:HIS.y-gh-14,y1:HIS.y+gh+30},{x0:START.x-gw-12,x1:START.x+gw+12,y0:START.y-gh-12,y1:START.y+gh+28}];
-  let words=makeWords(packWords(inItems,{x:0,y:0,w:W,h:Hh},d,{seed,min:d.inMin*kpx,max:d.inMax*kpx,pow:2.6,mult:1,repeat:true,holes:inHoles}).words, ink(d.ink));
+  // only the father stands in a clearing. Where their glass starts, words are laid out too but stay hidden
+  // until the glass has moved away, so no empty gap stays behind.
+  const inHoles=[{x0:HIS.x-gw-14,x1:HIS.x+gw+14,y0:HIS.y-gh-14,y1:HIS.y+gh+30}];
+  const glassBox=(p,mg)=>({x0:p.x-gw-mg,x1:p.x+gw+mg,y0:p.y-gh-mg,y1:p.y+gh+mg+16});
+  const overlaps=(w,b)=>w.hx<b.x1&&w.hx+w.tw>b.x0&&w.hy<b.y1&&w.hy+w.th>b.y0;
+  let words=makeWords(packWords(inItems,{x:0,y:0,w:W,h:Hh},d,{seed,min:d.inMin*kIn,max:d.inMax*kIn,pow:2.6,mult:1,repeat:true,holes:inHoles}).words, ink(d.ink));
+  const startBox=glassBox(START,12);
+  let hidden=words.filter(w=>overlaps(w,startBox));
+  hidden.forEach(w=>{ w.hid=true; w.el.style.opacity=0; w.el.style.transition="opacity .45s"; });
+  function revealStep(){
+    if(!hidden.length||t0===null) return;
+    const b=glassBox(me,6);
+    hidden=hidden.filter(w=>{ if(overlaps({hx:w.hx+w.ox,hy:w.hy+w.oy,tw:w.tw,th:w.th},b)) return true; w.hid=false; w.el.style.opacity=""; return false; });
+  }
   let outWords=[];
 
   // ---------- glasses, trace, chain ----------
@@ -1005,7 +1018,7 @@ function runWords(o={}){ return new Promise(resolve=>{
           tx+=nx*inf*q.r*d.push; ty+=ny*inf*q.r*d.push;
           if(inf>best){ best=inf; sxT=1-d.squeeze*inf*nx*nx; syT=1-d.squeeze*inf*ny*ny; } }
       }
-      if(track&&best>w.maxInf) w.maxInf=best;
+      if(track&&!w.hid&&best>w.maxInf) w.maxInf=best;
       w.vx+=(k*(tx-w.ox)-c*w.vx)*dt; w.vy+=(k*(ty-w.oy)-c*w.vy)*dt; w.ox+=w.vx*dt; w.oy+=w.vy*dt;
       w.sx+=(sxT-w.sx)*sqk; w.sy+=(syT-w.sy)*sqk;
       const fx=Math.max(0.0001,Math.abs(Math.cos(Math.PI*(1-w.fold)/2)));
@@ -1074,7 +1087,7 @@ function runWords(o={}){ return new Promise(resolve=>{
   function startFlip(){
     // the interpretation words fill the whole screen like the rule words did: the list repeats, every word appears several times
     const outHoles=[{x0:HIS.x-TOUCHPX-gw-16,x1:HIS.x+TOUCHPX+gw+16,y0:HIS.y-gh-40,y1:HIS.y+gh*1.6+12}];
-    const oMin=Math.max(d.outMin*kpx,WPC.OUT_MIN_PX), oMax=Math.max(d.outMax*kpx,oMin*1.25);   // never too small to read and tap on a phone
+    const oMin=PHONE?Math.max(d.outMin*kpx*WPC.PHONE_OUT,WPC.OUT_MIN_PX):d.outMin*kpx, oMax=Math.max(PHONE?d.outMax*kpx*WPC.PHONE_OUT:d.outMax*kpx,oMin*1.25);   // big enough to read and tap on a phone
     const lay=packWords(outItems,{x:0,y:0,w:W,h:Hh},d,{seed:seed+1,min:oMin,max:oMax,pow:1.6,mult:1,repeat:true,holes:outHoles});
     outWords=makeWords(lay.words,ink(d.outInk)); outWords.forEach(w=>w.fold=0);
     const maxD=Math.hypot(W,Hh)/2; flipStart=performance.now();
@@ -1138,6 +1151,7 @@ function runWords(o={}){ return new Promise(resolve=>{
     const dt=Math.min(0.05,Math.max(0.001,(now-lastT)/1000)); lastT=now;
     if(phase==="teaser") teaserStep(now);
     if(phase==="drag"||phase==="idle") moveGlass(dt);
+    if(phase!=="teaser") revealStep();
     if(phase==="flip") flipStep(now);
     const S=sources();
     physics(words,dt,S,phase==="drag");
