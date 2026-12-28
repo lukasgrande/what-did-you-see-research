@@ -11,7 +11,7 @@
    Separate from the Pitch 1 opener (own repo, own Google Sheet).
 
    Start page:         index.html                 (type a code, start a test run, open the results)
-   Interview:          index.html?p=P1            (who's older → traces → five toasts → table map → photos → word path → last question)
+   Interview:          index.html?p=P1            (shape the person → traces → five toasts → table map → photos → word path → last question)
    Design mode:        index.html?design=1        (the word path alone, with sliders; nothing is saved)
    Test run:           index.html?p=P0&lang=en&test=1   (saved as a test; every run counts on its own)
    Results:            index.html?view=results    (Korean participants) ,  &src=test (tests)
@@ -94,6 +94,15 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 @keyframes draw{to{stroke-dashoffset:0}}
 .fade{opacity:0;animation:fade .5s ease forwards}
 @keyframes fade{to{opacity:1}}
+/* 1, shape the person: controls under the two dots */
+.shp{padding:2px 0 4px}
+.shr{display:flex;align-items:center;gap:10px;min-height:46px}
+.shl{flex:0 0 62px;font-size:13px;color:var(--mute);line-height:1.2} .shl.r{text-align:right}
+.shr input[type=range]{flex:1;min-width:0;accent-color:#1a1a1a;height:30px}
+.seg{flex:1;display:flex;gap:6px}
+.seg button{flex:1;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;border-radius:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.seg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg .li{color:var(--mute)}
 /* word path: a full-screen typographic page */
 #sea{display:none;position:fixed;inset:0;background:var(--bg);z-index:6;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #sea.on{display:block}
@@ -183,6 +192,13 @@ section.rs{margin-top:66px}
 .br.too img{outline:3px solid var(--or);outline-offset:-3px}
 .br div.s{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5} .br b{color:var(--ink);font-weight:500}
 .rsub{font-size:17px;font-weight:500;margin:38px 0 0 28px}
+.shs{border-collapse:collapse;font-size:14px;max-width:1150px;width:100%}
+.shs th{text-align:left;font-weight:500;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--ink);vertical-align:bottom} .shs th span{color:var(--mute);font-weight:400}
+.shs td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5} .shs td span{color:var(--mute);font-size:13px}
+.shg{margin-top:30px;max-width:900px}
+.shgh,.shgr{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:12px;align-items:center}
+.shgh span{font-size:13px;color:var(--mute)} .shgr{margin-top:8px} .shgr .lab{font-size:14px}
+.shgr .th svg{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
 .agep{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:24px}
 @media (max-width:760px){.agep{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ag svg{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
@@ -295,8 +311,8 @@ const CONFIG = {
     {id:"A2", contact:22,  hands:1, waits:false, desc:"A lower, under B's rim"},
     {id:"A6", contact:-22, hands:1, waits:false, desc:"A higher, above B's rim"}
   ],
-  // 1, who's older? Three rounds, only the age is named (order shuffled per person)
-  AGE: ["older","same","younger"],
+  // 1, shape the person: three people from the five toasts (order shuffled per person)
+  SHAPE: ["father","friend","hubae"],
 
   // 6, word path: rule words (what you are told) → toast with the partner's father → interpretation words (what it means to you)
   // [id, Korean, English]. The ids stay fixed for the data. CHECK all Korean words with my girlfriend.
@@ -346,7 +362,7 @@ const CONFIG = {
   START: {x:212, y:318}, GLASS: {w:24, b:18, h:34}, LEVEL_TOL: 6,
 
   // what I see under each step in an interview (English, small, for me only)
-  CUE: {age:"For me: don't explain. Afterwards: “Why that way?”",
+  CUE: {shape:"For me: don't explain. Afterwards: “Why like this?”",
         a:"For me: ask “What told you?”", b:"For me: ask “Why this order?”",
         toast:"For me: let them think out loud.", map:"For me: ask “Why there?”",
         words:"For me: let them talk while steering. Afterwards: “Why these words?”"},
@@ -354,15 +370,16 @@ const CONFIG = {
   TEXT: {
     ko: {
       TITLE:"다섯 번의 건배",
-      PARTS:{age:"나이", a:"잔의 흔적", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", words:"단어 사이로", final:"마지막 질문"},
+      PARTS:{shape:"점으로 표현하기", a:"잔의 흔적", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", words:"단어 사이로", final:"마지막 질문"},
       I_KICKER:c=>`인터뷰 ${c}`, I_TITLE:"몇 가지 짧은 과제",
       I_TEXT:"<p>이제 화면으로 짧은 과제 몇 가지를 해 보겠습니다. 약 20분 정도 걸립니다.</p><p>정답은 없습니다. 하시면서 떠오르는 생각을 편하게 말씀해 주세요.</p>",
       GO:"시작하기", NEXT:"다음",
       RES_T:"이어서 하시겠어요?", RES_B:p=>`<p>지난번에 「${p}」에서 멈췄어요.</p>`, RES_GO:"이어서 하기", RES_NEW:"처음부터 다시", SURE:"정말 처음부터? 한 번 더 눌러 주세요",
       DONE_T:"이미 완료되었습니다", DONE_B:c=>`<p>${c}의 과제는 이 기기에서 이미 끝났습니다.</p>`, OPEN_RES:"결과 보기", NEW_RUN:"새로 시작하기",
-      AGE_T:"점 두 개로 건배해 보세요.", AGE_B:"<p>점 하나는 당신입니다. 다른 점은 당신보다 훨씬 나이가 많거나, 동갑이거나, 몇 살 어린 사람입니다.</p><p>당신의 점을 움직여 그 사람과 건배해 보세요. 느끼는 대로 움직이면 됩니다. 정답은 없어요.</p>",
-      AGE_Q:"당신의 점을 움직여 건배해 보세요.", AGE_HINT:"느끼는 대로 움직이세요. 상대방 점에 닿으면 건배가 됩니다.", AGE_DEMO:"이렇게 움직일 수 있어요.", AGE_GO:"이제 직접 해 보세요.",
-      AGE_REL:{older:"훨씬 나이가 많은 사람", same:"동갑인 사람", younger:"몇 살 어린 사람"}, AGE_ME:"나", AGE_GRAB:"내 점을 누른 채로 움직여 주세요", AGE_AGAIN:"↺ 다시 하기",
+      SHAPE_T:"점 하나로 사람을 표현해 보세요.", SHAPE_B:"<p>왼쪽의 검은 점은 당신입니다. 오른쪽 점은 다른 사람입니다. 애인의 아버님, 친한 동갑 친구, 친한 후배가 차례로 나옵니다.</p><p>그 사람에게 맞다고 느껴질 때까지 오른쪽 점을 바꿔 보세요. 크기, 차갑거나 따뜻한 느낌, 점 둘레의 고리, 두 점 사이의 선을 바꿀 수 있어요. 그대로 두셔도 됩니다. 정답은 없어요.</p>",
+      SHAPE_Q:w=>{const c=w.charCodeAt(w.length-1)-0xAC00; return `${w}${c>=0&&c<11172&&c%28?"을":"를"} 점으로 표현해 보세요.`;}, SHAPE_HINT:"느껴지는 대로 바꿔 보세요. 점을 손가락으로 당겨서 크기를 바꿀 수도 있어요.",
+      SHAPE_WHO:{father:"애인의 아버님", friend:"친한 동갑 친구", hubae:"친한 후배"}, SHAPE_ME:"나", SHAPE_SMALL:"작게", SHAPE_BIG:"크게", SHAPE_SIZE:"크기",
+      SHAPE_COLD:"차갑게", SHAPE_WARM:"따뜻하게", SHAPE_WARMTH:"온도", SHAPE_RINGS:"고리", SHAPE_LINE:"선", SHAPE_LINES:["선 없음","점선","가는 선","굵은 선"], SHAPE_RESET:"↺ 처음으로",
       W_T:"단어 사이로 잔을 움직여 보세요.", W_B:"<p>여자친구 또는 남자친구의 아버님이 화면 한가운데에서 기다리고 계십니다.</p><p>단어 사이로 잔을 움직여 아버님과 건배해 보세요. 건배하고 나면 단어가 바뀝니다. 이 순간이 어떻게 느껴지는지에 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.</p>",
       W_HINT1:"잔을 끌어서 아버님 잔까지 가져가 주세요.", W_HINT2:"이 건배는 당신에게 어떤 의미인가요? 맞는 단어를 눌러 주세요. 다시 누르면 취소돼요.", W_DEMO:"잔으로 단어 사이를 지나갈 수 있어요.",
       W_CNT:n=>n?`고른 단어 ${n}개`:"아직 고른 단어가 없어요", W_NONE:"맞는 단어가 없어요", W_DONE:"다 골랐어요", W_HIS:"아버님 잔", W_MINE:"내 잔", W_GRAB:"내 잔을 누른 채로 끌어 주세요",
@@ -390,15 +407,16 @@ const CONFIG = {
     },
     en: {
       TITLE:"Five toasts",
-      PARTS:{age:"Who's older?", a:"Traces", b:"Photos", toasts:"Five toasts", map:"Your table", words:"Word path", final:"Last question"},
+      PARTS:{shape:"Shape the person", a:"Traces", b:"Photos", toasts:"Five toasts", map:"Your table", words:"Word path", final:"Last question"},
       I_KICKER:c=>`Interview ${c}`, I_TITLE:"A few short tasks",
       I_TEXT:"<p>Now a few short tasks on the screen. It takes about 20 minutes.</p><p>There are no right answers. Please say whatever comes to mind while you do them.</p>",
       GO:"Start", NEXT:"Next",
       RES_T:"Continue where you left off?", RES_B:p=>`<p>You stopped at “${p}”.</p>`, RES_GO:"Continue", RES_NEW:"Start over", SURE:"Really start over? Tap again",
       DONE_T:"Already completed", DONE_B:c=>`<p>${c} is already complete on this device.</p>`, OPEN_RES:"See results", NEW_RUN:"Start a new session",
-      AGE_T:"Toast with two dots.", AGE_B:"<p>One dot is you. The other is someone much older than you, the same age, or a few years younger.</p><p>Move your dot to toast them, the way it feels to you. There's no right way.</p>",
-      AGE_Q:"Move your dot to toast.", AGE_HINT:"Move it the way it feels. Touching their dot is the toast.", AGE_DEMO:"This is how it moves.", AGE_GO:"Your turn.",
-      AGE_REL:{older:"much older", same:"same age", younger:"a few years younger"}, AGE_ME:"you", AGE_GRAB:"Hold your dot and move it", AGE_AGAIN:"↺ Again",
+      SHAPE_T:"Show a person as a dot.", SHAPE_B:"<p>The black dot on the left is you. The dot on the right is someone else: your partner's father, a close friend of the same age, and a close 후배 who is a few years younger, one after the other.</p><p>Change the right dot until it feels right for that person: its size, how cold or warm it feels, rings around it, and the line between you. You can also leave it as it is. There's no right way.</p>",
+      SHAPE_Q:w=>`Show ${w} as a dot.`, SHAPE_HINT:"Change it the way it feels. You can also pull the dot bigger or smaller with a finger.",
+      SHAPE_WHO:{father:"your partner's father", friend:"a close friend (same age)", hubae:"a close 후배 (younger)"}, SHAPE_ME:"you", SHAPE_SMALL:"Small", SHAPE_BIG:"Big", SHAPE_SIZE:"Size",
+      SHAPE_COLD:"Cold", SHAPE_WARM:"Warm", SHAPE_WARMTH:"Cold or warm", SHAPE_RINGS:"Rings", SHAPE_LINE:"Line", SHAPE_LINES:["No line","Dashed","Thin","Thick"], SHAPE_RESET:"↺ Start over",
       W_T:"Steer your glass through the words.", W_B:"<p>Your girlfriend's or boyfriend's father is waiting in the middle of the screen.</p><p>Take your glass through the words and toast him. After the toast, the words change: tap the ones that fit how this moment feels to you. Tap again to remove one.</p>",
       W_HINT1:"Drag your glass to the father's glass.", W_HINT2:"What does this toast mean to you? Tap the words that fit. Tap again to remove.", W_DEMO:"Your glass can push through the words.",
       W_CNT:n=>n?`${n} ${n===1?"word":"words"} collected`:"Nothing collected yet", W_NONE:"Nothing fits", W_DONE:"Done", W_HIS:"father's glass", W_MINE:"your glass", W_GRAB:"Hold your glass and drag it",
@@ -517,12 +535,12 @@ let state=null;
 function newState(){
   return {v:3, uid:Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,"0")).join(""),
     order:shuffle(CONFIG.SCENARIOS.map(s=>s.id)), layout:shuffle(CONFIG.WORDS.filter(w=>!w.open).map(w=>w.id)),
-    aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), ageOrder:shuffle(CONFIG.AGE),
+    aOrder:shuffle(CONFIG.TRACES.map(t=>t.id)), shapeOrder:shuffle(CONFIG.SHAPE),
     done:[], round:0, finished:false, started:new Date().toISOString()};
 }
 function save(){ lsSet(SKEY,state); }
 function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":"interview"}; }
-const PLAN = ["age","a","toasts","map","b","words","final"];
+const PLAN = ["shape","a","toasts","map","b","words","final"];
 
 /* ============================================================
    building blocks: full-screen text pages, the stage, the bottom bar
@@ -606,7 +624,7 @@ async function initStudy(){
   if(!state){
     state=newState(); save();
     const sp=screen({kicker:TX.I_KICKER(CODE)+(TEST?", TEST":""), title:TX.I_TITLE, body:TX.I_TEXT,
-      note:`For me: about 20 min. Who's older, traces, five toasts, table map, photos, word path, last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
+      note:`For me: about 20 min. Shape the person, traces, five toasts, table map, photos, word path, last question. Everything is saved under <b>${esc(CODE)}</b>${TEST?" as a test":""}.<br><span id="phst">Test B: checking the photos…</span>`,
       buttons:[{label:TX.GO,primary:true}]});
     loadPhotos().then(ph=>{const s=$("phst"); if(s) s.textContent=photoStatus(ph);});
     await sp;
@@ -622,17 +640,12 @@ async function initStudy(){
 }
 
 const PARTS={
-  /* ---------- 1, who's older? two dots, only the age is named ---------- */
-  age: async()=>{
-    await screen({kicker:TX.PARTS.age, title:TX.AGE_T, body:TX.AGE_B, buttons:[{label:TX.GO,primary:true}]});
-    const ord=(state.ageOrder&&state.ageOrder.length===CONFIG.AGE.length)?state.ageOrder:shuffle(CONFIG.AGE), rounds={};
-    for(let i=0;i<ord.length;i++){
-      let again=-1, r;
-      do{ again++; r=await runAgeRound(ord[i],i,ord.length,i===0&&again===0); }while(r.again);
-      r.again=again; rounds[ord[i]]=r;
-    }
-    post({kind:"age", data:{order:ord, rounds}});
-  },
+  /* ---------- 1, shape the person: which visual elements carry a relationship? ---------- */
+  shape: async()=>{
+    await screen({kicker:TX.PARTS.shape, title:TX.SHAPE_T, body:TX.SHAPE_B, buttons:[{label:TX.GO,primary:true}]});
+    const ord=(state.shapeOrder&&state.shapeOrder.length===CONFIG.SHAPE.length)?state.shapeOrder:shuffle(CONFIG.SHAPE), rounds={};
+    for(let i=0;i<ord.length;i++) rounds[ord[i]]=await runShapeRound(ord[i],i,ord.length);
+    post({kind:"shape", data:{v:1, order:ord, rounds}});  },
 
   /* ---------- A, who's older? (constructed traces) ---------- */
   a: async()=>{
@@ -672,16 +685,7 @@ const PARTS={
       tiles.forEach(t=>t.onclick=()=>{const id=t.dataset.id;rank=rank.includes(id)?rank.filter(x=>x!==id):[...rank,id];draw();});
       setTimeout(moreCheck,60);
     });
-    const tooMuch=await new Promise(resolve=>{
-      setHead(TX.PARTS.b, TX.B_Q2, TX.B_HINT2, "b"); resetStage("html");
-      $("below").innerHTML=`<div class="photos withlink">${order.map((id,i)=>tile(byId(id),i+1)).join("")}</div><button class="link" id="bNone">${esc(TX.B_NONE)}</button>`;
-      let pick=null; const bar=setBar({buttons:[{label:TX.NEXT,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
-      const tiles=[...$("below").querySelectorAll(".ph")], none=$("bNone");
-      const sel=id=>{pick=id;tiles.forEach(t=>t.classList.toggle("too",t.dataset.id===id));none.style.color=id==="none"?"var(--ink)":"";bar.btn[0].disabled=false;};
-      tiles.forEach(t=>t.onclick=()=>sel(t.dataset.id)); none.onclick=()=>sel("none");
-      setTimeout(moreCheck,60);
-    });
-    post({kind:"b", data:{shown:shown.map(s=>s.id), order, too_much:tooMuch, placeholder:ph}});
+    post({kind:"b", data:{shown:shown.map(s=>s.id), order, placeholder:ph}});
   },
 
   /* ---------- the five toasts (as in Pitch 1: the glass only; the hands are on the interview video) ---------- */
@@ -785,82 +789,64 @@ function rdp(p,eps){ // fewer points, same shape (Ramer–Douglas–Peucker)
 const pairs=f=>{const o=[];for(let i=0;i+1<(f||[]).length;i+=2)o.push([f[i],f[i+1]]);return o;};
 
 /* ============================================================
-   1, who's older? two dots: the participant moves their own dot to toast the other one
-   only age is named, no relationship (that's what the five toasts and the table map are for)
+   1, shape the person: which visual elements carry a relationship?
+   Their own dot stays as it is. They shape the other dot for three people:
+   size, cold or warm, rings around it, the line between them. Position is fixed on purpose
+   (the table map measures position). Every change is saved, so I can see which elements people use.
    ============================================================ */
-const AGEF={VB:"0 40 300 330", other:{x:208,y:205}, you:{x:92,y:205}, r:9, box:[12,52,288,362]};
-function ageDots(svg,rel,o={}){ // the two dots and their labels; o.faint: results thumbnails
-  const g=el("g",{},svg), O=AGEF.other, Y=AGEF.you, R=AGEF.r;
-  el("circle",{cx:O.x,cy:O.y,r:R,fill:"#1a1a1a"},g);
-  txt(g,O.x,O.y-R-10,o.relLab||TX.AGE_REL[rel],{size:12,anchor:"middle"});
-  const yl=txt(g,Y.x,Y.y+R+20,o.meLab||TX.AGE_ME,{size:12,anchor:"middle"});
-  return {g,yl};
+const SHP={VB:"0 40 300 250", me:{x:78,y:165}, other:{x:208,y:165}, rMe:10,
+  COLD:[61,110,158], INK:[26,26,26], WARM:[180,71,60], LINES:["none","dashed","thin","thick"]};
+const shpR=size=>+(10*Math.pow(2,(size-50)/25)).toFixed(2);                 // 50 = the same size as their own dot
+const shpCol=w=>{ const t=Math.abs(w)/50, to=w<0?SHP.COLD:SHP.WARM, c=SHP.INK.map((v,i)=>Math.round(v+(to[i]-v)*t)); return `rgb(${c.join(",")})`; };
+const SHP_DEF={size:50, warmth:0, rings:0, line:"none"};
+function shapeMarkup(v,o={}){ // the two dots as one picture (also used for the results)
+  const M=SHP.me, O=SHP.other, r=shpR(v.size), col=shpCol(v.warmth), out=r+v.rings*7;
+  let s="";
+  if(v.line&&v.line!=="none"){ const x1=M.x+SHP.rMe+3, x2=O.x-out-3;
+    if(x2>x1) s+=`<line x1="${x1}" y1="${M.y}" x2="${x2}" y2="${O.y}" stroke="#1a1a1a" stroke-width="${v.line==="thick"?4:1.4}"${v.line==="dashed"?' stroke-dasharray="4 4"':""} stroke-linecap="round"/>`; }
+  for(let i=1;i<=v.rings;i++) s+=`<circle cx="${O.x}" cy="${O.y}" r="${(r+i*7).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.1"/>`;
+  s+=`<circle cx="${O.x}" cy="${O.y}" r="${r}" fill="${col}"/>`;
+  s+=`<circle cx="${M.x}" cy="${M.y}" r="${SHP.rMe}" fill="#1a1a1a"/>`;
+  if(o.labels!==false){
+    s+=`<text x="${M.x}" y="${M.y+SHP.rMe+20}" font-size="12" fill="#8a8780" text-anchor="middle">${esc(o.me||TX.SHAPE_ME)}</text>`;
+    s+=`<text x="${O.x}" y="${(O.y-out-12).toFixed(1)}" font-size="12" fill="#8a8780" text-anchor="middle">${esc(o.who||"")}</text>`;
+  }
+  return s;
 }
-function runAgeRound(rel,idx,n,teaser){ return new Promise(resolve=>{
-  setHead(`${TX.PARTS.age} ${idx+1}/${n}`, TX.AGE_Q, teaser?TX.AGE_DEMO:TX.AGE_HINT, "age");
-  const svg=resetStage("svg",AGEF.VB), O=AGEF.other, R=AGEF.r, B=AGEF.box;
-  setBar({top:"&nbsp;",buttons:[{label:TX.NEXT,primary:true,disabled:true}],hide:true});
-  const dots=ageDots(svg,rel);
-  const trail=el("path",{fill:"none",stroke:"#1a1a1a","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
-  const ghostTrail=el("path",{fill:"none",stroke:"#b9b4a9","stroke-width":1.4,"stroke-dasharray":"2 4","stroke-linecap":"round"},svg);
-  const pulse=el("circle",{cx:O.x,cy:O.y,r:R,fill:"none",stroke:"#1a1a1a","stroke-width":1,opacity:0},svg);
-  const meG=el("g",{},svg);
-  let ring=el("circle",{cx:0,cy:0,r:R+9,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},meG);
-  el("circle",{cx:0,cy:0,r:R,fill:"#1a1a1a"},meG);
-  const finger=el("circle",{r:15,fill:"#1a1a1a","fill-opacity":.1,opacity:0},svg);
-  let pos={x:AGEF.you.x,y:AGEF.you.y}, pts=[], t0=null, dragging=false, lead=null, grab={dx:0,dy:0}, lifts=0, done=false, ready=!teaser;
-  const drawMe=()=>{ place(meG,pos.x,pos.y); dots.yl.setAttribute("x",pos.x); dots.yl.setAttribute("y",pos.y+R+20); dots.yl.style.opacity=pts.length>1?0:1; };
-  drawMe();
-  // the preview: shows the gesture only (touch, drag, a trace), never an answer: the dot loops back to where it started
-  if(teaser){
-    if(ring){ring.remove();ring=null;}
-    const Y=AGEF.you, loop=[[Y.x,Y.y],[Y.x+20,Y.y+34],[Y.x+52,Y.y+46],[Y.x+62,Y.y+18],[Y.x+40,Y.y-6],[Y.x+14,Y.y-10],[Y.x,Y.y]];
-    const path=[]; for(let i=0;i<loop.length-1;i++) for(let k=0;k<12;k++){ const a=loop[i],b=loop[i+1],t=k/12; path.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]); }
-    path.push(loop[loop.length-1]);
-    const T=2300, ts=performance.now(); finger.setAttribute("opacity",1);
-    (function frame(){
-      const k=Math.min(1,(performance.now()-ts)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, nidx=Math.max(1,Math.round(e*(path.length-1)));
-      const part=path.slice(0,nidx+1), p=part[part.length-1];
-      ghostTrail.setAttribute("d",smoothD(part)); pos={x:p[0],y:p[1]}; drawMe(); finger.setAttribute("cx",p[0]+6); finger.setAttribute("cy",p[1]+12);
-      if(k<1){ anim=requestAnimationFrame(frame); return; }
-      anim=null; finger.setAttribute("opacity",0);
-      setTimeout(()=>{ ghostTrail.style.transition="opacity .5s"; ghostTrail.style.opacity=0; pos={x:Y.x,y:Y.y}; drawMe();
-        ring=el("circle",{cx:0,cy:0,r:R+9,fill:"none",stroke:"#1a1a1a","stroke-width":1,class:"ring"},meG); meG.insertBefore(ring,meG.firstChild);
-        $("hint").textContent=TX.AGE_GO; ready=true; setTimeout(()=>{ if(!done) $("hint").textContent=TX.AGE_HINT; },1600); },350);
-    })();
-  }
-  function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};}
-  svg.onpointerdown=e=>{
-    if(!ready||done||dragging) return;
-    const p=pt(e);
-    if(Math.hypot(p.x-pos.x,p.y-pos.y)>R+24){ toast(TX.AGE_GRAB); return; }
-    if(ring){ring.remove();ring=null;}
-    dragging=true; lead=e.pointerId; grab={dx:pos.x-p.x,dy:pos.y-p.y}; try{svg.setPointerCapture(e.pointerId);}catch(err){}
-    if(t0===null){ t0=performance.now(); pts=[[Math.round(pos.x),Math.round(pos.y),0]]; }
-  };
-  svg.onpointermove=e=>{
-    if(!dragging||e.pointerId!==lead||done) return;
-    const p=pt(e); let x=Math.max(B[0],Math.min(B[2],p.x+grab.dx)), y=Math.max(B[1],Math.min(B[3],p.y+grab.dy));
-    const dx=x-O.x, dy=y-O.y, d=Math.hypot(dx,dy);
-    if(d<2*R){ x=O.x+dx/(d||1)*2*R; y=O.y+dy/(d||1)*2*R; }
-    pos={x,y}; drawMe();
-    const l=pts[pts.length-1];
-    if(Math.hypot(x-l[0],y-l[1])>=2 && pts.length<420){ pts.push([Math.round(x),Math.round(y),Math.round(performance.now()-t0)]); trail.setAttribute("d",smoothD(pts.map(q=>[q[0],q[1]]))); }
-    if(d<=2*R+0.5) meet();
-  };
-  svg.onpointerup=svg.onpointercancel=e=>{ if(dragging&&e.pointerId===lead){ dragging=false; if(!done) lifts++; } };
-  function meet(){
-    done=true; dragging=false;
-    const ms=Math.round(performance.now()-t0);
-    pts.push([Math.round(pos.x),Math.round(pos.y),ms]); trail.setAttribute("d",smoothD(pts.map(q=>[q[0],q[1]])));
-    if(navigator.vibrate) navigator.vibrate([20,40,20]);
-    const ts=performance.now();
-    (function p(){ const k=Math.min(1,(performance.now()-ts)/650); pulse.setAttribute("r",R+k*22); pulse.setAttribute("opacity",(1-k)*.6); if(k<1) requestAnimationFrame(p); })();
-    const res={pts:pts.flat(), ms, contact:{dx:Math.round(pos.x-O.x), dy:Math.round(pos.y-O.y)}, lifts};
-    setTimeout(()=>{
-      setBar({link:{label:TX.AGE_AGAIN,onClick:()=>resolve({again:true})},buttons:[{label:TX.NEXT,primary:true,onClick:()=>resolve(res)}]});
-    },450);
-  }
+function runShapeRound(rel,idx,n){ return new Promise(resolve=>{
+  setHead(`${TX.PARTS.shape} ${idx+1}/${n}`, TX.SHAPE_Q(TX.SHAPE_WHO[rel]), TX.SHAPE_HINT, "shape");
+  const svg=resetStage("svg",SHP.VB), O=SHP.other;
+  const v=Object.assign({},SHP_DEF), t0=performance.now(), nCh={size:0,warmth:0,rings:0,line:0}, touched=[];
+  let resets=0;
+  const g=el("g",{},svg);
+  const draw=()=>{ g.innerHTML=shapeMarkup(v,{who:TX.SHAPE_WHO[rel]}); };
+  const touch=k=>{ nCh[k]++; if(!touched.includes(k)) touched.push(k); };
+  const segBtns=(id,vals,lab)=>`<div class="seg" id="${id}">${vals.map((x,i)=>`<button type="button" data-v="${x}" aria-label="${esc(lab[i])}">${lab[i]}</button>`).join("")}</div>`;
+  const lineIcon=k=>k==="none"?`<span class="li">–</span>`:`<svg width="34" height="10" viewBox="0 0 34 10"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="${k==="thick"?4:1.4}"${k==="dashed"?' stroke-dasharray="4 4"':""} stroke-linecap="round"/></svg>`;
+  $("below").innerHTML=`<div class="shp">
+    <div class="shr"><span class="shl">${esc(TX.SHAPE_SMALL)}</span><input type="range" id="sSize" min="0" max="100" step="1" value="${v.size}" aria-label="${esc(TX.SHAPE_SIZE)}"><span class="shl r">${esc(TX.SHAPE_BIG)}</span></div>
+    <div class="shr"><span class="shl">${esc(TX.SHAPE_COLD)}</span><input type="range" id="sWarm" min="-50" max="50" step="1" value="${v.warmth}" aria-label="${esc(TX.SHAPE_WARMTH)}"><span class="shl r">${esc(TX.SHAPE_WARM)}</span></div>
+    <div class="shr"><span class="shl">${esc(TX.SHAPE_RINGS)}</span>${segBtns("sRings",[0,1,2,3],["0","1","2","3"])}</div>
+    <div class="shr"><span class="shl">${esc(TX.SHAPE_LINE)}</span><div class="seg" id="sLine">${SHP.LINES.map((k,i)=>`<button type="button" data-v="${k}" aria-label="${esc(TX.SHAPE_LINES[i])}">${lineIcon(k)}</button>`).join("")}</div></div>
+  </div>`;
+  const sSize=$("sSize"), sWarm=$("sWarm"), rings=[...$("sRings").children], lines=[...$("sLine").children];
+  const sync=()=>{ sSize.value=v.size; sWarm.value=v.warmth; rings.forEach(b=>b.classList.toggle("on",+b.dataset.v===v.rings)); lines.forEach(b=>b.classList.toggle("on",b.dataset.v===v.line)); draw(); };
+  sSize.oninput=()=>{ v.size=+sSize.value; draw(); }; sSize.onchange=()=>touch("size");
+  sWarm.oninput=()=>{ v.warmth=+sWarm.value; draw(); }; sWarm.onchange=()=>touch("warmth");
+  rings.forEach(b=>b.onclick=()=>{ v.rings=+b.dataset.v; touch("rings"); sync(); });
+  lines.forEach(b=>b.onclick=()=>{ v.line=b.dataset.v; touch("line"); sync(); });
+  // the dot itself can also be pulled bigger or smaller with a finger
+  let pulling=false;
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};};
+  svg.onpointerdown=e=>{ const p=pt(e), d=Math.hypot(p.x-O.x,p.y-O.y); if(d<=shpR(v.size)+18){ pulling=true; try{svg.setPointerCapture(e.pointerId);}catch(er){} } };
+  svg.onpointermove=e=>{ if(!pulling) return; const p=pt(e), d=Math.max(2.5,Math.min(40,Math.hypot(p.x-O.x,p.y-O.y)));
+    v.size=Math.max(0,Math.min(100,Math.round(50+25*Math.log2(d/10)))); sSize.value=v.size; draw(); };
+  svg.onpointerup=svg.onpointercancel=()=>{ if(pulling){ pulling=false; touch("size"); } };
+  sync();
+  setTimeout(moreCheck,60);
+  setBar({link:{label:TX.SHAPE_RESET,onClick:()=>{ Object.assign(v,SHP_DEF); resets++; sync(); }},
+          buttons:[{label:TX.NEXT,primary:true,onClick:()=>resolve({size:v.size, r:shpR(v.size), warmth:v.warmth, rings:v.rings, line:v.line,
+            touched, first:touched[0]||null, n:nCh, resets, ms:Math.round(performance.now()-t0)})}]});
 });}
 
 /* ============================================================
@@ -1467,7 +1453,7 @@ async function initResults(){
   ss.forEach(s=>s.rows.forEach(r=>r._label=label(s)));
   const use=ss.flatMap(s=>s.rows);
   const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final"&&(r.note||r.who));
-  const Ages=use.filter(r=>r.kind==="age"&&r.data), As=use.filter(r=>r.kind==="a"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data), Ws=use.filter(r=>r.kind==="words"&&r.data);
+  const Shapes=use.filter(r=>r.kind==="shape"&&r.data), As=use.filter(r=>r.kind==="a"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data), Ws=use.filter(r=>r.kind==="words"&&r.data);
 
   let h=rhead(tests?"test":"ko")+`<div class="rtitle">${tests?"Tests":"Korean participants"}</div>`;
   if(!ss.length){
@@ -1475,8 +1461,8 @@ async function initResults(){
   }
   h+=`<div class="rsum">${ss.length} ${tests?(ss.length===1?"test run":"test runs"):(ss.length===1?"person":"people")}, ${rounds.length} toasts${demo?", demo mode (this browser only)":""}</div>
     <div class="chips"><span>${tests?"Runs:":"People:"}</span>${ss.map(s=>`<a href="?view=results&${tests?"uid="+s.uid:"p="+encodeURIComponent(s.code)}">${esc(label(s))}</a>`).join("")}</div>`;
-  h+=sec(1,"Who's older? Two dots",AGE_HOW,ageAll(Ages));
-  h+=sec(2,"Traces: who is older?","The same question, now with glasses. A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
+  h+=sec(1,"Shape the person: which elements carry a relationship?",SHAPE_HOW,shapeAll(Shapes));
+  h+=sec(2,"Traces: who is older?","A is the glass that moves. Each bar shows how people answered that scene.",tableA(As));
   h+=sec(3,"Five toasts","Glass height across the five. Each line is one person. Below the dashed line = their glass lower than the other person's glass.",
     `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
     `<h3 class="rsub">Every toast, by relationship</h3><p class="how">Every thin line is one glass moving towards the other person's glass (bold).</p>`+
@@ -1584,12 +1570,11 @@ function tableB(Bs,realPhotos){
   return groups.map(([name,bs,ph])=>{
     const ids=[...new Set(bs.flatMap(b=>b.data.order||[]))];
     const avg=id=>{const r=bs.map(b=>(b.data.order||[]).indexOf(id)).filter(i=>i>=0);return r.length?r.reduce((a,i)=>a+i+1,0)/r.length:99;};
-    const too=id=>bs.filter(b=>b.data.too_much===id).length;
     ids.sort((a,b)=>avg(a)-avg(b));
     return `<div class="bgroup"><div class="bh">${name}, ${bs.length} ${bs.length===1?"answer":"answers"}</div><div class="bres">`+
       ids.map((id,i)=>`<div class="br"><img src="${esc(ph||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span>
-        <div class="s">${esc(id)}, average rank <b>${avg(id).toFixed(1)}</b><br>“too much” from here: <b>${too(id)}</b></div></div>`).join("")+
-      `</div><p class="how" style="margin-left:0;margin-top:10px">Nothing too much: <b>${bs.filter(b=>b.data.too_much==="none").length}</b></p></div>`;
+        <div class="s">${esc(id)}, average rank <b>${avg(id).toFixed(1)}</b></div></div>`).join("")+
+      `</div></div>`;
   }).join("");
 }
 function notesHTML(fs){
@@ -1597,33 +1582,58 @@ function notesHTML(fs){
   return `<div class="notes">${fs.map(f=>`<div class="ncard"><div class="q2">“${esc(f.note||"–")}”</div>${f.note_en?`<div class="en">“${esc(f.note_en)}”</div>`:""}<div class="who">${esc(f._label||f.code||"")}${f.who?", "+esc(f.who):""}${f.who_en?", "+esc(f.who_en):""}</div></div>`).join("")}</div>`;
 }
 
-/* ---------- results: who's older? (two dots) ---------- */
-const AGE_HOW="Each line is one person moving their own dot from the start (hollow) to toast the other dot. Only the age was named, no relationship. End dot: <b style=\"color:#9C454B\">red</b> = met lower than the other dot, <b style=\"color:#8a8780\">grey</b> = level, <b style=\"color:#5d7a92\">blue</b> = met higher.";
-const AGE_COL={lower:"#9C454B",level:"#8a8780",higher:"#5d7a92"}, AGE_EN={older:"much older",same:"same age",younger:"a few years younger"};
-const agePts=d=>{const p=[];for(let i=0;i+2<(d.pts||[]).length;i+=3)p.push([d.pts[i],d.pts[i+1]]);return p;};
-function ageThumb(list,rel,one){ // list: round data objects for this rel
-  const O=AGEF.other, Y=AGEF.you, R=AGEF.r;
-  let s=`<svg viewBox="${AGEF.VB}" xmlns="${NS}"><line x1="12" y1="${O.y}" x2="288" y2="${O.y}" stroke="#d9d6ce" stroke-width=".8" stroke-dasharray="3 4"/>`;
-  list.forEach(d=>{ const p=agePts(d); if(p.length>1) s+=`<path d="${smoothD(p)}" fill="none" stroke="#1a1a1a" stroke-width="${one?1.6:1}" stroke-opacity="${one?.95:.45}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const e=p[p.length-1]; if(e) s+=`<circle cx="${e[0]}" cy="${e[1]}" r="${one?5:3.4}" fill="${AGE_COL[heightClass(d.contact?d.contact.dy:0)]}"/>`; });
-  s+=`<circle cx="${Y.x}" cy="${Y.y}" r="${R}" fill="#f8f7f3" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="${O.x}" cy="${O.y}" r="${R}" fill="#1a1a1a"/>`+
-    `<text x="${O.x}" y="${O.y-R-10}" font-size="13" fill="#8a8780" text-anchor="middle">${esc(AGE_EN[rel])}</text></svg>`;
-  return s;
+/* ---------- results: shape the person ---------- */
+const SHAPE_HOW="Their own dot (left) stays the same. They shaped the other dot for three people: size, cold or warm, rings, the line between them. Position is fixed on purpose, because the table map measures it. The table shows for each element how many people used it, whether it differed between the three people, and whether they agree who gets the most of it.";
+const SHAPE_EN={father:"partner's father", friend:"close friend", hubae:"close 후배"}, LINE_V={none:0,dashed:1,thin:2,thick:3};
+const SHAPE_EL=[
+  {k:"size", name:"Size", top:"biggest", bot:"smallest", val:d=>d.size, neutral:50, eps:6},
+  {k:"warmth", name:"Cold or warm", top:"warmest", bot:"coldest", val:d=>d.warmth, neutral:0, eps:6},
+  {k:"rings", name:"Rings", top:"most rings", bot:"fewest rings", val:d=>d.rings, neutral:0, eps:0.5},
+  {k:"line", name:"Line", top:"strongest line", bot:"weakest line", val:d=>LINE_V[d.line]||0, neutral:0, eps:0.5}];
+const shapeThumb=(d,who)=>`<svg viewBox="${SHP.VB}" xmlns="${NS}">${shapeMarkup(d||SHP_DEF,{who:who||"",me:"you",labels:who!==undefined})}</svg>`;
+function shapeStats(list){ // list: one entry per person, {rounds}
+  const n=list.length, R=CONFIG.SHAPE;
+  return SHAPE_EL.map(E=>{
+    let used=0, differs=0; const topC={}, botC={}, sums={}, cnts={}, seen={};
+    list.forEach(p=>{
+      const vals=R.map(rel=>p.rounds[rel]?E.val(p.rounds[rel]):null), ok=vals.filter(x=>x!==null);
+      if(ok.some(x=>Math.abs(x-E.neutral)>E.eps)) used++;
+      if(ok.length>1&&Math.max(...ok)-Math.min(...ok)>E.eps){
+        differs++;
+        const ix=vals.map((x,i)=>[x,i]).filter(a=>a[0]!==null).sort((a,b)=>b[0]-a[0]), L=ix.length;
+        if(ix[0][0]-ix[1][0]>E.eps){ const k=R[ix[0][1]]; topC[k]=(topC[k]||0)+1; }
+        if(ix[L-2][0]-ix[L-1][0]>E.eps){ const k=R[ix[L-1][1]]; botC[k]=(botC[k]||0)+1; }
+      }
+      R.forEach(rel=>{ const d=p.rounds[rel]; if(d){ const v=E.val(d); sums[rel]=(sums[rel]||0)+v; cnts[rel]=(cnts[rel]||0)+1; (seen[rel]=seen[rel]||[]).push(v); } });
+    });
+    const best=o=>{ const e=Object.entries(o).sort((a,b)=>b[1]-a[1]); return e.length?e[0]:null; };
+    const tp=best(topC), bt=best(botC), need=Math.max(2,Math.ceil(n*0.6));
+    let verdict="mixed";
+    if(used<Math.max(1,Math.ceil(n*0.4))) verdict="rarely used";
+    else if(differs>=need&&tp&&tp[1]>=Math.max(2,Math.ceil(differs*0.6))) verdict="works";
+    const mode=rel=>{ const c={}; (seen[rel]||[]).forEach(v=>c[v]=(c[v]||0)+1); const e=Object.entries(c).sort((a,b)=>b[1]-a[1]); return e.length?+e[0][0]:null; };
+    return {E,used,differs,tp,bt,verdict,avg:rel=>E.k==="line"?mode(rel):(cnts[rel]?sums[rel]/cnts[rel]:null)};
+  });
 }
-const median=a=>{ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y), k=Math.floor(b.length/2); return b.length%2?b[k]:(b[k-1]+b[k])/2; };
-function ageAll(Ages){
-  if(!Ages.length) return nothing();
-  return `<div class="agep">${CONFIG.AGE.map(rel=>{
-    const list=Ages.map(a=>a.data.rounds&&a.data.rounds[rel]).filter(Boolean), hc={lower:0,level:0,higher:0};
-    list.forEach(d=>hc[heightClass(d.contact?d.contact.dy:0)]++);
-    return `<div class="ag">${ageThumb(list,rel,false)}<div class="t">${esc(AGE_EN[rel])}</div>`+
-      `<div class="s">met lower <b>${hc.lower}</b>, level <b>${hc.level}</b>, higher <b>${hc.higher}</b><br>median <b>${(median(list.map(d=>d.ms||0))/1000).toFixed(1)} s</b>, lifted the finger <b>${list.filter(d=>d.lifts).length}</b> of ${list.length}${list.some(d=>d.again)?`, redone <b>${list.filter(d=>d.again).length}</b>`:""}</div></div>`;
-  }).join("")}</div>`;
+function shapeAll(Ss){
+  if(!Ss.length) return nothing();
+  const list=Ss.map(s=>({label:s._label||s.code||"", rounds:(s.data&&s.data.rounds)||{}})), n=list.length, st=shapeStats(list);
+  const fmt=(E,x)=>x===null?"–":E.k==="size"?(shpR(x)/10).toFixed(1)+"×":E.k==="warmth"?(x>0?"+":"")+Math.round(x):E.k==="rings"?x.toFixed(1):SHP.LINES[Math.round(x)];
+  const vcol={"works":"#3B6D11","mixed":"#8a8780","rarely used":"#9C454B"}, first={};
+  list.forEach(p=>CONFIG.SHAPE.forEach(rel=>{ const f=p.rounds[rel]&&p.rounds[rel].first; if(f) first[f]=(first[f]||0)+1; }));
+  return `<table class="shs"><tr><th>Element</th><th>Used<br><span>changed at all</span></th><th>Differs<br><span>between the three</span></th><th>Who gets the most</th>${CONFIG.SHAPE.map(r=>`<th>${esc(SHAPE_EN[r])}<br><span>average (line: most common)</span></th>`).join("")}<th>Touched first<br><span>in a round</span></th><th>Verdict</th></tr>`+
+    st.map(s=>`<tr><td><b>${s.E.name}</b></td><td>${s.used} of ${n}</td><td>${s.differs} of ${n}</td>`+
+      `<td>${s.tp?`${s.E.top}: ${esc(SHAPE_EN[s.tp[0]])} (${s.tp[1]})`:"–"}${s.bt?`<br><span>${s.E.bot}: ${esc(SHAPE_EN[s.bt[0]])} (${s.bt[1]})</span>`:""}</td>`+
+      CONFIG.SHAPE.map(r=>`<td>${fmt(s.E,s.avg(r))}</td>`).join("")+`<td>${first[s.E.k]||0}</td><td><b style="color:${vcol[s.verdict]}">${s.verdict}</b></td></tr>`).join("")+`</table>`+
+    `<p class="how" style="margin:12px 0 0">How the verdict is made: <b>works</b> = at least ${Math.max(2,Math.ceil(n*0.6))} of ${n} people made it differ between the three people, and most of them agree who gets the most. <b>Rarely used</b> = fewer than ${Math.max(1,Math.ceil(n*0.4))} of ${n} changed it at all. Everything else is <b>mixed</b>. Size is shown compared with their own dot (1.0× = the same). With so few people these are tendencies, not statistics.</p>`+
+    `<div class="shg"><div class="shgh"><span></span>${CONFIG.SHAPE.map(r=>`<span>${esc(SHAPE_EN[r])}</span>`).join("")}</div>`+
+    list.map(p=>`<div class="shgr"><span class="lab">${esc(p.label)}</span>${CONFIG.SHAPE.map(r=>`<div class="th">${shapeThumb(p.rounds[r])}</div>`).join("")}</div>`).join("")+`</div>`;
 }
-function agePerson(a){
-  return `<div class="agep">${(a.data.order||CONFIG.AGE).map((rel,i)=>{ const d=a.data.rounds&&a.data.rounds[rel];
-    return `<div class="ag">${ageThumb(d?[d]:[],rel,true)}<div class="t">${esc(AGE_EN[rel])} <span> round ${i+1}</span></div>`+
-      (d?`<div class="s">met <b>${heightClass(d.contact?d.contact.dy:0)}</b> (${d.contact&&d.contact.dy>0?"+":""}${d.contact?d.contact.dy:0}), took <b>${((d.ms||0)/1000).toFixed(1)} s</b>${d.lifts?`, lifted <b>${d.lifts}×</b>`:""}${d.again?`, redone <b>${d.again}×</b>`:""}</div>`:`<div class="s">not done</div>`)+`</div>`; }).join("")}</div>`;
+function shapePerson(s){
+  const d=s.data||{};
+  return `<div class="agep">${(d.order||CONFIG.SHAPE).map((rel,i)=>{ const x=d.rounds&&d.rounds[rel];
+    return `<div class="ag">${shapeThumb(x,SHAPE_EN[rel])}<div class="t">${esc(SHAPE_EN[rel])} <span>round ${i+1}</span></div>`+
+      (x?`<div class="s">size <b>${(x.r/10).toFixed(1)}×</b> their own dot, ${x.warmth===0?"neither cold nor warm":x.warmth>0?`warm <b>+${x.warmth}</b>`:`cold <b>${x.warmth}</b>`}, rings <b>${x.rings}</b>, line <b>${x.line}</b><br>changed: ${x.touched&&x.touched.length?x.touched.join(", "):"nothing"}${x.resets?`, started over ${x.resets}×`:""}, <b>${Math.round((x.ms||0)/1000)} s</b></div>`:`<div class="s">not done</div>`)+`</div>`; }).join("")}</div>`;
 }
 
 /* ---------- results: word path ---------- */
@@ -1671,12 +1681,12 @@ function personView(R,all,pCode,pUid){
   const s=ss[0], lab=s.code||"no code"; s.rows.forEach(r=>r._label=lab);
   const others=pUid?sessions(all.filter(r=>r.code&&r.code===s.code&&r.uid!==s.uid)).sort((a,b)=>b.t-a.t):ss.slice(1);
   const rounds=s.rows.filter(r=>r.kind==="round"), m=s.rows.find(r=>r.kind==="map"&&r.data);
-  const ag=s.rows.filter(r=>r.kind==="age"&&r.data).pop(), a=s.rows.find(r=>r.kind==="a"&&r.data), b=s.rows.find(r=>r.kind==="b"&&r.data),
+  const sh=s.rows.filter(r=>r.kind==="shape"&&r.data).pop(), a=s.rows.find(r=>r.kind==="a"&&r.data), b=s.rows.find(r=>r.kind==="b"&&r.data),
         wp=s.rows.filter(r=>r.kind==="words"&&r.data).pop(), f=s.rows.find(r=>r.kind==="final");
   h+=`<div class="rtitle">${esc(lab)}</div><div class="rsum">${isTest?"Test run":"Korean participant"}, ${fmtTime(s.t)}, <a href="${back}">← back to all</a></div>`;
   if(others.length) h+=`<div class="chips"><span>Other sessions with this code:</span>${others.map(o=>`<a href="?view=results&uid=${o.uid}">${fmtTime(o.t)}${o.src==="test"?", test":""}</a>`).join("")}</div>`;
-  h+=sec(1,"Who's older? Two dots","Their own dot moving from the start (hollow) to toast the other dot, in the order they did the rounds. Only the age was named.",ag?agePerson(ag):nothing("Not done."));
-  h+=sec(2,"Traces: who is older?","The same question, now with glasses. A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
+  h+=sec(1,"Shape the person","How they shaped the other dot for each of the three people, in the order they did them. Their own dot stays the same.",sh?shapePerson(sh):nothing("Not done."));
+  h+=sec(2,"Traces: who is older?","A is the glass that moves.",a?`<table class="ta">${CONFIG.TRACES.map(t=>t.id).filter(id=>(a.data.order||[]).includes(id)).map(id=>{const t=CONFIG.TRACES.find(x=>x.id===id); if(!t) return ""; const v=a.data.answers[id], k=A_KEYS.find(x=>x[0]===v);
       return `<tr><td class="th">${traceThumb(t)}</td><td class="lab"><b>${t.id}</b><div class="d">${esc(t.desc)}</div></td><td class="ans"><span class="akey" style="margin:0"><span><i class="${k?k[2]:""}"></i><b>${esc(k?k[1]:"–")}</b></span></span></td><td style="width:90px;color:var(--mute);font-size:13px">${(a.data.replays||{})[id]?`replayed ${(a.data.replays||{})[id]}×`:""}</td></tr>`;}).join("")}</table>`:nothing("Not done."));
   h+=sec(3,"Five toasts","Glass height across the five. Below the dashed line = their glass lower than the other person's glass.",`<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
     `<h3 class="rsub">Their five toasts</h3><p class="how">Their glass moving towards the other person's glass (bold). “Toast 1 of 5” = the order they did them in.</p>`+
@@ -1693,8 +1703,7 @@ function personView(R,all,pCode,pUid){
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc],.95));
   if(m){ m._label=lab; drawResultMap($("mapOne"),[m],false); }
   if(b) loadPhotos().then(ph=>{ const real={}; ph.forEach(s=>real[s.split("/").pop().replace(/\.[a-z]+$/i,"")]=s);
-    $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br${b.data.too_much===id?" too":""}"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}${b.data.too_much===id?", <b>too much from here</b>":""}</div></div>`).join("")}</div>`+
-      (b.data.too_much==="none"?`<p class="how" style="margin-left:0;margin-top:10px">Nothing felt too much.</p>`:""); });
+    $("bres1").innerHTML=`<div class="bres">${(b.data.order||[]).map((id,i)=>`<div class="br"><img src="${esc(b.data.placeholder||!real[id]?placeholderSrc(id,"en"):real[id])}" alt=""><span class="rk">${i+1}</span><div class="s">${esc(id)}</div></div>`).join("")}</div>`; });
 }
 
 if(P.get("view")==="results") initResults();
