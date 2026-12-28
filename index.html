@@ -927,7 +927,9 @@ function runWords(o={}){ return new Promise(resolve=>{
   const seed=o.seed||((Math.random()*1e9)|0);
 
   // ---------- words ----------
-  const inItems=shuffle(WPC.RULE.map(([id,ko])=>({id,text:ko})));
+  // the rules come in the other language (what you are told from outside), the meanings after the toast in their own:
+  // Korean participants: English, then Korean. Swiss tests: Korean, then English.
+  const inItems=shuffle(WPC.RULE.map(([id,ko,en])=>({id,text:LANG==="ko"?en:ko})));
   const outItems=shuffle(WPC.MEANING.map(([id,ko,en])=>({id,text:LANG==="ko"?ko:en})));
   const ink=(p)=>`rgb(${Math.round(26+(200-26)*p/100)},${Math.round(26+(196-26)*p/100)},${Math.round(26+(187-26)*p/100)})`;
   function makeWords(list,color){
