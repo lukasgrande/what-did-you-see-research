@@ -364,13 +364,13 @@ const CONFIG = {
   // what I see under each step in an interview (English, small, for me only)
   CUE: {shape:"For me: don't explain. Afterwards: “Why like this?” and “Was anything missing?”",
         a:"For me: ask “What told you?”", b:"For me: ask “Why this order?”",
-        toast:"For me: let them think out loud.", hand:"For me: don't say where the hand could go.", map:"For me: ask “Why there?”",
+        toast:"For me: let them think out loud.", hand:"For me: don't say where the hand could go.", reveal:"For me: don't help. Afterwards: “At which step did you know? What told you?”", map:"For me: ask “Why there?”",
         words:"For me: let them talk while steering. Afterwards: “Why these words?”"},
 
   TEXT: {
     ko: {
       TITLE:"다섯 번의 건배",
-      PARTS:{shape:"점으로 표현하기", a:"잔의 흔적", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", words:"단어 사이로", final:"마지막 질문"},
+      PARTS:{shape:"점으로 표현하기", a:"잔의 흔적", b:"사진 순서", toasts:"다섯 번의 건배", map:"나의 자리", words:"단어 사이로", reveal:"점점 선명하게", final:"마지막 질문"},
       I_KICKER:c=>`인터뷰 ${c}`, I_TITLE:"몇 가지 짧은 과제",
       I_TEXT:"<p>이제 화면으로 짧은 과제 몇 가지를 해 보겠습니다. 약 20분 정도 걸립니다.</p><p>정답은 없습니다. 하시면서 떠오르는 생각을 편하게 말씀해 주세요.</p>",
       GO:"시작하기", NEXT:"다음",
@@ -391,7 +391,7 @@ const CONFIG = {
       B_Q1:"가장 공손한 것부터 차례대로 눌러 주세요.", B_HINT1:"다시 누르면 취소돼요.",
       B_Q2:"어디서부터 '너무 과하다'고 느껴지나요?", B_HINT2:"너무 과하다고 느껴지는 첫 사진을 눌러 주세요.", B_NONE:"과한 사진이 없어요",
       ROUND:(i,n)=>`건배 ${i} / ${n}`, TOAST_GO:"건배하기",
-      HAND_Q:"먼저, 다른 손을 놓아 주세요.", HAND_HINT:"건배할 때 다른 손이 가는 곳으로 손을 끌어 주세요. 한 손으로만 건배한다면 ‘한 손으로’를 누르세요.", HAND_DONE:"준비됐어요", HAND_ONE:"한 손으로", ACT_Q:"이제 건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
+      HAND_Q:"먼저, 다른 손을 놓아 주세요.", HAND_HINT:"건배할 때 다른 손이 가는 곳으로 손을 끌어 주세요. 한 손으로만 건배한다면 ‘한 손으로’를 누르세요.", HAND_DONE:"준비됐어요", HAND_ONE:"한 손으로", REVEAL_T:"이 건배는 누구를 위한 걸까요?", REVEAL_B:"<p>하나의 건배를 아주 단순한 모습부터 보여 드려요. 한 단계씩 점점 선명해지고, 마지막에는 실제 사진이 나옵니다.</p><p>단계마다 누구와의 건배인지 골라 주세요. 아직 모르겠으면 ‘아직 모르겠어요’를 고르셔도 됩니다.</p>", REVEAL_T2:"두 번째 건배", REVEAL_B2:"<p>이번에도 아주 단순한 모습부터 시작합니다.</p>", REVEAL_K:(i,n,s,m)=>`건배 ${i}/${n}, 단계 ${s}/${m}`, REVEAL_Q:"누구와의 건배일까요?", REVEAL_HINT:"하나를 고른 다음 ‘더 선명하게’를 누르세요.", REVEAL_MORE:"더 선명하게", REVEAL_NONE:"아직 모르겠어요", REVEAL_PH:id=>`사진 준비 중 (reveal_${id})`, ACT_Q:"이제 건배해 보세요.", ACT_HINT:"내 잔을 상대방의 잔까지 끌어 주세요.", MINE:"내 잔",
       T_GRAB:"내 잔을 누른 채로 끌어 주세요", T_REACH:"상대방 잔에 닿을 때까지 끌어 주세요",
       NAME_Q:"이 건배는 어떤 의미인가요?", NAME_HINT:"내 해석에 가장 잘 맞는 단어를 눌러 주세요. 최대 3개까지 고를 수 있어요.",
       T_MAX:"최대 3개까지 고를 수 있어요. 다시 누르면 취소돼요",
@@ -407,7 +407,7 @@ const CONFIG = {
     },
     en: {
       TITLE:"Five toasts",
-      PARTS:{shape:"Shape the person", a:"Traces", b:"Photos", toasts:"Five toasts", map:"Your table", words:"Word path", final:"Last question"},
+      PARTS:{shape:"Shape the person", a:"Traces", b:"Photos", toasts:"Five toasts", map:"Your table", words:"Word path", reveal:"Clearer and clearer", final:"Last question"},
       I_KICKER:c=>`Interview ${c}`, I_TITLE:"A few short tasks",
       I_TEXT:"<p>Now a few short tasks on the screen. It takes about 20 minutes.</p><p>There are no right answers. Please say whatever comes to mind while you do them.</p>",
       GO:"Start", NEXT:"Next",
@@ -428,7 +428,7 @@ const CONFIG = {
       B_Q1:"Tap from most to least respectful.", B_HINT1:"Tap again to undo.",
       B_Q2:"Where does it become too much?", B_HINT2:"Tap the first photo that feels too much.", B_NONE:"None is too much",
       ROUND:(i,n)=>`Toast ${i} of ${n}`, TOAST_GO:"Toast",
-      HAND_Q:"First, place your other hand.", HAND_HINT:"Drag it to where it goes when you toast. If you toast with one hand, tap ‘One hand only’.", HAND_DONE:"Ready", HAND_ONE:"One hand only", ACT_Q:"Now toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
+      HAND_Q:"First, place your other hand.", HAND_HINT:"Drag it to where it goes when you toast. If you toast with one hand, tap ‘One hand only’.", HAND_DONE:"Ready", HAND_ONE:"One hand only", REVEAL_T:"Who is this toast for?", REVEAL_B:"<p>You'll see one toast, first very simple, then clearer step by step. At the end comes the real photo.</p><p>At each step, choose who you think the toast is for. If you can't tell yet, choose ‘Can't tell yet’.</p>", REVEAL_T2:"A second toast", REVEAL_B2:"<p>Again from very simple to clear.</p>", REVEAL_K:(i,n,s,m)=>`Toast ${i} of ${n}, step ${s} of ${m}`, REVEAL_Q:"Who is this toast for?", REVEAL_HINT:"Choose one, then tap Clearer.", REVEAL_MORE:"Clearer", REVEAL_NONE:"Can't tell yet", REVEAL_PH:id=>`Photo coming (reveal_${id})`, ACT_Q:"Now toast.", ACT_HINT:"Drag your glass to theirs.", MINE:"your glass",
       T_GRAB:"Hold your glass and drag it", T_REACH:"Bring it all the way to their glass",
       NAME_Q:"How do you read this toast?", NAME_HINT:"Tap the words that fit your interpretation best. Up to 3.",
       T_MAX:"Up to 3 words. Tap one to remove it",
@@ -540,7 +540,7 @@ function newState(){
 }
 function save(){ lsSet(SKEY,state); }
 function base(){ return {uid:state.uid, code:CODE, src:SRC, lang:LANG, order:state.order.join("-"), layout:state.layout.join(","), device:TEST?"test":"interview"}; }
-const PLAN = ["shape","map","a","toasts","b","words","final"];
+const PLAN = ["shape","map","a","toasts","reveal","b","words","final"];
 
 /* ============================================================
    building blocks: full-screen text pages, the stage, the bottom bar
@@ -669,6 +669,16 @@ const PARTS={
   },
 
   /* ---------- B, photos in order (placeholders until 3 photos are online) ---------- */
+  /* ---------- clearer and clearer: one toast, from two dots to the real photo ---------- */
+  reveal: async()=>{
+    await screen({kicker:TX.PARTS.reveal, title:TX.REVEAL_T, body:TX.REVEAL_B, buttons:[{label:TX.GO,primary:true}]});
+    const ord=shuffle(Object.keys(RV.POSE)), ladders={};
+    for(let i=0;i<ord.length;i++){
+      if(i>0) await screen({kicker:TX.PARTS.reveal, title:TX.REVEAL_T2, body:TX.REVEAL_B2, buttons:[{label:TX.GO,primary:true}]});
+      ladders[ord[i]]=await runReveal(ord[i],i,ord.length);
+    }
+    post({kind:"reveal", data:{v:1, order:ord, ladders}});
+  },
   b: async()=>{
     const real=await loadPhotos(), ph=real.length<3;
     const items=ph?CONFIG.B_PLACEHOLDERS.map(p=>({id:p.id,src:placeholderSrc(p.id,LANG)}))
@@ -834,6 +844,110 @@ function secondHand(tip,k,sh2){
   const dx=tip.x-sh2.x, dy=tip.y-sh2.y, L=Math.hypot(dx,dy)||1, ang=Math.atan2(dy,dx)*180/Math.PI;
   const back={x:tip.x-dx/L*44*k, y:tip.y-dy/L*44*k};
   return hArmSeg(back,sh2,23*k)+flatHand(tip.x,tip.y,ang,k);
+}
+
+/* ============================================================
+   Clearer and clearer: one toast, from very reduced to the real photo, in seven steps.
+   At every step they choose who the toast is for (or "can't tell yet").
+   This shows how far the hands can be reduced before the relationship can no longer be read.
+   Two toasts in random order: the partner's father and a friend of the same age.
+   Steps 1-4 are drawn from the pose below; steps 5-7 come from the photo photos/reveal_<id>.jpg
+   (5 = its outline, 6 = its tones, 7 = the photo). Without the photo, steps 5-7 show a placeholder.
+   ============================================================ */
+const RV={VB:"0 0 300 260", O:{x:126,y:118}, M:{x:174,y:118}, SH1:{x:330,y:330}, SH2:{x:205,y:350},   // both shoulders of the person on the right
+  STEPS:["dots","lines","shapes","hands","outline","tones","photo"],
+  STEP_EN:["dots","lines","shapes","line hands","outline of the photo","tones of the photo","photo"],
+  POSE:{father:{dy:16, hand2:"glass"}, friend:{dy:0, hand2:"none"}}};
+let rvCss=false;
+function rvStyle(){ if(rvCss) return; rvCss=true; const s=document.createElement("style");
+  s.textContent=`.who{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.who button{min-height:42px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;border-radius:0;cursor:pointer;padding:6px 8px}.who button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.who button.none{grid-column:1/-1;color:var(--mute)}`;
+  document.head.appendChild(s); }
+const rvGlass=(x,y)=>`<path d="M${x-24} ${y-34} L${x-18} ${y+34} L${x+18} ${y+34} L${x+24} ${y-34} Z" fill="${HND.bg}"/><path d="M${x-24} ${y-34} L${x-18} ${y+34} L${x+18} ${y+34} L${x+24} ${y-34}" fill="none" stroke="${HND.ink}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line x1="${x-20}" y1="${y+10}" x2="${x+20}" y2="${y+10}" stroke="${HND.ink}" stroke-width=".8" vector-effect="non-scaling-stroke"/>`;
+const rvLine=(a,b,w)=>`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${HND.ink}" stroke-width="${w||2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+// the person on the right (whose toast we read) and the other person on the left, drawn as if on the right and mirrored
+function rvPerson(g,hand2,step){
+  const W={x:g.x+HND.WRIST.x, y:g.y+HND.WRIST.y}, geo=handGeo(g.x,g.y,1,RV.SH1,RV.SH2), tip=geo.tips[hand2];
+  if(step===1) return rvLine({x:g.x+6,y:g.y+4},RV.SH1,2.2)+(tip?rvLine(tip,RV.SH2,2.2):"");                       // one line per hand
+  if(step===2){ let s=hArmSeg(W,RV.SH1,22)+rvGlass(g.x,g.y)+`<rect x="${g.x+14}" y="${g.y-16}" width="34" height="44" rx="14" ${hAttr()}/>`;
+    if(tip){ const dx=tip.x-RV.SH2.x, dy=tip.y-RV.SH2.y, L=Math.hypot(dx,dy), b={x:tip.x-dx/L*44,y:tip.y-dy/L*44};
+      s+=hArmSeg(b,RV.SH2,23)+`<ellipse cx="${((tip.x+b.x)/2).toFixed(1)}" cy="${((tip.y+b.y)/2).toFixed(1)}" rx="24" ry="15" transform="rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)} ${((tip.x+b.x)/2).toFixed(1)} ${((tip.y+b.y)/2).toFixed(1)})" ${hAttr()}/>`; }
+    return s; }
+  // step 3: the line hands of the toasts
+  return mainArm(g.x,g.y,1,RV.SH1)+rvGlass(g.x,g.y)+`<g transform="translate(${g.x} ${g.y})">${gripHand()}</g>`+(tip?secondHand(tip,1,RV.SH2):"");
+}
+function rvDrawn(id,step){ // steps 0-3 as svg
+  const P=RV.POSE[id]||RV.POSE.friend, me={x:RV.M.x,y:RV.M.y+P.dy}, oth={x:300-RV.O.x,y:RV.O.y};   // the other glass, mirrored
+  if(step===0) return `<circle cx="${RV.O.x}" cy="${RV.O.y}" r="7" fill="${HND.ink}"/><circle cx="${me.x}" cy="${me.y}" r="7" fill="${HND.ink}"/>`;
+  return `<g transform="translate(300 0) scale(-1 1)">${rvPerson(oth,"none",step)}</g>`+rvPerson(me,P.hand2,step);
+}
+// steps 4-6 from the photo: outline (edges), tones (three greys), the photo itself
+const rvCache={};
+function rvPhoto(id){ if(rvCache[id]) return rvCache[id];
+  return rvCache[id]=new Promise(r=>{ let i=0; const next=()=>{ if(i>=CONFIG.PHOTO_EXT.length) return r(null);
+    const src=`photos/reveal_${id}.${CONFIG.PHOTO_EXT[i++]}`, im=new Image(); im.onload=()=>r(rvDerive(im,src)); im.onerror=next; im.src=src; }; next(); }); }
+function rvDerive(im,src){
+  const w=600, h=Math.round(im.naturalHeight/im.naturalWidth*w), c=document.createElement("canvas"); c.width=w; c.height=h;
+  const x=c.getContext("2d"); x.drawImage(im,0,0,w,h); const d=x.getImageData(0,0,w,h), g=new Float32Array(w*h);
+  for(let k=0;k<w*h;k++) g[k]=.299*d.data[k*4]+.587*d.data[k*4+1]+.114*d.data[k*4+2];
+  { const t=new Float32Array(g); for(let yy=1;yy<h-1;yy++) for(let xx=1;xx<w-1;xx++){ let sum=0; for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++) sum+=t[(yy+j)*w+xx+i]; g[yy*w+xx]=sum/9; } }   // smooth the grain first
+  const bg=[248,247,243], ink=[26,26,26], mid=[150,148,143];
+  const out=(fn)=>{ const o=x.createImageData(w,h); for(let k=0;k<w*h;k++){ const v=fn(k); o.data[k*4]=v[0];o.data[k*4+1]=v[1];o.data[k*4+2]=v[2];o.data[k*4+3]=255; } x.putImageData(o,0,0); return c.toDataURL("image/png"); };
+  const sorted=Array.from(g).sort((a,b)=>a-b), q1=sorted[Math.floor(w*h*.33)], q2=sorted[Math.floor(w*h*.66)];
+  const tones=out(k=>g[k]<q1?ink:g[k]<q2?mid:bg);
+  const mag=new Float32Array(w*h); let mx=0;
+  for(let yy=1;yy<h-1;yy++) for(let xx=1;xx<w-1;xx++){ const k=yy*w+xx;
+    const gx=-g[k-w-1]-2*g[k-1]-g[k+w-1]+g[k-w+1]+2*g[k+1]+g[k+w+1], gy=-g[k-w-1]-2*g[k-w]-g[k-w+1]+g[k+w-1]+2*g[k+w]+g[k+w+1];
+    mag[k]=Math.hypot(gx,gy); if(mag[k]>mx) mx=mag[k]; }
+  const ms=Array.from(mag).sort((a,b)=>a-b), th=Math.max(mx*.12, ms[Math.floor(w*h*.9)]);
+  const outline=out(k=>mag[k]>th?ink:bg);
+  return {outline,tones,photo:src};
+}
+async function runReveal(id,idx,n){
+  rvStyle();
+  const ph=await rvPhoto(id), answers=[], ms=[];
+  for(let step=0;step<RV.STEPS.length;step++){
+    const t0=performance.now();
+    const ans=await new Promise(resolve=>{
+      setHead(TX.REVEAL_K(idx+1,n,step+1,RV.STEPS.length), TX.REVEAL_Q, TX.REVEAL_HINT, "reveal");
+      const svg=resetStage("svg",RV.VB);
+      if(step<4) svg.innerHTML=rvDrawn(id,step);
+      else if(ph) svg.innerHTML=`<image href="${ph[RV.STEPS[step]]}" x="0" y="0" width="300" height="260" preserveAspectRatio="xMidYMid meet"/>`;
+      else svg.innerHTML=`<rect x="20" y="40" width="260" height="180" fill="none" stroke="#c9c6bf" stroke-dasharray="4 4"/><text x="150" y="126" text-anchor="middle" font-size="11" fill="#8a8780">${esc(TX.REVEAL_PH(id))}</text><text x="150" y="144" text-anchor="middle" font-size="11" fill="#8a8780">${esc(RV.STEP_EN[step])}</text>`;
+      const opts=[...CONFIG.RESULT_ORDER,"none"];
+      $("below").innerHTML=`<div class="who">${opts.map(o=>`<button data-id="${o}" class="${o==="none"?"none":""}">${esc(o==="none"?TX.REVEAL_NONE:SC(o)[LANG].short)}</button>`).join("")}</div>`;
+      let pick=null; const last=step===RV.STEPS.length-1;
+      const bar=setBar({buttons:[{label:last?TX.NEXT:TX.REVEAL_MORE,primary:true,disabled:true,onClick:()=>resolve(pick)}]});
+      [...$("below").querySelectorAll(".who button")].forEach(b=>b.onclick=()=>{ pick=b.dataset.id;
+        $("below").querySelectorAll(".who button").forEach(x=>x.classList.toggle("on",x===b)); bar.btn[0].disabled=false; });
+      setTimeout(moreCheck,60);
+    });
+    answers.push(ans); ms.push(Math.round(performance.now()-t0));
+  }
+  return {answers, ms, photo:!!ph};
+}
+
+/* ---------- results: clearer and clearer ---------- */
+const REVEAL_HOW="One toast at a time, first as two dots, then lines, shapes, line hands, the outline and the tones of the photo, and finally the photo. At every step they chose who the toast is for. The table shows, per step, how many chose each person; the column of the person the toast was really for is marked. Below: from which step on people chose that person and stayed with it.";
+function rvKnown(ans,id){ // first step from which they chose the right person and kept it until the end (1-based), or null
+  if(!ans||ans[ans.length-1]!==id) return null; let k=ans.length-1; while(k>0&&ans[k-1]===id) k--; return k+1; }
+function revealAll(Rs){
+  if(!Rs.length) return nothing();
+  const opts=[...CONFIG.RESULT_ORDER,"none"];
+  return Object.keys(RV.POSE).map(id=>{
+    const L=Rs.map(r=>r.data.ladders&&r.data.ladders[id]).filter(Boolean); if(!L.length) return "";
+    const rows=RV.STEPS.map((s,i)=>{ const c={}; L.forEach(l=>{ const a=l.answers[i]; if(a) c[a]=(c[a]||0)+1; });
+      return `<tr><td><b>${i+1}</b> ${esc(RV.STEP_EN[i])}</td>${opts.map(o=>`<td${o===id?' style="background:#eceae4"':""}>${c[o]?`<b>${c[o]}</b>`:"–"}</td>`).join("")}</tr>`; }).join("");
+    const known=L.map(l=>rvKnown(l.answers,id)), ok=known.filter(k=>k!==null);
+    const avg=ok.length?(ok.reduce((a,b)=>a+b,0)/ok.length).toFixed(1):"–";
+    const noPh=L.filter(l=>!l.photo).length;
+    return `<h3 class="rsub">Toast for: ${esc(SHAPE_EN[id]||id)}</h3><div style="overflow-x:auto"><table class="shs"><tr><th>Step</th>${opts.map(o=>`<th>${esc(o==="none"?"can't tell yet":shortName(o))}</th>`).join("")}</tr>${rows}</table></div>`+
+      `<p class="how" style="margin:10px 0 0">Chose ${esc(shortName(id))} from step <b>${avg}</b> on average and kept it (${ok.length} of ${L.length} people; the others ended with someone else).${noPh?` ${noPh} of ${L.length} runs had no photo yet, so steps 5 to 7 were placeholders.`:""}</p>`;
+  }).join("");
+}
+function revealPerson(r){
+  const d=r&&r.data; if(!d||!d.ladders) return nothing("Not done.");
+  return (d.order||Object.keys(d.ladders)).map(id=>{ const l=d.ladders[id]; if(!l) return ""; const k=rvKnown(l.answers,id);
+    return `<p class="how" style="margin:8px 0"><b>Toast for ${esc(SHAPE_EN[id]||id)}:</b> ${l.answers.map((a,i)=>`${i+1} ${esc(a==="none"?"can't tell":shortName(a))}`).join(", ")}. ${k?`Knew it from step <b>${k}</b>.`:"Never settled on the right person."}${l.photo?"":" (steps 5 to 7 without photo)"}</p>`; }).join("");
 }
 
 /* ============================================================
@@ -1593,7 +1707,7 @@ async function initResults(){
   ss.forEach(s=>s.rows.forEach(r=>r._label=label(s)));
   const use=ss.flatMap(s=>s.rows);
   const rounds=use.filter(r=>r.kind==="round"), maps=use.filter(r=>r.kind==="map"&&r.data), finals=use.filter(r=>r.kind==="final"&&(r.note||r.who));
-  const Shapes=use.filter(r=>r.kind==="shape"&&r.data), As=use.filter(r=>r.kind==="a"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data), Ws=use.filter(r=>r.kind==="words"&&r.data);
+  const Shapes=use.filter(r=>r.kind==="shape"&&r.data), As=use.filter(r=>r.kind==="a"&&r.data), Bs=use.filter(r=>r.kind==="b"&&r.data), Ws=use.filter(r=>r.kind==="words"&&r.data), Rs=use.filter(r=>r.kind==="reveal"&&r.data);
 
   let h=rhead(tests?"test":"ko")+`<div class="rtitle">${tests?"Tests":"Korean participants"}</div>`;
   if(!ss.length){
@@ -1609,9 +1723,10 @@ async function initResults(){
     `<div class="slopewrap"><svg id="slope" class="wide" viewBox="0 0 1000 400"></svg></div>`+
     `<h3 class="rsub">Every toast, by relationship</h3><p class="how">Every thin line is one glass moving towards the other person's glass (bold).</p>`+
     `<div class="panels">${CONFIG.RESULT_ORDER.map(id=>panelAll(id,rounds.filter(r=>r.scenario===id))).join("")}</div>`+hand2Table(rounds));
-  h+=sec(5,"Photos: hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
-  h+=sec(6,"Word path",WP_HOW,wpAll(Ws));
-  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
+  h+=sec(5,"Clearer and clearer: from which step can the relationship be read?",REVEAL_HOW,revealAll(Rs));
+  h+=sec(6,"Photos: hand photos in order",`<span id="phst">Checking the photos…</span>`,`<div id="bres">${Bs.length?"":nothing()}</div>`);
+  h+=sec(7,"Word path",WP_HOW,wpAll(Ws));
+  h+=sec(8,"Last question","“Was your toast different with the five people? Why?”",notesHTML(finals));
   R.innerHTML=h;
   drawSlope($("slope"),rounds,true);
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc),CONFIG.COLORS[svg.dataset.sc],.55));
@@ -1870,9 +1985,10 @@ function personView(R,all,pCode,pUid){
       return `<div class="panel"><svg viewBox="40 60 230 300" data-sc="${id}"></svg><div class="t"><i class="dot" style="background:${CONFIG.COLORS[id]}"></i>${esc(SC(id).en.short)}</div>`+
         (r?`<div class="s">glass <b>${heightClass(+r.contact||0)}</b> (${+r.contact>0?"+":""}${r.contact})${r.data&&r.data.hand2?`, second hand <b>${esc(HAND2_EN[r.data.hand2]||r.data.hand2)}</b>`:""}<br>${r.first==="you"?"started first":"waited"}, toast ${r.round} of 5${r.data&&r.data.redos?`, redone ${r.data.redos}×`:""}</div>
           <div class="tags">${(r.words||[]).map(w=>`<span>${esc(w)} ${esc(CONFIG.KO_LABELS[w]||"")}</span>`).join("")}</div>`:`<div class="s">not done</div>`)+`</div>`;}).join("")}</div>`);
-  h+=sec(5,"Photos: hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
-  h+=sec(6,"Word path","Their way in through the rule words to the partner's father, and the interpretation words they tapped after the toast, in the order they tapped them.",wp?wpPerson(wp):nothing("Not done."));
-  h+=sec(7,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
+  h+=sec(5,"Clearer and clearer","At every step, who they thought the toast was for.",revealPerson(s.rows.filter(r=>r.kind==="reveal"&&r.data).pop()));
+  h+=sec(6,"Photos: hand photos in order",b?(b.data.placeholder?"Done with placeholders. 1 = most respectful.":"1 = most respectful."):"",b?`<div id="bres1"></div>`:nothing("Not done."));
+  h+=sec(7,"Word path","Their way in through the rule words to the partner's father, and the interpretation words they tapped after the toast, in the order they tapped them.",wp?wpPerson(wp):nothing("Not done."));
+  h+=sec(8,"Last question","“Was your toast different with the five people? Why?”",f&&(f.note||f.who)?notesHTML([f]):nothing("No answer."));
   R.innerHTML=h;
   drawSlope($("slope"),rounds,false);
   R.querySelectorAll("svg[data-sc]").forEach(svg=>drawTraces(svg,rounds.filter(r=>r.scenario===svg.dataset.sc).slice(-1),CONFIG.COLORS[svg.dataset.sc],.95));
